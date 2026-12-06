@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\PropertyActivityType;
+use App\Models\Concerns\BelongsToCompany;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * One entry in a property's timeline. Append-only.
+ *
+ * @property int $id
+ * @property int $company_id
+ * @property int $property_id
+ * @property int|null $user_id
+ * @property PropertyActivityType $type
+ * @property string|null $body
+ * @property array<string, mixed>|null $meta
+ * @property Carbon $created_at
+ */
+class PropertyActivity extends Model
+{
+    use BelongsToCompany;
+
+    public const UPDATED_AT = null;
+
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return [
+            'type' => PropertyActivityType::class,
+            'meta' => 'array',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}

@@ -1,0 +1,460 @@
+/**
+ * Shapes the Laravel side sends to CRM pages (app/Http/Presenters/LeadPresenter.php).
+ * Money is integer paise; dates are ISO 8601 strings in UTC.
+ */
+
+export type Tone = 'neutral' | 'tide' | 'shoal' | 'amber' | 'coral';
+
+export type Option = { value: string; label: string };
+
+export type LeadStatusValue =
+    | 'new'
+    | 'contacted'
+    | 'interested'
+    | 'site_visit'
+    | 'negotiation'
+    | 'converted'
+    | 'lost';
+
+export type StatusOption = {
+    value: LeadStatusValue;
+    label: string;
+    tone: Tone;
+};
+
+export type Agent = {
+    id: number;
+    name: string;
+    initials: string;
+    role: string | null;
+};
+
+export type Lead = {
+    id: number;
+    name: string;
+    mobile: string;
+    email: string | null;
+    interestedProperty: string | null;
+    budgetFrom: number | null;
+    budgetTo: number | null;
+    preferredLocation: string | null;
+    category: Option | null;
+    source: Option;
+    status: StatusOption;
+    assignee: Agent | null;
+    nextFollowUpAt: string | null;
+    createdAt: string;
+};
+
+export type LeadDetail = Lead & {
+    notes: string | null;
+    lostReason: string | null;
+    convertedAt: string | null;
+    lastContactedAt: string | null;
+    creator: Agent | null;
+    updatedAt: string;
+    customer: { id: number; name: string } | null;
+    property: { id: number; reference: string; name: string } | null;
+};
+
+export type ActivityType =
+    | 'created'
+    | 'imported'
+    | 'updated'
+    | 'note'
+    | 'call'
+    | 'status_changed'
+    | 'assigned'
+    | 'follow_up_scheduled'
+    | 'follow_up_done'
+    | 'customer_linked'
+    | 'inquiry_received';
+
+export type Activity = {
+    id: number;
+    type: ActivityType;
+    title: string;
+    body: string | null;
+    at: string;
+    by: string;
+};
+
+export type LeadOptions = {
+    statuses: StatusOption[];
+    sources: Option[];
+    categories: Option[];
+};
+
+export type LeadFilterKey =
+    | 'q'
+    | 'status'
+    | 'source'
+    | 'category'
+    | 'agent'
+    | 'followup'
+    | 'sort';
+
+export type LeadFilters = Partial<Record<LeadFilterKey, string>>;
+
+export type Paginated<T> = {
+    data: T[];
+    meta: {
+        currentPage: number;
+        lastPage: number;
+        perPage: number;
+        total: number;
+        from: number | null;
+        to: number | null;
+    };
+    links: { prev: string | null; next: string | null };
+};
+
+export type ImportResult = {
+    imported: number;
+    skipped: number;
+    errors: string[];
+};
+
+export type DashboardProps = {
+    period: string;
+    stats: { label: string; value: number; hint: string }[];
+    pipeline: (StatusOption & { count: number })[];
+    sources: { label: string; count: number }[];
+    followUps: Lead[];
+};
+
+export type BoardColumn = {
+    status: StatusOption;
+    count: number;
+    /** Sum of the top of each lead's budget, in paise. */
+    budget: number;
+    leads: Lead[];
+};
+
+export type TeamMember = {
+    id: number;
+    name: string;
+    email: string;
+    phone: string | null;
+    initials: string;
+    role: Option | null;
+    isActive: boolean;
+    isYou: boolean;
+    openLeads: number;
+    createdAt: string | null;
+    canUpdate: boolean;
+};
+
+export type Seats = { used: number; limit: number; plan: string };
+
+/* Customer management (module 3). Shapes from app/Http/Presenters/CustomerPresenter.php. */
+
+export type CustomerTypeValue =
+    | 'buyer'
+    | 'seller'
+    | 'investor'
+    | 'tenant'
+    | 'landlord';
+
+export type IntentValue = 'buy' | 'rent' | 'sell' | 'rent_out';
+
+export type Requirement = {
+    id: number;
+    intent: { value: IntentValue; label: string };
+    priceLabel: string;
+    category: Option | null;
+    propertyType: Option | null;
+    bedrooms: number | null;
+    budgetFrom: number | null;
+    budgetTo: number | null;
+    areaFrom: number | null;
+    areaTo: number | null;
+    locations: string | null;
+    timeline: Option | null;
+    loanRequired: boolean | null;
+    notes: string | null;
+    status: {
+        value: 'active' | 'fulfilled' | 'dropped';
+        label: string;
+        tone: Tone;
+    };
+    createdAt: string;
+};
+
+export type Customer = {
+    id: number;
+    type: { value: CustomerTypeValue; label: string };
+    name: string;
+    mobile: string;
+    email: string | null;
+    city: string | null;
+    organisation: string | null;
+    source: Option;
+    assignee: Agent | null;
+    activeRequirements: number;
+    headline: Requirement | null;
+    lastContactedAt: string | null;
+    createdAt: string;
+};
+
+export type CustomerDetail = Customer & {
+    alternateMobile: string | null;
+    preferredContact: Option;
+    address: string | null;
+    pincode: string | null;
+    occupation: string | null;
+    dateOfBirth: string | null;
+    notes: string | null;
+    creator: Agent | null;
+    updatedAt: string;
+};
+
+export type CustomerActivityType =
+    | 'created'
+    | 'imported'
+    | 'converted_from_lead'
+    | 'updated'
+    | 'note'
+    | 'call'
+    | 'assigned'
+    | 'requirement_added'
+    | 'requirement_updated'
+    | 'requirement_closed'
+    | 'requirement_removed'
+    | 'lead_linked'
+    | 'inquiry_received';
+
+export type CustomerActivity = Omit<Activity, 'type'> & {
+    type: CustomerActivityType;
+};
+
+export type LinkedLead = {
+    id: number;
+    name: string;
+    status: StatusOption;
+    interestedProperty: string | null;
+    createdAt: string;
+};
+
+export type CustomerOptions = {
+    types: Option[];
+    sources: Option[];
+    contactMethods: Option[];
+    intents: (Option & { priceLabel: string })[];
+    categories: Option[];
+    propertyTypes: (Option & { hasBedrooms: boolean })[];
+    timelines: Option[];
+    requirementStatuses: (Option & { tone: Tone })[];
+    defaultIntents: Record<CustomerTypeValue, IntentValue>;
+};
+
+export type CustomerFilterKey =
+    | 'q'
+    | 'type'
+    | 'source'
+    | 'city'
+    | 'agent'
+    | 'requirement'
+    | 'sort';
+
+export type CustomerFilters = Partial<Record<CustomerFilterKey, string>>;
+
+/* Property management (module 4). Shapes from app/Http/Presenters/PropertyPresenter.php. */
+
+export type PropertyImage = {
+    id: number;
+    url: string;
+    thumbUrl: string;
+    width: number | null;
+    height: number | null;
+};
+
+export type PropertyStatusValue =
+    | 'available'
+    | 'booked'
+    | 'sold'
+    | 'rented'
+    | 'withdrawn';
+
+export type Property = {
+    id: number;
+    reference: string;
+    name: string;
+    listingType: {
+        value: 'sell' | 'rent' | 'lease';
+        label: string;
+        monthly: boolean;
+    };
+    category: Option;
+    propertyType: Option;
+    status: { value: PropertyStatusValue; label: string; tone: Tone };
+    /** Paise; per month for rent and lease. */
+    price: number;
+    priceNegotiable: boolean;
+    /** Decimal string in its own unit, e.g. "1250.00". */
+    area: string | null;
+    areaUnit: Option;
+    bedrooms: number | null;
+    bathrooms: number | null;
+    furnishing: Option | null;
+    projectName: string | null;
+    locality: string;
+    city: string | null;
+    cover: PropertyImage | null;
+    photoCount: number;
+    assignee: Agent | null;
+    createdAt: string;
+};
+
+export type PropertyDetail = Property & {
+    deposit: number | null;
+    parking: number | null;
+    floor: number | null;
+    totalFloors: number | null;
+    facing: Option | null;
+    possession: Option | null;
+    availableFrom: string | null;
+    reraNumber: string | null;
+    address: string | null;
+    pincode: string | null;
+    description: string | null;
+    owner: { id: number; name: string; mobile: string; type: string } | null;
+    creator: Agent | null;
+    updatedAt: string;
+};
+
+export type PropertyMatch = Property & { reasons: string[] };
+
+export type CustomerMatch = {
+    customer: {
+        id: number;
+        name: string;
+        mobile: string;
+        type: string;
+        assignee: Agent | null;
+    };
+    requirement: Requirement;
+    reasons: string[];
+};
+
+export type PropertyActivityType =
+    | 'created'
+    | 'imported'
+    | 'updated'
+    | 'status_changed'
+    | 'price_changed'
+    | 'assigned'
+    | 'photos_added'
+    | 'photo_removed'
+    | 'note';
+
+export type PropertyActivity = Omit<Activity, 'type'> & {
+    type: PropertyActivityType;
+};
+
+export type PropertyOptions = {
+    listingTypes: (Option & { priceLabel: string; monthly: boolean })[];
+    categories: Option[];
+    propertyTypes: (Option & { hasBedrooms: boolean })[];
+    statuses: (Option & { tone: Tone })[];
+    furnishings: Option[];
+    facings: Option[];
+    possessions: Option[];
+    areaUnits: Option[];
+};
+
+export type PropertyFilterKey =
+    | 'q'
+    | 'status'
+    | 'listing'
+    | 'category'
+    | 'type'
+    | 'bhk'
+    | 'city'
+    | 'min_price'
+    | 'max_price'
+    | 'agent'
+    | 'sort';
+
+export type PropertyFilters = Partial<Record<PropertyFilterKey, string>>;
+
+/* Inquiry management (module 5). Shapes from app/Http/Presenters/InquiryPresenter.php. */
+
+export type InquiryStatusValue =
+    | 'new'
+    | 'in_progress'
+    | 'resolved'
+    | 'not_interested'
+    | 'invalid';
+
+export type Inquiry = {
+    id: number;
+    reference: string;
+    name: string;
+    mobile: string;
+    email: string | null;
+    channel: Option;
+    receivedAt: string;
+    message: string | null;
+    property: { id: number; reference: string; name: string } | null;
+    intent: { value: IntentValue; label: string } | null;
+    category: Option | null;
+    propertyType: Option | null;
+    bedrooms: number | null;
+    budgetFrom: number | null;
+    budgetTo: number | null;
+    locations: string | null;
+    status: { value: InquiryStatusValue; label: string; tone: Tone };
+    respondedAt: string | null;
+    closedAt: string | null;
+    assignee: Agent | null;
+    lead: { id: number } | null;
+    customer: { id: number } | null;
+    createdAt: string;
+};
+
+export type InquiryDetail = Omit<Inquiry, 'lead' | 'customer'> & {
+    lead: { id: number; name: string; status: StatusOption } | null;
+    customer: { id: number; name: string; type: string } | null;
+    creator: Agent | null;
+    updatedAt: string;
+};
+
+export type InquiryActivityType =
+    | 'received'
+    | 'imported'
+    | 'updated'
+    | 'note'
+    | 'call'
+    | 'status_changed'
+    | 'assigned'
+    | 'requirement_saved';
+
+export type InquiryActivity = Omit<Activity, 'type'> & {
+    type: InquiryActivityType;
+};
+
+export type InquiryOptions = {
+    statuses: (Option & { tone: Tone })[];
+    channels: Option[];
+    intents: Option[];
+    categories: Option[];
+    propertyTypes: Option[];
+};
+
+export type InquirySummary = {
+    waiting: number;
+    oldestWaitingAt: string | null;
+    averageReplySeconds: number | null;
+    repliedLast30Days: number;
+};
+
+export type InquiryFilterKey =
+    | 'q'
+    | 'status'
+    | 'channel'
+    | 'intent'
+    | 'property'
+    | 'agent';
+
+export type InquiryFilters = Partial<Record<InquiryFilterKey, string>>;

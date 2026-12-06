@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Actions\Leads;
+
+use App\Actions\Customers\CreateCustomerFromLead;
+use App\Enums\ActivityType;
+use App\Enums\LeadStatus;
+use App\Models\Lead;
+use App\Models\Property;
+use App\Models\User;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Create or update a lead from validated form data, recording each change in the timeline.
+ */
+final class SaveLead
+{
+    public function __construct(
+        private ChangeLeadStatus $changeStatus,
+        private AssignLead $assign,
+        private CreateCustomerFromLead $createCustomer,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $data  validated by LeadRequest (budgets in paise)
+     */
+    public function create(array $data, User $by, ActivityType $how = ActivityType::Created): Lead
+    {
+        return DB::transaction(function () use ($data, $by, $how): Lead {
+            $lead = new Lead;
+            $lead->company_id = $by->company_id;
+            $lead->created_by = $by->id;
+            $lead->fill($this->attributes($data));
+            $lead->status = LeadStatus::from($data['status'] ?? LeadStatus::New->value);
+
+            if ($lead->status === LeadStatus::Converted) {
+                $lead->converted_at = now();
+            }
+
+            if ($lead->status === LeadStatus::Lost) {
+                $lead->lost_reason = $data['lost_reason'] ?? null;
+            }
+
+            $lead->assigned_to = $data['assigned_to'] ?? ($by->canManageLeads() ? null : $by->id);
+            $lead->save();
+
+            $lead->log($how, $by);
+
+            // A lead added or imported as converted is already a customer.
+            if ($lead->status === LeadStatus::Converted) {
+                $this->createCustomer->handle($lead, $by);
+            }
+
+            return $lead;
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function update(Lead $lead, array $data, User $by): Lead
+    {
+        return DB::transaction(function () use ($lead, $data, $by): Lead {
+            $lead->fill($this->attributes($data));
+            $changed = array_keys($lead->getDirty());
+            $followUpChanged = in_array('next_follow_up_at', $changed, true);
+            $lead->save();
+
+            $fields = array_values(array_diff($changed, ['next_follow_up_at']));
+
+            if ($fields !== []) {
+                $lead->log(ActivityType::Updated, $by, null, ['fields' => $fields]);
+            }
+
+            if ($followUpChanged && $lead->next_follow_up_at !== null) {
+                $lead->log(ActivityType::FollowUpScheduled, $by, null, ['at' => $lead->next_follow_up_at->toIso8601String()]);
+            }
+
+            if (array_key_exists('status', $data)) {
+                $this->changeStatus->handle($lead, LeadStatus::from($data['status']), $by, $data['lost_reason'] ?? null);
+            }
+
+            if (array_key_exists('assigned_to', $data) && $by->canManageLeads()) {
+                $assignee = $data['assigned_to'] ? User::query()->teammatesOf($by)->find($data['assigned_to']) : null;
+                $this->assign->handle($lead, $assignee, $by);
+            }
+
+            return $lead->refresh();
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function attributes(array $data): array
+    {
+        $keys = [
+            'name', 'mobile', 'email', 'interested_property', 'budget_from', 'budget_to',
+            'preferred_location', 'property_category', 'source', 'next_follow_up_at', 'notes', 'property_id',
+        ];
+
+        $attributes = array_intersect_key($data, array_flip($keys));
+
+        // A listing chosen without a description: describe the lead's interest with the listing.
+        if (! empty($attributes['property_id']) && empty($attributes['interested_property'])) {
+            $property = Property::query()->find($attributes['property_id']);
+
+            if ($property !== null) {
+                $attributes['interested_property'] = $property->name;
+                $attributes['property_category'] ??= $property->property_category;
+                $attributes['preferred_location'] ??= $property->locality;
+            }
+        }
+
+        if (isset($attributes['next_follow_up_at']) && ! $attributes['next_follow_up_at'] instanceof CarbonInterface) {
+            $attributes['next_follow_up_at'] = Carbon::parse($attributes['next_follow_up_at']);
+        }
+
+        return $attributes;
+    }
+}

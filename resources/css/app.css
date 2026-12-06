@@ -1,0 +1,247 @@
+/*
+ * Irifly theme. Values mirror the Irifly design system (tokens.json).
+ * Change a colour there first, then here. Never hard-code a hex value in a component.
+ */
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+/* Self-hosted fonts: no third-party font CDN. Latin + Devanagari (also carries the rupee sign). */
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans-devanagari/devanagari-400.css';
+@import '@fontsource/ibm-plex-sans-devanagari/devanagari-500.css';
+@import '@fontsource/ibm-plex-sans-devanagari/devanagari-600.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    --font-sans:
+        'IBM Plex Sans', 'IBM Plex Sans Devanagari', ui-sans-serif, system-ui,
+        sans-serif;
+
+    /* Radius scale: controls md, panels lg, dialogs xl, badges full. */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --radius-xl: 14px;
+
+    /* Size scale */
+    --spacing-control-sm: 30px;
+    --spacing-control-md: 36px;
+    --spacing-control-lg: 44px;
+    --spacing-row: 44px;
+    --spacing-row-compact: 32px;
+    --spacing-topbar: 56px;
+    --container-content: 1440px;
+}
+
+/* Irifly tokens as Tailwind colours: bg-canvas, text-ink-muted, bg-shoal-soft, border-line-strong ... */
+@theme inline {
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-surface-sunken: var(--surface-sunken);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-ink: var(--ink);
+    --color-ink-muted: var(--ink-muted);
+    --color-ink-disabled: var(--ink-disabled);
+    --color-tide: var(--tide);
+    --color-on-tide: var(--on-tide);
+    --color-tide-soft: var(--tide-soft);
+    --color-tide-ink: var(--tide-ink);
+    --color-shoal: var(--shoal);
+    --color-on-shoal: var(--on-shoal);
+    --color-shoal-soft: var(--shoal-soft);
+    --color-shoal-ink: var(--shoal-ink);
+    --color-lagoon: var(--lagoon);
+    --color-abyss: var(--abyss);
+    --color-amber: var(--amber);
+    --color-amber-soft: var(--amber-soft);
+    --color-amber-ink: var(--amber-ink);
+    --color-coral: var(--coral);
+    --color-on-coral: var(--on-coral);
+    --color-coral-soft: var(--coral-soft);
+    --color-coral-ink: var(--coral-ink);
+    --color-focus: var(--focus);
+
+    --shadow-raise: var(--ir-shadow-raise);
+    --shadow-overlay: var(--ir-shadow-overlay);
+
+    /* shadcn/ui names, mapped onto Irifly tokens so the starter components follow the brand. */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+    /* Irifly tokens, light theme */
+    --canvas: #f2f5f6;
+    --surface: #ffffff;
+    --surface-sunken: #e8eef0;
+    --line: #d5dde1;
+    --line-strong: #7d909c;
+    --ink: #0d2240;
+    --ink-muted: #4a5d6f;
+    --ink-disabled: #9aa8b3;
+    --tide: #0b5cad;
+    --on-tide: #ffffff;
+    --tide-soft: #e2edf9;
+    --tide-ink: #0a4f95;
+    --shoal: #12c4a1;
+    --on-shoal: #0d2240;
+    --shoal-soft: #dcf6ef;
+    --shoal-ink: #05705d;
+    --lagoon: #0a93b4;
+    --abyss: #062a5e;
+    --amber: #e09a1c;
+    --amber-soft: #fff0d4;
+    --amber-ink: #8a5200;
+    --coral: #c2362f;
+    --on-coral: #ffffff;
+    --coral-soft: #fde6e3;
+    --coral-ink: #a52a24;
+    --focus: #0b5cad;
+    --ir-shadow-raise: 0 1px 2px rgba(6, 42, 94, 0.06);
+    --ir-shadow-overlay:
+        0 12px 32px rgba(6, 42, 94, 0.16), 0 2px 6px rgba(6, 42, 94, 0.08);
+
+    /* shadcn/ui variables */
+    --radius: 10px;
+    --background: var(--canvas);
+    --foreground: var(--ink);
+    --card: var(--surface);
+    --card-foreground: var(--ink);
+    --popover: var(--surface);
+    --popover-foreground: var(--ink);
+    --primary: var(--tide);
+    --primary-foreground: var(--on-tide);
+    --secondary: var(--surface-sunken);
+    --secondary-foreground: var(--ink);
+    --muted: var(--surface-sunken);
+    --muted-foreground: var(--ink-muted);
+    --accent: var(--surface-sunken);
+    --accent-foreground: var(--ink);
+    --destructive: var(--coral);
+    --destructive-foreground: var(--coral-ink);
+    --border: var(--line);
+    --input: var(--line-strong);
+    --ring: var(--focus);
+    --chart-1: var(--tide);
+    --chart-2: var(--lagoon);
+    --chart-3: var(--abyss);
+    --chart-4: var(--amber);
+    --chart-5: var(--coral);
+    --sidebar: var(--canvas);
+    --sidebar-foreground: var(--ink);
+    --sidebar-primary: var(--tide);
+    --sidebar-primary-foreground: var(--on-tide);
+    --sidebar-accent: var(--tide-soft);
+    --sidebar-accent-foreground: var(--tide-ink);
+    --sidebar-border: var(--line);
+    --sidebar-ring: var(--focus);
+}
+
+.dark {
+    /* Irifly tokens, dark theme */
+    --canvas: #0a1626;
+    --surface: #0f1e33;
+    --surface-sunken: #15283f;
+    --line: #223850;
+    --line-strong: #5f7a93;
+    --ink: #e6eef5;
+    --ink-muted: #a0b3c4;
+    --ink-disabled: #4f6276;
+    --tide: #5aa2f2;
+    --on-tide: #04132a;
+    --tide-soft: #13325c;
+    --tide-ink: #8cc0ff;
+    --shoal: #2fd8b5;
+    --on-shoal: #04132a;
+    --shoal-soft: #0d3a35;
+    --shoal-ink: #5ae6c7;
+    --lagoon: #38b6d6;
+    --abyss: #9cc4f2;
+    --amber: #f2b85a;
+    --amber-soft: #3a2a0c;
+    --amber-ink: #f2b85a;
+    --coral: #ff7b70;
+    --on-coral: #04132a;
+    --coral-soft: #3e1816;
+    --coral-ink: #ff9a90;
+    --focus: #6fb0ff;
+    --ir-shadow-raise: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --ir-shadow-overlay:
+        0 12px 32px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* The wing sweep: the one gradient in Irifly. Realised value only (collected money, completed stages). */
+@utility wing-sweep {
+    background-image: linear-gradient(
+        90deg,
+        var(--shoal),
+        var(--lagoon) 55%,
+        var(--tide)
+    );
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        font-feature-settings: 'kern';
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* Keyboard focus is always visible: 2px solid focus ring with a 2px offset. */
+    :where(a, button, [role='button'], summary, [tabindex]):focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
