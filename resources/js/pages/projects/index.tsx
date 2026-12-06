@@ -168,7 +168,7 @@ export default function ProjectsIndex({
     options,
     can,
 }: Props) {
-    const current = usePage().props.projects.current;
+    const current = usePage().props.projectScope.current;
     const [editing, setEditing] = useState<Project | null | 'new'>(null);
     const [removing, setRemoving] = useState<Project | null>(null);
     const [access, setAccess] = useState<Project | null>(null);

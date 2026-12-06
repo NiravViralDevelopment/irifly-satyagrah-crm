@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Building2, ImageIcon } from 'lucide-react';
+import { Building2, ImageIcon, PencilLine } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { OwnerAvatar, StatusBadge } from '@/design-system';
 import {
@@ -21,6 +21,7 @@ export function PropertyCard({
     onSelectedChange,
     footer,
     compact = false,
+    onRename,
 }: {
     property: Property;
     /** When set, a checkbox for bulk actions. */
@@ -29,6 +30,8 @@ export function PropertyCard({
     /** Extra line under the card, such as why it matches. */
     footer?: ReactNode;
     compact?: boolean;
+    /** When set, a small button to change the unit number or name. */
+    onRename?: () => void;
 }) {
     const p = property;
 
@@ -94,14 +97,30 @@ export function PropertyCard({
                         {p.status.label}
                     </StatusBadge>
                 </div>
-                <h3 className="text-sm font-medium text-ink">
-                    <Link
-                        href={propertyShow(p.id)}
-                        className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
-                    >
-                        {p.name}
-                    </Link>
-                </h3>
+                <div className="flex items-center gap-1">
+                    <h3 className="min-w-0 truncate text-sm font-medium text-ink">
+                        <Link
+                            href={propertyShow(p.id)}
+                            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+                        >
+                            {p.name}
+                        </Link>
+                    </h3>
+                    {onRename && (
+                        <button
+                            type="button"
+                            onClick={onRename}
+                            aria-label={`Change the number of ${p.name}`}
+                            title={p.project ? 'Change unit number' : 'Rename'}
+                            className="relative z-10 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-surface-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
+                        >
+                            <PencilLine
+                                className="size-3.5"
+                                aria-hidden="true"
+                            />
+                        </button>
+                    )}
+                </div>
                 <p className="text-[13px] text-ink-muted">{describeFacts(p)}</p>
                 <p className="text-[13px] text-ink-muted">
                     {[p.locality, p.city].filter(Boolean).join(', ')}

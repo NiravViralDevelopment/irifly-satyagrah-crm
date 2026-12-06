@@ -8,6 +8,7 @@ import {
 } from '@/components/csv-import-dialog';
 import { PropertyCard } from '@/components/properties/property-card';
 import { PropertyFormSheet } from '@/components/properties/property-form-sheet';
+import { RenameDialog } from '@/components/properties/rename-dialog';
 import { Button } from '@/components/ui/button';
 import {
     EmptyState,
@@ -79,6 +80,7 @@ export default function PropertiesIndex({
     const [importResult, setImportResult] = useState<ImportResult | null>(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [busy, setBusy] = useState(false);
+    const [renaming, setRenaming] = useState<Property | null>(null);
     const firstRender = useRef(true);
 
     const apply = (next: PropertyFilters) => {
@@ -533,6 +535,11 @@ export default function PropertiesIndex({
                                                   }
                                                 : undefined
                                         }
+                                        onRename={
+                                            can.manage
+                                                ? () => setRenaming(p)
+                                                : undefined
+                                        }
                                     />
                                 </li>
                             ))}
@@ -576,6 +583,12 @@ export default function PropertiesIndex({
                 processing={busy}
                 onConfirm={() => runBulk({ action: 'delete' })}
             />
+            {renaming && (
+                <RenameDialog
+                    property={renaming}
+                    onOpenChange={(open) => !open && setRenaming(null)}
+                />
+            )}
         </>
     );
 }

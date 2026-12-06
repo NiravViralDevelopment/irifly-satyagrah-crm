@@ -5,6 +5,7 @@ import {
     CreditCard,
     Gauge,
     Layers,
+    PhoneCall,
     ScrollText,
     Settings,
     ShieldCheck,
@@ -29,6 +30,7 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { audit, dashboard as adminDashboard } from '@/routes/admin';
 import { index as adminsIndex } from '@/routes/admin/admins';
+import { index as demosIndex } from '@/routes/admin/demos';
 import { index as groupsIndex } from '@/routes/admin/groups';
 import { index as paymentsIndex } from '@/routes/admin/payments';
 import { index as plansIndex } from '@/routes/admin/plans';
@@ -47,6 +49,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     const { sidebarOpen, admin } = usePage().props;
     const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
     const pending = admin?.pendingPayments ?? 0;
+    const newDemos = admin?.newDemos ?? 0;
 
     const items: Item[] = [
         {
@@ -61,6 +64,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             href: paymentsIndex().url,
             icon: CreditCard,
             badge: pending,
+        },
+        {
+            title: 'Demo requests',
+            href: demosIndex().url,
+            icon: PhoneCall,
+            badge: newDemos,
         },
         { title: 'Plans', href: plansIndex().url, icon: Layers },
         { title: 'Settings', href: settingsEdit().url, icon: Settings },

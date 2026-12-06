@@ -24,7 +24,7 @@ import {
  * the board and the dashboard to it; "All projects" shows the whole group.
  */
 export function ProjectSwitcher() {
-    const { auth, projects } = usePage().props;
+    const { auth, projectScope: projects } = usePage().props;
     const { state } = useSidebar();
     const group = auth.company;
 

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\Module;
 use App\Enums\PaymentStatus;
+use App\Models\DemoRequest;
 use App\Models\Payment;
 use App\Models\Project;
 use App\Support\CurrentProject;
@@ -50,9 +51,13 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'company' => fn (): ?array => $this->group($request),
             ],
-            'projects' => fn (): array => $this->projects($request),
+            // Named projectScope so a page's own "projects" prop can never replace it.
+            'projectScope' => fn (): array => $this->projects($request),
             'admin' => fn (): ?array => $request->user()?->isSuperAdmin()
-                ? ['pendingPayments' => Payment::query()->where('status', PaymentStatus::Submitted)->count()]
+                ? [
+                    'pendingPayments' => Payment::query()->where('status', PaymentStatus::Submitted)->count(),
+                    'newDemos' => DemoRequest::query()->whereNull('contacted_at')->count(),
+                ]
                 : null,
             'followUpsDue' => fn (): int => $request->user()?->company?->hasModule(Module::FollowUps)
                 ? FollowUpController::dueCount($request->user())

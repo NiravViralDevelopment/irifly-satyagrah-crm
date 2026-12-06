@@ -6,7 +6,15 @@ Stack: Laravel 13, Inertia v3, React 19, TypeScript, Tailwind CSS 4 and shadcn/u
 
 ## What this version contains
 
-**Changes in this version (m9):**
+**Changes in this version (m10):**
+
+- A new landing page at http://localhost:8000: a tower whose lit windows are units in their status colours, what Irifly fixes, the property, follow-up and lead screens, the live plans and prices from the console, and a **Book a demo** form. To show a photo behind the top section instead of the plain dusk sky, put a photo you have the rights to at `public\images\landing-hero.jpg`. Contact buttons use the support email and phone from the console's Settings.
+- Demo requests are saved and emailed to every platform admin. They appear under **Demo requests** in the console, with call and WhatsApp links and **Mark as contacted**.
+- Any unit or listing can be renamed with the pencil beside its name, on its card or its page: unit 12 becomes P2324. Two units in one project cannot share a number, and the change is written to the listing's timeline.
+- New projects number units 1, 2, 3 by default (no zero padding); choose 001 or 0001 in Digits.
+- Fixed: the project switcher crashed on the Projects page, because that page's own list of projects replaced the switcher's.
+
+**Changes in m9:**
 
 - No GST anywhere: plan prices are what groups pay, and receipts show the amount paid. No free trials: every group starts from a payment.
 - New projects ask what they sell and how many units, and create a numbered card for each unit in Properties (see Projects below).
@@ -120,7 +128,7 @@ These sample accounts are for your own computer only. On a real server, create p
 The project folder is `C:\Users\anshp\Projects\irifly-real-estate-crm`. Each version can add database tables; your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m9.zip" -DestinationPath "$HOME\Projects" -Force
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m10.zip" -DestinationPath "$HOME\Projects" -Force
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 npm install
 php artisan migrate
@@ -187,7 +195,7 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m9.zip" -DestinationPath "$HOME\Projects"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m10.zip" -DestinationPath "$HOME\Projects"
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install

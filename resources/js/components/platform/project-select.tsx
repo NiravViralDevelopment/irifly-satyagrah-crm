@@ -17,7 +17,7 @@ export function ProjectSelect({
     error?: string;
     className?: string;
 }) {
-    const { projects } = usePage().props;
+    const { projectScope: projects } = usePage().props;
 
     if (projects.list.length === 0) {
         return null;

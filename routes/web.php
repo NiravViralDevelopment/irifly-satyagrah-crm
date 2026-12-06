@@ -20,6 +20,7 @@ use App\Http\Controllers\Properties\PropertyBulkController;
 use App\Http\Controllers\Properties\PropertyController;
 use App\Http\Controllers\Properties\PropertyCsvController;
 use App\Http\Controllers\Properties\PropertyImageController;
+use App\Http\Controllers\Properties\PropertyNameController;
 use App\Http\Controllers\Properties\PropertyStatusController;
 use App\Http\Controllers\Leads\LeadActivityController;
 use App\Http\Controllers\Leads\LeadAssignmentController;
@@ -35,6 +36,7 @@ use App\Http\Controllers\Account\SubscriptionController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\DemoRequestController;
 use App\Http\Controllers\Admin\GroupAccountController;
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\Admin\GroupPeopleController;
@@ -42,11 +44,13 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\ComingSoonController;
+use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\Team\TeamController;
 use App\Http\Middleware\EnsureUserHasCompany;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', [WelcomeController::class, 'show'])->name('home');
+Route::post('/demo', [WelcomeController::class, 'demo'])->middleware('throttle:5,1')->name('demo.store');
 
 /*
 | Group (tenant) area. Everyone here belongs to a group; platform admins are sent to /admin.
@@ -107,6 +111,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::post('properties/bulk', PropertyBulkController::class)->name('properties.bulk');
             Route::resource('properties', PropertyController::class)->except(['create', 'edit'])->where(['property' => '[0-9]+']);
             Route::patch('properties/{property}/status', PropertyStatusController::class)->whereNumber('property')->name('properties.status');
+            Route::patch('properties/{property}/name', PropertyNameController::class)->whereNumber('property')->name('properties.rename');
             Route::post('properties/{property}/activities', PropertyActivityController::class)->whereNumber('property')->name('properties.activities.store');
             Route::scopeBindings()->group(function (): void {
                 Route::post('properties/{property}/images', [PropertyImageController::class, 'store'])
@@ -210,6 +215,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified', 'super-a
     Route::patch('admins/{admin}', [AdminUserController::class, 'toggle'])->whereNumber('admin')->name('admins.toggle');
 
     Route::get('audit', AuditLogController::class)->name('audit');
+
+    Route::get('demo-requests', [DemoRequestController::class, 'index'])->name('demos.index');
+    Route::patch('demo-requests/{demo}', [DemoRequestController::class, 'update'])->whereNumber('demo')->name('demos.update');
 });
 
 require __DIR__.'/settings.php';

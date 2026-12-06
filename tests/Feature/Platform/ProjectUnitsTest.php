@@ -130,4 +130,50 @@ class ProjectUnitsTest extends TestCase
             'unit_type' => 'house', 'unit_scheme' => 'sequence', 'unit_count' => 2,
         ])->assertForbidden();
     }
+
+    public function test_fifty_houses_are_numbered_1_to_50_and_a_unit_can_take_the_builders_number(): void
+    {
+        $this->actingAs($this->owner)->post(route('projects.store'), $this->project([
+            'unit_type' => 'house',
+            'unit_scheme' => 'sequence',
+            'unit_prefix' => '',
+            'unit_start' => 1,
+            'unit_count' => 50,
+            'unit_digits' => 1,
+        ]))->assertSessionHasNoErrors();
+
+        $project = Project::query()->where('name', 'Bhavya Bungalows')->firstOrFail();
+        $names = Property::query()->where('project_id', $project->id)->orderBy('id')->pluck('name')->all();
+
+        $this->assertCount(50, $names);
+        $this->assertSame(['1', '2', '3'], array_slice($names, 0, 3));
+        $this->assertSame('50', end($names));
+
+        $twelve = Property::query()->where('project_id', $project->id)->where('name', '12')->sole();
+
+        $this->actingAs($this->owner)->patch(route('properties.rename', $twelve), ['name' => ' P2324 '])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('P2324', $twelve->fresh()->name);
+
+        $this->actingAs($this->owner)->get(route('properties.show', $twelve))
+            ->assertInertia(fn (Assert $page) => $page->where('activities.0.title', 'Renamed from 12 to P2324'));
+
+        // Another unit in the same project cannot take the same number.
+        $thirteen = Property::query()->where('project_id', $project->id)->where('name', '13')->sole();
+        $this->actingAs($this->owner)->patch(route('properties.rename', $thirteen), ['name' => 'p2324'])
+            ->assertSessionHasErrors('name');
+        $this->assertSame('13', $thirteen->fresh()->name);
+
+        $this->actingAs($this->owner)->patch(route('properties.rename', $thirteen), ['name' => ''])
+            ->assertSessionHasErrors('name');
+    }
+
+    public function test_an_agent_cannot_rename_someone_elses_unit(): void
+    {
+        $property = Property::factory()->create(['company_id' => $this->group->id, 'name' => '7']);
+        $agent = User::factory()->inCompany($this->group)->create();
+
+        $this->actingAs($agent)->patch(route('properties.rename', $property), ['name' => 'P707'])->assertForbidden();
+        $this->assertSame('7', $property->fresh()->name);
+    }
 }

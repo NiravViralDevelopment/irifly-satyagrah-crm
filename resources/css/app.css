@@ -259,3 +259,41 @@ body:has([data-admin-shell]) {
     --sidebar-border: rgba(255, 255, 255, 0.12);
     --sidebar-ring: #8cc0ff;
 }
+
+/*
+ * Landing page: the tower's windows light up once, unit by unit, as the page
+ * opens. Reduced motion skips straight to the lit state (see the base layer).
+ */
+@keyframes ir-window-light {
+    from {
+        opacity: 0.12;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.ir-window {
+    animation: ir-window-light 0.6s ease-out both;
+}
+
+.ir-dusk {
+    background:
+        radial-gradient(
+            90% 55% at 72% 100%,
+            rgba(224, 154, 28, 0.26),
+            transparent 62%
+        ),
+        radial-gradient(
+            60% 40% at 15% 0%,
+            rgba(10, 147, 180, 0.22),
+            transparent 70%
+        ),
+        linear-gradient(
+            180deg,
+            #031634 0%,
+            #062a5e 42%,
+            #0a4686 78%,
+            #135f9f 100%
+        );
+}

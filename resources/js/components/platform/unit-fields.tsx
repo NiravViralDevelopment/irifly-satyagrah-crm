@@ -34,7 +34,7 @@ export function UnitFields({
     const [prefix, setPrefix] = useState(project?.units.prefix ?? '');
     const [start, setStart] = useState(String(nextStart));
     const [count, setCount] = useState('');
-    const [digits, setDigits] = useState(String(project?.units.digits ?? 3));
+    const [digits, setDigits] = useState(String(project?.units.digits ?? 1));
     const [floorFrom, setFloorFrom] = useState('1');
     const [floorTo, setFloorTo] = useState('');
     const [perFloor, setPerFloor] = useState('4');
