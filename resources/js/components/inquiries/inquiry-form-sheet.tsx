@@ -19,6 +19,7 @@ import {
 import { toDateTimeLocal } from '@/lib/format';
 import { store, update } from '@/routes/inquiries';
 import type { Agent, InquiryDetail, InquiryOptions, Option } from '@/types/crm';
+import { ProjectSelect } from '@/components/platform/project-select';
 
 /**
  * Record or edit an inquiry. Irifly links it to the customer or lead with the
@@ -159,6 +160,12 @@ export function InquiryFormSheet({
                                         )}
                                     />
                                 </Field>
+                                <ProjectSelect
+                                    value={inquiry?.project}
+                                    editing={editing}
+                                    error={errors.project_id}
+                                    className="sm:col-span-2"
+                                />
                                 {propertyChoices.length > 0 && (
                                     <Field
                                         label="Listing they asked about"

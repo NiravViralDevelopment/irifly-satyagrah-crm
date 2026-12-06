@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 use SplFileObject;
 use Throwable;
+use App\Support\CurrentProject;
 
 /**
  * Reads a CSV of listings (PropertyCsvController::COLUMNS). Photos are added on
@@ -173,6 +174,8 @@ final class ImportProperties
             $data['price'] = (int) $data['price'] * 100;
             $data['deposit'] = $data['deposit'] === null ? null : (int) $data['deposit'] * 100;
 
+            // Rows imported while a project is chosen in the switcher join that project.
+            $data['project_id'] ??= CurrentProject::id();
             $this->save->create($data, $by, PropertyActivityType::Imported);
             $imported++;
         }

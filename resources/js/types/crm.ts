@@ -38,6 +38,7 @@ export type Lead = {
     budgetFrom: number | null;
     budgetTo: number | null;
     preferredLocation: string | null;
+    project: { id: number; name: string } | null;
     category: Option | null;
     source: Option;
     status: StatusOption;
@@ -68,7 +69,8 @@ export type ActivityType =
     | 'follow_up_scheduled'
     | 'follow_up_done'
     | 'customer_linked'
-    | 'inquiry_received';
+    | 'inquiry_received'
+    | 'added_from_customer';
 
 export type Activity = {
     id: number;
@@ -280,6 +282,7 @@ export type Property = {
     id: number;
     reference: string;
     name: string;
+    project: { id: number; name: string } | null;
     listingType: {
         value: 'sell' | 'rent' | 'lease';
         label: string;
@@ -397,6 +400,7 @@ export type Inquiry = {
     receivedAt: string;
     message: string | null;
     property: { id: number; reference: string; name: string } | null;
+    project: { id: number; name: string } | null;
     intent: { value: IntentValue; label: string } | null;
     category: Option | null;
     propertyType: Option | null;

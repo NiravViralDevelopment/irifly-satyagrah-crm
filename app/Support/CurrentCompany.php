@@ -20,6 +20,11 @@ final class CurrentCompany
             return null;
         }
 
+        // Platform admins work across every group; their screens filter by group explicitly.
+        if (Auth::user()->is_super_admin) {
+            return null;
+        }
+
         return (int) (Auth::user()->company_id ?? 0);
     }
 

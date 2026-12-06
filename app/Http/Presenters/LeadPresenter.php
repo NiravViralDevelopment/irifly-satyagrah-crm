@@ -10,6 +10,7 @@ use App\Enums\UserRole;
 use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\User;
+use App\Support\ProjectNames;
 
 /**
  * Shapes leads for the React pages (resources/js/types/crm.ts).
@@ -31,6 +32,7 @@ final class LeadPresenter
             'budgetFrom' => $lead->budget_from,
             'budgetTo' => $lead->budget_to,
             'preferredLocation' => $lead->preferred_location,
+            'project' => ProjectNames::ref($lead->project_id),
             'category' => $lead->property_category ? ['value' => $lead->property_category->value, 'label' => $lead->property_category->label()] : null,
             'source' => ['value' => $lead->source->value, 'label' => $lead->source->label()],
             'status' => ['value' => $lead->status->value, 'label' => $lead->status->label(), 'tone' => $lead->status->tone()],
@@ -129,6 +131,7 @@ final class LeadPresenter
             ActivityType::Assigned => isset($meta['to']) && $meta['to'] ? 'Assigned to '.$meta['to'] : 'Unassigned',
             ActivityType::FollowUpScheduled => 'Follow-up scheduled',
             ActivityType::FollowUpDone => 'Follow-up done',
+            ActivityType::AddedFromCustomer => 'Added from Customers',
             ActivityType::InquiryReceived => ($meta['created'] ?? false) ? 'Lead created from inquiry '.($meta['reference'] ?? '') : 'New inquiry '.($meta['reference'] ?? ''),
             ActivityType::CustomerLinked => ($meta['created'] ?? false) ? 'Customer profile created' : 'Linked to customer '.($meta['customer'] ?? ''),
         };

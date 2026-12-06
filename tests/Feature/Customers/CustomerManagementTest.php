@@ -120,6 +120,34 @@ class CustomerManagementTest extends TestCase
         $this->assertSame(CustomerActivityType::Created, $customer->activities()->first()->type);
     }
 
+    public function test_adding_a_customer_also_adds_a_converted_lead(): void
+    {
+        $this->actingAs($this->owner)->post(route('customers.store'), $this->validCustomer([
+            'add_requirement' => '1',
+            'requirement' => ['intent' => 'buy', 'property_category' => 'residential', 'budget_to' => '1,50,00,000', 'locations' => 'Powai, Andheri'],
+        ]))->assertSessionHasNoErrors();
+
+        $customer = Customer::firstOrFail();
+        $lead = Lead::firstOrFail();
+        $this->assertSame($customer->id, $lead->customer_id);
+        $this->assertSame(LeadStatus::Converted, $lead->status);
+        $this->assertSame('+919820041123', $lead->mobile);
+        $this->assertSame($this->agent->id, $lead->assigned_to);
+        $this->assertSame('Powai', $lead->preferred_location);
+        $this->assertSame(1_50_00_000 * 100, $lead->budget_to);
+    }
+
+    public function test_adding_a_customer_links_an_existing_lead_instead_of_adding_another(): void
+    {
+        $lead = Lead::factory()->forCompany($this->company)->create(['mobile' => '+919820041123', 'status' => LeadStatus::Interested]);
+
+        $this->actingAs($this->owner)->post(route('customers.store'), $this->validCustomer())->assertSessionHasNoErrors();
+
+        $this->assertSame(1, Lead::count());
+        $this->assertSame(Customer::firstOrFail()->id, $lead->fresh()->customer_id);
+        $this->assertSame(LeadStatus::Interested, $lead->fresh()->status);
+    }
+
     public function test_adding_a_customer_with_a_first_requirement(): void
     {
         $this->actingAs($this->owner)->post(route('customers.store'), $this->validCustomer([

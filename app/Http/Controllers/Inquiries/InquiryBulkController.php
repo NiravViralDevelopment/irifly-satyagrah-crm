@@ -34,7 +34,7 @@ class InquiryBulkController extends Controller
         ]);
 
         // The company scope limits this to the user's own company.
-        $inquiries = Inquiry::query()->whereIn('id', $data['ids'])->get();
+        $inquiries = Inquiry::query()->visibleTo($user)->whereIn('id', $data['ids'])->get();
 
         DB::transaction(function () use ($inquiries, $data, $user, $change, $save): void {
             foreach ($inquiries as $inquiry) {

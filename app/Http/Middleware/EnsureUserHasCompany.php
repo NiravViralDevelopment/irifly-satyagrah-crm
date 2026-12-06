@@ -3,12 +3,11 @@
 namespace App\Http\Middleware;
 
 use App\Enums\UserRole;
-use App\Models\Company;
+use App\Actions\Platform\StartTrialGroup;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,7 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureUserHasCompany
 {
-    public const TURNED_OFF = 'Your account has been turned off. Ask your company owner or admin to turn it back on.';
+    public const TURNED_OFF = 'Your account has been turned off. Ask the owner or an admin of your group to turn it back on.';
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -34,15 +33,14 @@ class EnsureUserHasCompany
             ]);
         }
 
+        // Platform admins have their own area and belong to no group.
+        if ($user !== null && $user->isSuperAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         if ($user !== null && $user->company_id === null) {
             DB::transaction(function () use ($user): void {
-                $company = Company::create([
-                    'name' => $user->name."'s company",
-                    'slug' => Str::slug($user->name).'-'.Str::lower(Str::random(6)),
-                    'email' => $user->email,
-                    'trial_ends_at' => now()->addDays(14),
-                ]);
-
+                $company = app(StartTrialGroup::class)->handle($user->name."'s group", $user->email);
                 $user->forceFill(['company_id' => $company->id, 'role' => UserRole::Owner])->save();
             });
         }

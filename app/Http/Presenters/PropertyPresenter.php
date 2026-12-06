@@ -15,6 +15,9 @@ use App\Models\CustomerRequirement;
 use App\Models\Property;
 use App\Models\PropertyActivity;
 use App\Models\PropertyImage;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use App\Support\ProjectNames;
 
 /**
  * Shapes listings for the React pages (resources/js/types/crm.ts).
@@ -33,6 +36,7 @@ final class PropertyPresenter
             'id' => $p->id,
             'reference' => $p->reference,
             'name' => $p->name,
+            'project' => ProjectNames::ref($p->project_id),
             'listingType' => [
                 'value' => $p->listing_type->value,
                 'label' => $p->listing_type->label(),
@@ -161,6 +165,7 @@ final class PropertyPresenter
     public static function choices(): array
     {
         return Property::query()
+            ->when(Auth::user(), fn ($q, User $user) => $q->visibleTo($user))
             ->where('status', PropertyStatus::Available)
             ->orderBy('name')
             ->limit(500)

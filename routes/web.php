@@ -28,87 +28,165 @@ use App\Http\Controllers\Leads\LeadCsvController;
 use App\Http\Controllers\Leads\LeadFollowUpController;
 use App\Http\Controllers\Leads\LeadBoardController;
 use App\Http\Controllers\Leads\LeadStatusController;
+use App\Http\Controllers\Account\ProjectController;
+use App\Http\Controllers\Account\SubscriptionController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\GroupAccountController;
+use App\Http\Controllers\Admin\GroupController;
+use App\Http\Controllers\Admin\GroupPeopleController;
+use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\PlanController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\Team\TeamController;
 use App\Http\Middleware\EnsureUserHasCompany;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::inertia('/', 'welcome')->name('home');
 
+/*
+| Group (tenant) area. Everyone here belongs to a group; platform admins are sent to /admin.
+| Subscription stays open when a group's plan has run out, so its owner can renew.
+*/
 Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(function () {
-    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('subscription', [SubscriptionController::class, 'index'])->name('subscription.index');
+    Route::post('subscription', [SubscriptionController::class, 'store'])->name('subscription.store');
+    Route::get('subscription/payments/{payment}', [SubscriptionController::class, 'pay'])->whereNumber('payment')->name('subscription.pay');
+    Route::post('subscription/payments/{payment}', [SubscriptionController::class, 'submit'])->whereNumber('payment')->name('subscription.submit');
+    Route::delete('subscription/payments/{payment}', [SubscriptionController::class, 'cancel'])->whereNumber('payment')->name('subscription.cancel');
+    Route::get('subscription/payments/{payment}/receipt', [SubscriptionController::class, 'receipt'])->whereNumber('payment')->name('subscription.receipt');
 
-    // Lead management (module 2). CSV and bulk routes come before {lead} so they are not read as a lead id.
-    Route::get('leads/csv/template', [LeadCsvController::class, 'template'])->name('leads.csv.template');
-    Route::get('leads/csv', [LeadCsvController::class, 'download'])->name('leads.csv.download');
-    Route::post('leads/csv', [LeadCsvController::class, 'upload'])->name('leads.csv.upload');
-    Route::post('leads/bulk', LeadBulkController::class)->name('leads.bulk');
-    Route::get('leads/board', LeadBoardController::class)->name('leads.board');
-    Route::resource('leads', LeadController::class)->except(['create', 'edit'])->where(['lead' => '[0-9]+']);
-    Route::patch('leads/{lead}/status', LeadStatusController::class)->whereNumber('lead')->name('leads.status');
-    Route::patch('leads/{lead}/assign', LeadAssignmentController::class)->whereNumber('lead')->name('leads.assign');
-    Route::patch('leads/{lead}/followup', LeadFollowUpController::class)->whereNumber('lead')->name('leads.followup');
-    Route::post('leads/{lead}/activities', LeadActivityController::class)->whereNumber('lead')->name('leads.activities.store');
-    Route::post('leads/{lead}/convert', LeadConversionController::class)->whereNumber('lead')->name('leads.convert');
+    Route::middleware('subscription')->group(function () {
+        Route::middleware('module:dashboard')->group(function () {
+            Route::get('dashboard', DashboardController::class)->name('dashboard');
+        });
 
-    // Customer management (module 3).
-    Route::get('customers/csv/template', [CustomerCsvController::class, 'template'])->name('customers.csv.template');
-    Route::get('customers/csv', [CustomerCsvController::class, 'download'])->name('customers.csv.download');
-    Route::post('customers/csv', [CustomerCsvController::class, 'upload'])->name('customers.csv.upload');
-    Route::post('customers/bulk', CustomerBulkController::class)->name('customers.bulk');
-    Route::resource('customers', CustomerController::class)->except(['create', 'edit'])->where(['customer' => '[0-9]+']);
-    Route::patch('customers/{customer}/assign', CustomerAssignmentController::class)->whereNumber('customer')->name('customers.assign');
-    Route::post('customers/{customer}/activities', CustomerActivityController::class)->whereNumber('customer')->name('customers.activities.store');
-    Route::scopeBindings()->group(function (): void {
-        Route::post('customers/{customer}/requirements', [CustomerRequirementController::class, 'store'])
-            ->whereNumber('customer')->name('customers.requirements.store');
-        Route::patch('customers/{customer}/requirements/{requirement}', [CustomerRequirementController::class, 'update'])
-            ->whereNumber(['customer', 'requirement'])->name('customers.requirements.update');
-        Route::delete('customers/{customer}/requirements/{requirement}', [CustomerRequirementController::class, 'destroy'])
-            ->whereNumber(['customer', 'requirement'])->name('customers.requirements.destroy');
+        Route::middleware('module:leads')->group(function () {
+            // Lead management (module 2). CSV and bulk routes come before {lead} so they are not read as a lead id.
+            Route::get('leads/csv/template', [LeadCsvController::class, 'template'])->name('leads.csv.template');
+            Route::get('leads/csv', [LeadCsvController::class, 'download'])->name('leads.csv.download');
+            Route::post('leads/csv', [LeadCsvController::class, 'upload'])->name('leads.csv.upload');
+            Route::post('leads/bulk', LeadBulkController::class)->name('leads.bulk');
+            Route::get('leads/board', LeadBoardController::class)->name('leads.board');
+            Route::resource('leads', LeadController::class)->except(['create', 'edit'])->where(['lead' => '[0-9]+']);
+            Route::patch('leads/{lead}/status', LeadStatusController::class)->whereNumber('lead')->name('leads.status');
+            Route::patch('leads/{lead}/assign', LeadAssignmentController::class)->whereNumber('lead')->name('leads.assign');
+            Route::patch('leads/{lead}/followup', LeadFollowUpController::class)->whereNumber('lead')->name('leads.followup');
+            Route::post('leads/{lead}/activities', LeadActivityController::class)->whereNumber('lead')->name('leads.activities.store');
+            Route::post('leads/{lead}/convert', LeadConversionController::class)->whereNumber('lead')->name('leads.convert');
+        });
+
+        Route::middleware('module:customers')->group(function () {
+            // Customer management (module 3).
+            Route::get('customers/csv/template', [CustomerCsvController::class, 'template'])->name('customers.csv.template');
+            Route::get('customers/csv', [CustomerCsvController::class, 'download'])->name('customers.csv.download');
+            Route::post('customers/csv', [CustomerCsvController::class, 'upload'])->name('customers.csv.upload');
+            Route::post('customers/bulk', CustomerBulkController::class)->name('customers.bulk');
+            Route::resource('customers', CustomerController::class)->except(['create', 'edit'])->where(['customer' => '[0-9]+']);
+            Route::patch('customers/{customer}/assign', CustomerAssignmentController::class)->whereNumber('customer')->name('customers.assign');
+            Route::post('customers/{customer}/activities', CustomerActivityController::class)->whereNumber('customer')->name('customers.activities.store');
+            Route::scopeBindings()->group(function (): void {
+                Route::post('customers/{customer}/requirements', [CustomerRequirementController::class, 'store'])
+                    ->whereNumber('customer')->name('customers.requirements.store');
+                Route::patch('customers/{customer}/requirements/{requirement}', [CustomerRequirementController::class, 'update'])
+                    ->whereNumber(['customer', 'requirement'])->name('customers.requirements.update');
+                Route::delete('customers/{customer}/requirements/{requirement}', [CustomerRequirementController::class, 'destroy'])
+                    ->whereNumber(['customer', 'requirement'])->name('customers.requirements.destroy');
+            });
+        });
+
+        Route::middleware('module:properties')->group(function () {
+            // Property management (module 4).
+            Route::get('properties/csv/template', [PropertyCsvController::class, 'template'])->name('properties.csv.template');
+            Route::get('properties/csv', [PropertyCsvController::class, 'download'])->name('properties.csv.download');
+            Route::post('properties/csv', [PropertyCsvController::class, 'upload'])->name('properties.csv.upload');
+            Route::post('properties/bulk', PropertyBulkController::class)->name('properties.bulk');
+            Route::resource('properties', PropertyController::class)->except(['create', 'edit'])->where(['property' => '[0-9]+']);
+            Route::patch('properties/{property}/status', PropertyStatusController::class)->whereNumber('property')->name('properties.status');
+            Route::post('properties/{property}/activities', PropertyActivityController::class)->whereNumber('property')->name('properties.activities.store');
+            Route::scopeBindings()->group(function (): void {
+                Route::post('properties/{property}/images', [PropertyImageController::class, 'store'])
+                    ->whereNumber('property')->name('properties.images.store');
+                Route::patch('properties/{property}/images/{image}', [PropertyImageController::class, 'update'])
+                    ->whereNumber(['property', 'image'])->name('properties.images.update');
+                Route::delete('properties/{property}/images/{image}', [PropertyImageController::class, 'destroy'])
+                    ->whereNumber(['property', 'image'])->name('properties.images.destroy');
+            });
+        });
+
+        Route::middleware('module:inquiries')->group(function () {
+            // Inquiry management (module 5).
+            Route::get('inquiries/csv/template', [InquiryCsvController::class, 'template'])->name('inquiries.csv.template');
+            Route::get('inquiries/csv', [InquiryCsvController::class, 'download'])->name('inquiries.csv.download');
+            Route::post('inquiries/csv', [InquiryCsvController::class, 'upload'])->name('inquiries.csv.upload');
+            Route::post('inquiries/bulk', InquiryBulkController::class)->name('inquiries.bulk');
+            Route::resource('inquiries', InquiryController::class)->except(['create', 'edit'])->where(['inquiry' => '[0-9]+']);
+            Route::patch('inquiries/{inquiry}/status', InquiryStatusController::class)->whereNumber('inquiry')->name('inquiries.status');
+            Route::post('inquiries/{inquiry}/activities', InquiryActivityController::class)->whereNumber('inquiry')->name('inquiries.activities.store');
+            Route::post('inquiries/{inquiry}/requirement', InquiryRequirementController::class)->whereNumber('inquiry')->name('inquiries.requirement');
+        });
+
+        // Team: every plan can add people up to its user limit.
+        Route::get('users', [TeamController::class, 'index'])->name('users.index');
+        Route::post('users', [TeamController::class, 'store'])->name('users.store');
+        Route::patch('users/{user}', [TeamController::class, 'update'])->whereNumber('user')->name('users.update');
+        Route::put('users/{user}/password', [TeamController::class, 'password'])->whereNumber('user')->name('users.password');
+        Route::patch('users/{user}/active', [TeamController::class, 'active'])->whereNumber('user')->name('users.active');
+
+        // Projects (sites) inside the group, and the project switcher.
+        Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
+        Route::post('projects', [ProjectController::class, 'store'])->name('projects.store');
+        Route::patch('projects/{project}', [ProjectController::class, 'update'])->whereNumber('project')->name('projects.update');
+        Route::delete('projects/{project}', [ProjectController::class, 'destroy'])->whereNumber('project')->name('projects.destroy');
+        Route::put('projects/{project}/members', [ProjectController::class, 'members'])->whereNumber('project')->name('projects.members');
+        Route::post('current-project', [ProjectController::class, 'switch'])->name('projects.choose');
+
+        // Modules from the product plan whose screens are not built yet.
+        Route::get('{module}', ComingSoonController::class)
+            ->whereIn('module', ComingSoonController::SLUGS)
+            ->name('modules.show');
     });
+});
 
-    // Property management (module 4).
-    Route::get('properties/csv/template', [PropertyCsvController::class, 'template'])->name('properties.csv.template');
-    Route::get('properties/csv', [PropertyCsvController::class, 'download'])->name('properties.csv.download');
-    Route::post('properties/csv', [PropertyCsvController::class, 'upload'])->name('properties.csv.upload');
-    Route::post('properties/bulk', PropertyBulkController::class)->name('properties.bulk');
-    Route::resource('properties', PropertyController::class)->except(['create', 'edit'])->where(['property' => '[0-9]+']);
-    Route::patch('properties/{property}/status', PropertyStatusController::class)->whereNumber('property')->name('properties.status');
-    Route::post('properties/{property}/activities', PropertyActivityController::class)->whereNumber('property')->name('properties.activities.store');
-    Route::scopeBindings()->group(function (): void {
-        Route::post('properties/{property}/images', [PropertyImageController::class, 'store'])
-            ->whereNumber('property')->name('properties.images.store');
-        Route::patch('properties/{property}/images/{image}', [PropertyImageController::class, 'update'])
-            ->whereNumber(['property', 'image'])->name('properties.images.update');
-        Route::delete('properties/{property}/images/{image}', [PropertyImageController::class, 'destroy'])
-            ->whereNumber(['property', 'image'])->name('properties.images.destroy');
-    });
+/*
+| Platform admin area (Irifly's super admins).
+*/
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified', 'super-admin'])->group(function () {
+    Route::get('/', AdminDashboardController::class)->name('dashboard');
 
-    // Inquiry management (module 5).
-    Route::get('inquiries/csv/template', [InquiryCsvController::class, 'template'])->name('inquiries.csv.template');
-    Route::get('inquiries/csv', [InquiryCsvController::class, 'download'])->name('inquiries.csv.download');
-    Route::post('inquiries/csv', [InquiryCsvController::class, 'upload'])->name('inquiries.csv.upload');
-    Route::post('inquiries/bulk', InquiryBulkController::class)->name('inquiries.bulk');
-    Route::resource('inquiries', InquiryController::class)->except(['create', 'edit'])->where(['inquiry' => '[0-9]+']);
-    Route::patch('inquiries/{inquiry}/status', InquiryStatusController::class)->whereNumber('inquiry')->name('inquiries.status');
-    Route::post('inquiries/{inquiry}/activities', InquiryActivityController::class)->whereNumber('inquiry')->name('inquiries.activities.store');
-    Route::post('inquiries/{inquiry}/requirement', InquiryRequirementController::class)->whereNumber('inquiry')->name('inquiries.requirement');
+    Route::get('groups', [GroupController::class, 'index'])->name('groups.index');
+    Route::post('groups', [GroupController::class, 'store'])->name('groups.store');
+    Route::get('groups/{group}', [GroupController::class, 'show'])->whereNumber('group')->name('groups.show');
+    Route::patch('groups/{group}', [GroupController::class, 'update'])->whereNumber('group')->name('groups.update');
+    Route::put('groups/{group}/subscription', [GroupAccountController::class, 'subscription'])->whereNumber('group')->name('groups.subscription');
+    Route::patch('groups/{group}/status', [GroupAccountController::class, 'status'])->whereNumber('group')->name('groups.status');
+    Route::put('groups/{group}/modules', [GroupAccountController::class, 'modules'])->whereNumber('group')->name('groups.modules');
+    Route::post('groups/{group}/payments', [GroupAccountController::class, 'payment'])->whereNumber('group')->name('groups.payments.store');
+    Route::post('groups/{group}/users', [GroupPeopleController::class, 'storeUser'])->whereNumber('group')->name('groups.users.store');
+    Route::patch('groups/{group}/users/{user}', [GroupPeopleController::class, 'updateUser'])->whereNumber(['group', 'user'])->name('groups.users.update');
+    Route::post('groups/{group}/projects', [GroupPeopleController::class, 'storeProject'])->whereNumber('group')->name('groups.projects.store');
+    Route::patch('groups/{group}/projects/{project}', [GroupPeopleController::class, 'updateProject'])->whereNumber(['group', 'project'])->name('groups.projects.update');
 
-    // Users and roles (basic version of module 14): the people in a company account.
-    Route::get('users', [TeamController::class, 'index'])->name('users.index');
-    Route::post('users', [TeamController::class, 'store'])->name('users.store');
-    Route::patch('users/{user}', [TeamController::class, 'update'])->whereNumber('user')->name('users.update');
-    Route::put('users/{user}/password', [TeamController::class, 'password'])->whereNumber('user')->name('users.password');
-    Route::patch('users/{user}/active', [TeamController::class, 'active'])->whereNumber('user')->name('users.active');
+    Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::post('payments/{payment}/verify', [PaymentController::class, 'verify'])->whereNumber('payment')->name('payments.verify');
+    Route::post('payments/{payment}/reject', [PaymentController::class, 'reject'])->whereNumber('payment')->name('payments.reject');
+    Route::get('payments/{payment}/proof', [PaymentController::class, 'proof'])->whereNumber('payment')->name('payments.proof');
+    Route::get('payments/{payment}/receipt', [PaymentController::class, 'receipt'])->whereNumber('payment')->name('payments.receipt');
 
-    // Modules from the product plan whose screens are not built yet.
-    Route::get('{module}', fn (string $module) => Inertia::render('coming-soon', ['module' => $module]))
-        ->whereIn('module', [
-            'follow-ups', 'site-visits', 'agents', 'deals',
-            'tasks', 'documents', 'expenses', 'reports', 'branches',
-        ])
-        ->name('modules.show');
+    Route::get('plans', [PlanController::class, 'index'])->name('plans.index');
+    Route::post('plans', [PlanController::class, 'store'])->name('plans.store');
+    Route::patch('plans/{plan}', [PlanController::class, 'update'])->whereNumber('plan')->name('plans.update');
+
+    Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
+    Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+
+    Route::get('admins', [AdminUserController::class, 'index'])->name('admins.index');
+    Route::post('admins', [AdminUserController::class, 'store'])->name('admins.store');
+    Route::patch('admins/{admin}', [AdminUserController::class, 'toggle'])->whereNumber('admin')->name('admins.toggle');
+
+    Route::get('audit', AuditLogController::class)->name('audit');
 });
 
 require __DIR__.'/settings.php';

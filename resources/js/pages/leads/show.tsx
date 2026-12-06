@@ -95,6 +95,7 @@ const activityIcons: Record<ActivityType, LucideIcon> = {
     follow_up_done: CalendarCheck,
     customer_linked: Contact,
     inquiry_received: MessageSquareText,
+    added_from_customer: Contact,
 };
 
 const visit = { preserveScroll: true } as const;

@@ -12,6 +12,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\CurrentProject;
 
 /** Export listings to CSV, import listings from CSV, and download the import template. */
 class PropertyCsvController extends Controller
@@ -30,6 +31,8 @@ class PropertyCsvController extends Controller
         $timezone = CurrentCompany::timezone();
 
         $query = Property::query()
+            ->visibleTo($request->user())
+            ->inProject(CurrentProject::id())
             ->filter(Arr::except(PropertyController::queryFilters($filters), ['sort']))
             ->with(['assignee', 'owner'])
             ->sorted($filters['sort'] ?? null);

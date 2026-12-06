@@ -20,10 +20,15 @@ export function CommandPalette({
 }) {
     const [query, setQuery] = useState('');
     const [active, setActive] = useState(0);
-    const role = usePage().props.auth.user?.role;
+    const { auth } = usePage().props;
+    const role = auth.user?.role;
+    const modules = auth.company?.modules ?? null;
     const destinations = useMemo(
-        () => navigationFor(role).flatMap((g) => g.items),
-        [role],
+        () =>
+            navigationFor(role, modules)
+                .flatMap((g) => g.items)
+                .filter((item) => !item.locked),
+        [role, modules],
     );
 
     useEffect(() => {

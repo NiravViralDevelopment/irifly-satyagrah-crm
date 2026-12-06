@@ -2,6 +2,9 @@ import type { LucideIcon } from 'lucide-react';
 import {
     BarChart3,
     Building2,
+    CreditCard,
+    FolderKanban,
+    KeyRound,
     CalendarClock,
     Contact,
     FileText,
@@ -17,11 +20,14 @@ import {
     Wallet,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
+import { index as projectsIndex } from '@/routes/projects';
+import { index as subscriptionIndex } from '@/routes/subscription';
 import { index as customersIndex } from '@/routes/customers';
 import { index as inquiriesIndex } from '@/routes/inquiries';
 import { index as leadsIndex } from '@/routes/leads';
 import { index as propertiesIndex } from '@/routes/properties';
 import { index as usersIndex } from '@/routes/users';
+import type { ModuleValue } from '@/types/platform';
 
 export type AppNavItem = {
     title: string;
@@ -31,6 +37,12 @@ export type AppNavItem = {
     matchChildren?: boolean;
     /** Hidden from sales agents (owners, admins and managers only). */
     managersOnly?: boolean;
+    /** Shown to owners and admins only. */
+    ownersOnly?: boolean;
+    /** The plan module this page belongs to; without it the item shows a lock. */
+    module?: ModuleValue;
+    /** Set by navigationFor when the group's plan does not include the module. */
+    locked?: boolean;
 };
 
 export type AppNavGroup = { label: string | null; items: AppNavItem[] };
@@ -39,7 +51,14 @@ export type AppNavGroup = { label: string | null; items: AppNavItem[] };
 export const appNavigation: AppNavGroup[] = [
     {
         label: null,
-        items: [{ title: 'Dashboard', href: dashboard().url, icon: House }],
+        items: [
+            {
+                title: 'Dashboard',
+                href: dashboard().url,
+                icon: House,
+                module: 'dashboard',
+            },
+        ],
     },
     {
         label: 'Sales',
@@ -49,16 +68,33 @@ export const appNavigation: AppNavGroup[] = [
                 href: leadsIndex().url,
                 icon: Users,
                 matchChildren: true,
+                module: 'leads',
             },
             {
                 title: 'Inquiries',
                 href: inquiriesIndex().url,
                 icon: MessageSquareText,
                 matchChildren: true,
+                module: 'inquiries',
             },
-            { title: 'Follow-ups', href: '/follow-ups', icon: CalendarClock },
-            { title: 'Site visits', href: '/site-visits', icon: MapPin },
-            { title: 'Deals', href: '/deals', icon: Handshake },
+            {
+                title: 'Follow-ups',
+                href: '/follow-ups',
+                icon: CalendarClock,
+                module: 'follow_ups',
+            },
+            {
+                title: 'Site visits',
+                href: '/site-visits',
+                icon: MapPin,
+                module: 'site_visits',
+            },
+            {
+                title: 'Deals',
+                href: '/deals',
+                icon: Handshake,
+                module: 'deals',
+            },
         ],
     },
     {
@@ -69,54 +105,119 @@ export const appNavigation: AppNavGroup[] = [
                 href: customersIndex().url,
                 icon: Contact,
                 matchChildren: true,
+                module: 'customers',
             },
             {
                 title: 'Properties',
                 href: propertiesIndex().url,
                 icon: Building2,
                 matchChildren: true,
+                module: 'properties',
             },
-            { title: 'Documents', href: '/documents', icon: FileText },
+            {
+                title: 'Documents',
+                href: '/documents',
+                icon: FileText,
+                module: 'documents',
+            },
+            {
+                title: 'Projects',
+                href: projectsIndex().url,
+                icon: FolderKanban,
+            },
         ],
     },
     {
         label: 'Team',
         items: [
-            { title: 'Agents', href: '/agents', icon: UserCheck },
-            { title: 'Tasks', href: '/tasks', icon: ListTodo },
+            {
+                title: 'Agents',
+                href: '/agents',
+                icon: UserCheck,
+                module: 'agents',
+            },
+            {
+                title: 'Tasks',
+                href: '/tasks',
+                icon: ListTodo,
+                module: 'tasks',
+            },
         ],
     },
     {
         label: 'Business',
         items: [
-            { title: 'Expenses', href: '/expenses', icon: Wallet },
-            { title: 'Reports', href: '/reports', icon: BarChart3 },
+            {
+                title: 'Expenses',
+                href: '/expenses',
+                icon: Wallet,
+                module: 'expenses',
+            },
+            {
+                title: 'Reports',
+                href: '/reports',
+                icon: BarChart3,
+                module: 'reports',
+            },
         ],
     },
     {
         label: 'Admin',
         items: [
             {
-                title: 'Users and roles',
+                title: 'Team',
                 href: usersIndex().url,
                 icon: ShieldCheck,
                 managersOnly: true,
             },
-            { title: 'Branches', href: '/branches', icon: Network },
+            {
+                title: 'Roles and permissions',
+                href: '/roles',
+                icon: KeyRound,
+                managersOnly: true,
+                module: 'users_roles',
+            },
+            {
+                title: 'Branches',
+                href: '/branches',
+                icon: Network,
+                module: 'branches',
+            },
+            {
+                title: 'Subscription',
+                href: subscriptionIndex().url,
+                icon: CreditCard,
+                ownersOnly: true,
+            },
         ],
     },
 ];
 
-/** The navigation a person with this role should see. */
-export function navigationFor(role: unknown): AppNavGroup[] {
+/**
+ * The navigation a person should see: agents miss manager pages, only owners
+ * and admins see Subscription, and modules outside the group's plan carry a lock.
+ * Pass `modules` as null to skip the plan check.
+ */
+export function navigationFor(
+    role: unknown,
+    modules: ModuleValue[] | null = null,
+): AppNavGroup[] {
     const isAgent = role === 'agent';
+    const isOwner = role === 'owner' || role === 'admin';
 
     return appNavigation
         .map((group) => ({
             ...group,
-            items: group.items.filter(
-                (item) => !(isAgent && item.managersOnly),
-            ),
+            items: group.items
+                .filter((item) => !(isAgent && item.managersOnly))
+                .filter((item) => !item.ownersOnly || isOwner)
+                .map((item) => ({
+                    ...item,
+                    locked:
+                        modules !== null &&
+                        item.module !== undefined &&
+                        !modules.includes(item.module),
+                })),
         }))
         .filter((group) => group.items.length > 0);
 }

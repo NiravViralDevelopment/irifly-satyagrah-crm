@@ -5,6 +5,7 @@ namespace App\Actions\Properties;
 use App\Enums\AreaUnit;
 use App\Enums\PropertyActivityType;
 use App\Enums\PropertyStatus;
+use App\Models\Project;
 use App\Models\Property;
 use App\Models\User;
 use App\Support\References;
@@ -20,7 +21,7 @@ final class SaveProperty
         'name', 'listing_type', 'property_category', 'property_type', 'price', 'price_negotiable', 'deposit',
         'area', 'area_unit', 'bedrooms', 'bathrooms', 'furnishing', 'parking', 'floor', 'total_floors', 'facing',
         'possession', 'available_from', 'rera_number', 'project_name', 'locality', 'city', 'address', 'pincode',
-        'description', 'owner_customer_id',
+        'description', 'owner_customer_id', 'project_id',
     ];
 
     public function __construct(private ChangePropertyStatus $changeStatus) {}
@@ -35,6 +36,7 @@ final class SaveProperty
             $property->company_id = $by->company_id;
             $property->created_by = $by->id;
             $property->fill(array_intersect_key($data, array_flip(self::FIELDS)));
+            self::nameProject($property);
             $property->status = PropertyStatus::tryFrom((string) ($data['status'] ?? '')) ?? PropertyStatus::Available;
             $property->assigned_to = $data['assigned_to'] ?? ($by->canManageLeads() ? null : $by->id);
             $property->area_sq_ft = self::areaInSqFt($property);
@@ -55,6 +57,7 @@ final class SaveProperty
         return DB::transaction(function () use ($property, $data, $by): Property {
             $oldPrice = $property->price;
             $property->fill(array_intersect_key($data, array_flip(self::FIELDS)));
+            self::nameProject($property);
             $property->area_sq_ft = self::areaInSqFt($property);
             $changed = array_values(array_diff(array_keys($property->getDirty()), ['price', 'area_sq_ft']));
             $priceChanged = $property->isDirty('price');
@@ -82,6 +85,14 @@ final class SaveProperty
 
             return $property->refresh();
         });
+    }
+
+    /** A listing filed under one of the group's projects shows that project's name unless it has its own. */
+    private static function nameProject(Property $property): void
+    {
+        if ($property->project_id !== null && blank($property->project_name)) {
+            $property->project_name = Project::query()->whereKey($property->project_id)->value('name');
+        }
     }
 
     public static function areaInSqFt(Property $property): ?int

@@ -99,7 +99,7 @@ final class SaveLead
     {
         $keys = [
             'name', 'mobile', 'email', 'interested_property', 'budget_from', 'budget_to',
-            'preferred_location', 'property_category', 'source', 'next_follow_up_at', 'notes', 'property_id',
+            'preferred_location', 'property_category', 'source', 'next_follow_up_at', 'notes', 'property_id', 'project_id',
         ];
 
         $attributes = array_intersect_key($data, array_flip($keys));
@@ -112,6 +112,15 @@ final class SaveLead
                 $attributes['interested_property'] = $property->name;
                 $attributes['property_category'] ??= $property->property_category;
                 $attributes['preferred_location'] ??= $property->locality;
+            }
+        }
+
+        // A lead for a listing in a project belongs to that project unless one was chosen.
+        if (! empty($attributes['property_id']) && empty($attributes['project_id'])) {
+            $projectId = Property::query()->whereKey($attributes['property_id'])->value('project_id');
+
+            if ($projectId !== null) {
+                $attributes['project_id'] = (int) $projectId;
             }
         }
 

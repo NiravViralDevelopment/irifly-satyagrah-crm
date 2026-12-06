@@ -26,7 +26,7 @@ final class RecordInquiry
 {
     public const FIELDS = [
         'name', 'mobile', 'email', 'channel', 'received_at', 'message', 'property_id', 'intent',
-        'property_category', 'property_type', 'bedrooms', 'budget_from', 'budget_to', 'locations',
+        'property_category', 'property_type', 'bedrooms', 'budget_from', 'budget_to', 'locations', 'project_id',
     ];
 
     public function __construct(private SaveLead $saveLead) {}
@@ -44,6 +44,8 @@ final class RecordInquiry
             $customer = Customer::query()->where('company_id', $companyId)->where('mobile', $data['mobile'])->first();
             $lead = Lead::query()->where('company_id', $companyId)->where('mobile', $data['mobile'])->latest()->first();
             $leadCreated = false;
+            // An inquiry about a listing in a project belongs to that project unless one was chosen.
+            $data['project_id'] = ($data['project_id'] ?? null) ?: $property?->project_id;
 
             if ($customer === null && $lead === null) {
                 $lead = $this->saveLead->create([
@@ -52,6 +54,7 @@ final class RecordInquiry
                     'email' => $data['email'] ?? null,
                     'source' => $data['channel'],
                     'property_id' => $property?->id,
+                    'project_id' => $data['project_id'],
                     'interested_property' => $property?->name,
                     'property_category' => $data['property_category'] ?? $property?->property_category,
                     'budget_from' => $data['budget_from'] ?? null,

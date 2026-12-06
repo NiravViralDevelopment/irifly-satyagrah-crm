@@ -17,6 +17,7 @@ const lead = (id: number, s: StatusOption, budgetTo: number | null): Lead => ({
     budgetFrom: null,
     budgetTo,
     preferredLocation: null,
+    project: null,
     category: null,
     source: { value: 'website', label: 'Website' },
     status: s,

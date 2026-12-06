@@ -7,6 +7,7 @@ use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use App\Enums\PropertyCategory;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\BelongsToProject;
 use Database\Factories\LeadFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $company_id
+ * @property int|null $project_id
  * @property int|null $customer_id
  * @property int|null $property_id
  * @property string $name
@@ -44,6 +46,7 @@ use Illuminate\Support\Carbon;
 class Lead extends Model
 {
     use BelongsToCompany;
+    use BelongsToProject;
 
     /** @use HasFactory<LeadFactory> */
     use HasFactory;
@@ -57,6 +60,7 @@ class Lead extends Model
     {
         return [
             'company_id' => 'integer',
+            'project_id' => 'integer',
             'customer_id' => 'integer',
             'property_id' => 'integer',
             'assigned_to' => 'integer',
@@ -150,6 +154,8 @@ class Lead extends Model
      */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
+        $query->withinProjectsOf($user);
+
         if ($user->canManageLeads()) {
             return;
         }

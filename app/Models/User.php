@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -39,6 +40,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
+    /** @var array<string, mixed> Per-request lookups, not saved. */
+    private array $runtimeCache = [];
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
@@ -60,6 +64,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'company_id' => 'integer',
             'role' => UserRole::class,
             'is_active' => 'boolean',
+            'is_super_admin' => 'boolean',
+            'last_login_at' => 'datetime',
             /* @chisel-2fa */
             'two_factor_confirmed_at' => 'datetime',
             /* @end-chisel-2fa */
@@ -87,6 +93,47 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function canManageLeads(): bool
     {
         return $this->role?->canManageLeads() ?? false;
+    }
+
+    /** A platform admin at Irifly. Super admins belong to no group. */
+    public function isSuperAdmin(): bool
+    {
+        return (bool) $this->is_super_admin;
+    }
+
+    /**
+     * Projects this person is limited to.
+     *
+     * @return BelongsToMany<Project, $this>
+     */
+    public function projects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class);
+    }
+
+    /**
+     * The project ids this person is limited to, or null when they see every project.
+     * Owners and admins always see every project; others do unless limited to some.
+     *
+     * @return list<int>|null
+     */
+    public function restrictedProjectIds(): ?array
+    {
+        if ($this->role?->canManageTeam() ?? false) {
+            return null;
+        }
+
+        if (! array_key_exists('restricted_project_ids', $this->runtimeCache)) {
+            $ids = $this->projects()->pluck('projects.id')->map(fn ($id): int => (int) $id)->all();
+            $this->runtimeCache['restricted_project_ids'] = $ids === [] ? null : $ids;
+        }
+
+        return $this->runtimeCache['restricted_project_ids'];
+    }
+
+    public function forgetProjectAccess(): void
+    {
+        unset($this->runtimeCache['restricted_project_ids']);
     }
 
     public function canManageTeam(): bool

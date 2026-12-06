@@ -5,11 +5,12 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\UserRole;
-use App\Models\Company;
+use App\Actions\Platform\StartTrialGroup;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
+use App\Support\Platform;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
@@ -23,6 +24,12 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        if (! Platform::signupsOpen()) {
+            throw ValidationException::withMessages([
+                'email' => 'New sign-ups are closed. Contact Irifly to open an account for your group.',
+            ]);
+        }
+
         Validator::make($input, [
             ...$this->profileRules(),
             'company_name' => ['nullable', 'string', 'max:150'],
@@ -32,12 +39,7 @@ class CreateNewUser implements CreatesNewUsers
         return DB::transaction(function () use ($input): User {
             $companyName = trim($input['company_name'] ?? '') ?: $input['name']."'s company";
 
-            $company = Company::create([
-                'name' => $companyName,
-                'slug' => Str::slug($companyName).'-'.Str::lower(Str::random(6)),
-                'email' => $input['email'],
-                'trial_ends_at' => now()->addDays(14),
-            ]);
+            $company = app(StartTrialGroup::class)->handle($companyName, $input['email']);
 
             $user = User::create([
                 'name' => $input['name'],

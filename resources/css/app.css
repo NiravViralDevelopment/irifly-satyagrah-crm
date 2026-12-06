@@ -245,3 +245,17 @@
         }
     }
 }
+
+/*
+ * Platform admin area: the sidebar sits on abyss in both themes so nobody
+ * mistakes the Irifly console for a group's CRM. Set on body so the mobile
+ * sheet, which renders outside the layout, picks it up too.
+ */
+body:has([data-admin-shell]) {
+    --sidebar: #062a5e;
+    --sidebar-foreground: #e6eef5;
+    --sidebar-accent: rgba(255, 255, 255, 0.1);
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.12);
+    --sidebar-ring: #8cc0ff;
+}

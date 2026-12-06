@@ -13,6 +13,7 @@ use App\Enums\PropertyType;
 use App\Models\Property;
 use App\Models\User;
 use App\Support\IndianInput;
+use App\Support\ProjectField;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -48,6 +49,7 @@ class PropertyRequest extends FormRequest
                 'bedrooms', 'bathrooms', 'parking', 'floor', 'total_floors', 'furnishing', 'facing', 'possession',
                 'available_from', 'owner_customer_id', 'assigned_to',
             ])->mapWithKeys(fn (string $k): array => [$k => $blank($k)])->all(),
+            ...ProjectField::prepare($this, ! $this->route('property') instanceof Property),
         ]);
     }
 
@@ -59,7 +61,10 @@ class PropertyRequest extends FormRequest
         /** @var User $user */
         $user = $this->user();
 
-        return self::rulesFor((int) $user->company_id, $this->route('property') instanceof Property, $this->input('floor'));
+        return [
+            ...self::rulesFor((int) $user->company_id, $this->route('property') instanceof Property, $this->input('floor')),
+            'project_id' => ProjectField::rules($user),
+        ];
     }
 
     /**
@@ -123,6 +128,7 @@ class PropertyRequest extends FormRequest
     public static function messagesFor(): array
     {
         return [
+            'project_id.exists' => ProjectField::MESSAGE,
             'price.required' => 'Enter the price, or the monthly rent for rentals.',
             'price.min' => 'Enter the price, or the monthly rent for rentals.',
             'total_floors.gte' => 'Total floors must be at least the floor the property is on.',

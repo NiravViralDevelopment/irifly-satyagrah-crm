@@ -9,6 +9,7 @@ use App\Enums\PropertyCategory;
 use App\Enums\PropertyType;
 use App\Enums\RequirementIntent;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\BelongsToProject;
 use Database\Factories\InquiryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,6 +24,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $company_id
+ * @property int|null $project_id
  * @property string $reference
  * @property string $name
  * @property string $mobile  E.164
@@ -51,6 +53,7 @@ use Illuminate\Support\Carbon;
 class Inquiry extends Model
 {
     use BelongsToCompany;
+    use BelongsToProject;
 
     /** @use HasFactory<InquiryFactory> */
     use HasFactory;
@@ -63,6 +66,7 @@ class Inquiry extends Model
     {
         return [
             'company_id' => 'integer',
+            'project_id' => 'integer',
             'property_id' => 'integer',
             'lead_id' => 'integer',
             'customer_id' => 'integer',
@@ -173,6 +177,8 @@ class Inquiry extends Model
      */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
+        $query->withinProjectsOf($user);
+
         if ($user->canManageLeads()) {
             return;
         }

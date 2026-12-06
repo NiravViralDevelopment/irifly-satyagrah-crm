@@ -36,7 +36,7 @@ class LeadBulkController extends Controller
         ], ['lost_reason.required_if' => 'Add a reason when marking leads as lost.']);
 
         // The company scope limits this to the user's own company.
-        $leads = Lead::query()->whereIn('id', $data['ids'])->get();
+        $leads = Lead::query()->visibleTo($user)->whereIn('id', $data['ids'])->get();
 
         DB::transaction(function () use ($leads, $data, $user, $assign, $change): void {
             $assignee = ($data['action'] === 'assign' && ! empty($data['assigned_to']))

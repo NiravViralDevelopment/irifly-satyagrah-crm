@@ -19,6 +19,7 @@ class InquiryPolicy
     public function view(User $user, Inquiry $inquiry): bool
     {
         return $this->sameCompany($user, $inquiry)
+            && $inquiry->isInProjectsOf($user)
             && ($user->canManageLeads() || $inquiry->assigned_to === $user->id || $inquiry->created_by === $user->id);
     }
 

@@ -10,6 +10,7 @@ use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\CurrentProject;
 
 /**
  * Lead figures for the home page. The full Dashboard module (module 1) builds on this.
@@ -20,7 +21,8 @@ class DashboardController extends Controller
     {
         $user = $request->user();
         $tz = CurrentCompany::timezone();
-        $leads = fn () => Lead::query()->visibleTo($user);
+        $projectId = CurrentProject::id();
+        $leads = fn () => Lead::query()->visibleTo($user)->inProject($projectId);
 
         $byStatus = $leads()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $bySource = $leads()->toBase()->selectRaw('source, count(*) as total')->groupBy('source')->orderByDesc('total')->pluck('total', 'source');

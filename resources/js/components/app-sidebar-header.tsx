@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -16,6 +16,7 @@ import { index as inquiriesIndex } from '@/routes/inquiries';
 import { index as leadsIndex } from '@/routes/leads';
 import { index as propertiesIndex } from '@/routes/properties';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
+import type { ModuleValue } from '@/types/platform';
 
 export function AppSidebarHeader({
     breadcrumbs = [],
@@ -23,6 +24,13 @@ export function AppSidebarHeader({
     breadcrumbs?: BreadcrumbItemType[];
 }) {
     const [searchOpen, setSearchOpen] = useState(false);
+    const modules = usePage().props.auth.company?.modules ?? [];
+    const newItems: { label: string; href: string; module: ModuleValue }[] = [
+        { label: 'Lead', href: leadsIndex().url, module: 'leads' },
+        { label: 'Inquiry', href: inquiriesIndex().url, module: 'inquiries' },
+        { label: 'Customer', href: customersIndex().url, module: 'customers' },
+        { label: 'Listing', href: propertiesIndex().url, module: 'properties' },
+    ];
 
     return (
         <header className="sticky top-0 z-10 flex h-topbar shrink-0 items-center gap-3 border-b border-line bg-canvas px-4">
@@ -61,24 +69,15 @@ export function AppSidebarHeader({
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48">
-                        <DropdownMenuItem asChild>
-                            <Link href={`${leadsIndex().url}?new=1`}>Lead</Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                            <Link href={`${inquiriesIndex().url}?new=1`}>
-                                Inquiry
-                            </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                            <Link href={`${customersIndex().url}?new=1`}>
-                                Customer
-                            </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                            <Link href={`${propertiesIndex().url}?new=1`}>
-                                Listing
-                            </Link>
-                        </DropdownMenuItem>
+                        {newItems
+                            .filter((item) => modules.includes(item.module))
+                            .map((item) => (
+                                <DropdownMenuItem key={item.label} asChild>
+                                    <Link href={`${item.href}?new=1`}>
+                                        {item.label}
+                                    </Link>
+                                </DropdownMenuItem>
+                            ))}
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>

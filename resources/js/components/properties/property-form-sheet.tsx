@@ -19,6 +19,7 @@ import type {
     PropertyDetail,
     PropertyOptions,
 } from '@/types/crm';
+import { ProjectSelect } from '@/components/platform/project-select';
 
 /** Which category a property type usually belongs to, so the form can suggest it. */
 const categoryFor: Record<string, string> = {
@@ -469,6 +470,11 @@ export function PropertyFormSheet({
                                         defaultValue={property?.city ?? ''}
                                     />
                                 </Field>
+                                <ProjectSelect
+                                    value={property?.project}
+                                    editing={editing}
+                                    error={errors.project_id}
+                                />
                                 <Field
                                     label="Project or building"
                                     htmlFor="property-project"

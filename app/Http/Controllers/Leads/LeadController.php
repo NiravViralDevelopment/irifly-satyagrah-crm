@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\CurrentProject;
 
 class LeadController extends Controller
 {
@@ -35,7 +36,7 @@ class LeadController extends Controller
         $filters = self::validatedFilters($request);
         $timezone = CurrentCompany::timezone();
 
-        $base = Lead::query()->visibleTo($user)->filter(Arr::except($filters, ['status', 'sort']), $timezone);
+        $base = Lead::query()->visibleTo($user)->inProject(CurrentProject::id())->filter(Arr::except($filters, ['status', 'sort']), $timezone);
 
         $counts = (clone $base)->toBase()
             ->selectRaw('status, count(*) as total')

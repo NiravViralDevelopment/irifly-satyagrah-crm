@@ -19,7 +19,7 @@ class PropertyPolicy
 
     public function view(User $user, Property $property): bool
     {
-        return $this->sameCompany($user, $property);
+        return $this->sameCompany($user, $property) && $property->isInProjectsOf($user);
     }
 
     public function create(User $user): bool
@@ -29,7 +29,7 @@ class PropertyPolicy
 
     public function update(User $user, Property $property): bool
     {
-        return $this->sameCompany($user, $property)
+        return $this->view($user, $property)
             && ($user->canManageLeads() || $property->assigned_to === $user->id || $property->created_by === $user->id);
     }
 

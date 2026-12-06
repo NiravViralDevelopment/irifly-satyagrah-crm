@@ -16,6 +16,7 @@ use App\Support\IndianInput;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 use SplFileObject;
+use App\Support\CurrentProject;
 
 /**
  * Reads a CSV of inquiries, such as an export from a property portal
@@ -142,6 +143,8 @@ final class ImportInquiries
             }
 
             $seen[$key] = true;
+            // Rows imported while a project is chosen in the switcher join that project.
+            $data['project_id'] ??= CurrentProject::id();
             $this->record->handle($data, $by, InquiryActivityType::Imported);
             $imported++;
         }

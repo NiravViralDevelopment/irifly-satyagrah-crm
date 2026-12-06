@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\CurrentProject;
 
 /**
  * Property management (module 4): listings for sale, rent and lease.
@@ -44,7 +45,7 @@ class PropertyController extends Controller
         $filters = self::validatedFilters($request);
         $query = self::queryFilters($filters);
 
-        $base = Property::query()->filter(Arr::except($query, ['status', 'sort']));
+        $base = Property::query()->visibleTo($user)->inProject(CurrentProject::id())->filter(Arr::except($query, ['status', 'sort']));
 
         $counts = (clone $base)->toBase()
             ->selectRaw('status, count(*) as total')
@@ -75,7 +76,7 @@ class PropertyController extends Controller
             ],
             'counts' => (object) $counts->all(),
             'filters' => (object) $filters,
-            'cities' => Property::query()->whereNotNull('city')->where('city', '!=', '')
+            'cities' => Property::query()->visibleTo($user)->whereNotNull('city')->where('city', '!=', '')
                 ->distinct()->orderBy('city')->limit(100)->pluck('city')->all(),
             'team' => LeadPresenter::team($user),
             'owners' => self::ownerChoices($user),

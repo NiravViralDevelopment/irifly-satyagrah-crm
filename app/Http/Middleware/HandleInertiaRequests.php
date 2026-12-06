@@ -2,6 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Module;
+use App\Enums\PaymentStatus;
+use App\Models\Payment;
+use App\Models\Project;
+use App\Support\CurrentProject;
+use App\Support\Platform;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,9 +46,60 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
-                'company' => $request->user()?->company?->only(['id', 'name', 'plan']),
+                'company' => fn (): ?array => $this->group($request),
             ],
+            'projects' => fn (): array => $this->projects($request),
+            'admin' => fn (): ?array => $request->user()?->isSuperAdmin()
+                ? ['pendingPayments' => Payment::query()->where('status', PaymentStatus::Submitted)->count()]
+                : null,
+            'signupsOpen' => fn (): bool => Platform::signupsOpen(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * The signed-in person's group: plan, modules, subscription and limits.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function group(Request $request): ?array
+    {
+        $user = $request->user();
+        $company = $user?->company;
+
+        if ($company === null) {
+            return null;
+        }
+
+        return [
+            'id' => $company->id,
+            'name' => $company->name,
+            'plan' => $company->plan ? ['code' => $company->plan->code, 'name' => $company->plan->name] : null,
+            'modules' => array_map(fn (Module $m): string => $m->value, $company->modules()),
+            'subscription' => $company->subscription()->toArray(),
+            'canManage' => $user->canManageTeam(),
+        ];
+    }
+
+    /**
+     * Projects for the switcher: the ones this person may work in, and the one chosen.
+     *
+     * @return array{list: list<array{id: int, name: string}>, current: array{id: int, name: string}|null}
+     */
+    private function projects(Request $request): array
+    {
+        $user = $request->user();
+
+        if ($user === null || $user->company_id === null) {
+            return ['list' => [], 'current' => null];
+        }
+
+        $current = CurrentProject::get();
+
+        return [
+            'list' => Project::query()->accessibleTo($user)->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Project $p): array => ['id' => $p->id, 'name' => $p->name])->all(),
+            'current' => $current ? ['id' => $current->id, 'name' => $current->name] : null,
         ];
     }
 }

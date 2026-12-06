@@ -13,6 +13,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\CurrentProject;
 
 /**
  * The pipeline as a board: one column per status. Cards are dragged between
@@ -29,7 +30,7 @@ class LeadBoardController extends Controller
         $user = $request->user();
         $filters = Arr::except(LeadController::validatedFilters($request), ['status', 'sort']);
 
-        $base = Lead::query()->visibleTo($user)->filter($filters, CurrentCompany::timezone());
+        $base = Lead::query()->visibleTo($user)->inProject(CurrentProject::id())->filter($filters, CurrentCompany::timezone());
 
         // Count and the sum of the top of each budget (paise) per column.
         $totals = (clone $base)->toBase()

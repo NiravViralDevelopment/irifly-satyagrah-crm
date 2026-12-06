@@ -12,6 +12,7 @@ use App\Support\IndianInput;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use SplFileObject;
+use App\Support\CurrentProject;
 
 /**
  * Reads a CSV of leads (the template from LeadCsvController::COLUMNS), skips
@@ -136,6 +137,8 @@ final class ImportLeads
             $data['budget_from'] = $data['budget_from'] === null ? null : (int) $data['budget_from'] * 100;
             $data['budget_to'] = $data['budget_to'] === null ? null : (int) $data['budget_to'] * 100;
 
+            // Rows imported while a project is chosen in the switcher join that project.
+            $data['project_id'] ??= CurrentProject::id();
             $this->save->create($data, $by, ActivityType::Imported);
             $imported++;
         }

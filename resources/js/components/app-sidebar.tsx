@@ -1,7 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
+import { Lock } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { navigationFor } from '@/components/app-navigation';
 import { NavUser } from '@/components/nav-user';
+import { ProjectSwitcher } from '@/components/platform/project-switcher';
 import {
     Sidebar,
     SidebarContent,
@@ -19,7 +21,10 @@ import { dashboard } from '@/routes';
 export function AppSidebar() {
     const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
     const { auth } = usePage().props;
-    const navigation = navigationFor(auth.user?.role);
+    const navigation = navigationFor(
+        auth.user?.role,
+        auth.company?.modules ?? null,
+    );
 
     return (
         <Sidebar collapsible="icon" variant="sidebar">
@@ -33,6 +38,7 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+                <ProjectSwitcher />
             </SidebarHeader>
 
             <SidebarContent className="gap-0">
@@ -54,12 +60,30 @@ export function AppSidebar() {
                                         <SidebarMenuButton
                                             asChild
                                             isActive={active}
-                                            tooltip={{ children: item.title }}
+                                            tooltip={{
+                                                children: item.locked
+                                                    ? `${item.title} (not in your plan)`
+                                                    : item.title,
+                                            }}
                                             className="text-ink data-[active=true]:font-medium [&>svg]:size-[18px] [&>svg]:text-ink-muted data-[active=true]:[&>svg]:text-tide-ink"
                                         >
                                             <Link href={item.href} prefetch>
                                                 <item.icon strokeWidth={1.75} />
-                                                <span>{item.title}</span>
+                                                <span
+                                                    className={
+                                                        item.locked
+                                                            ? 'text-ink-muted'
+                                                            : undefined
+                                                    }
+                                                >
+                                                    {item.title}
+                                                </span>
+                                                {item.locked && (
+                                                    <Lock
+                                                        aria-label="Not in your plan"
+                                                        className="ml-auto !size-3.5"
+                                                    />
+                                                )}
                                             </Link>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>

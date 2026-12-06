@@ -34,7 +34,7 @@ class PropertyBulkController extends Controller
         ]);
 
         // The company scope limits this to the user's own company.
-        $properties = Property::query()->whereIn('id', $data['ids'])->get();
+        $properties = Property::query()->visibleTo($user)->whereIn('id', $data['ids'])->get();
 
         DB::transaction(function () use ($properties, $data, $user, $change, $save): void {
             foreach ($properties as $property) {

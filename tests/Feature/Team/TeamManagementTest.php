@@ -3,7 +3,7 @@
 namespace Tests\Feature\Team;
 
 use App\Enums\LeadStatus;
-use App\Enums\Plan;
+use App\Models\Plan;
 use App\Enums\UserRole;
 use App\Models\Company;
 use App\Models\Lead;
@@ -24,7 +24,7 @@ class TeamManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->company = Company::factory()->create(['plan' => Plan::Starter]);
+        $this->company = Company::factory()->create(['plan_id' => Plan::where('code', 'starter')->value('id')]);
         $this->owner = User::factory()->inCompany($this->company, UserRole::Owner)->create();
     }
 

@@ -20,6 +20,7 @@ class LeadPolicy
     public function view(User $user, Lead $lead): bool
     {
         return $this->sameCompany($user, $lead)
+            && $lead->isInProjectsOf($user)
             && ($user->canManageLeads() || $lead->assigned_to === $user->id || $lead->created_by === $user->id);
     }
 

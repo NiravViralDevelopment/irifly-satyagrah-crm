@@ -8,6 +8,7 @@ use App\Enums\PropertyCategory;
 use App\Models\Lead;
 use App\Models\User;
 use App\Support\IndianInput;
+use App\Support\ProjectField;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -41,6 +42,7 @@ class LeadRequest extends FormRequest
             'assigned_to' => $this->filled('assigned_to') ? $this->input('assigned_to') : null,
             'property_category' => $this->filled('property_category') ? $this->input('property_category') : null,
             'property_id' => $this->filled('property_id') ? $this->input('property_id') : null,
+            ...ProjectField::prepare($this, ! $this->route('lead') instanceof Lead),
         ]);
     }
 
@@ -63,6 +65,7 @@ class LeadRequest extends FormRequest
                 'integer',
                 Rule::exists('properties', 'id')->where('company_id', $user->company_id)->whereNull('deleted_at'),
             ],
+            'project_id' => ProjectField::rules($user),
             'budget_from' => ['nullable', 'integer', 'min:0', 'max:100000000000'],
             'budget_to' => array_filter(['nullable', 'integer', 'min:0', 'max:100000000000', is_int($this->input('budget_from')) ? 'gte:budget_from' : null]),
             'preferred_location' => ['nullable', 'string', 'max:150'],
@@ -121,6 +124,7 @@ class LeadRequest extends FormRequest
             'lost_reason.required_if' => 'Add a reason when marking a lead as lost.',
             'assigned_to.exists' => 'Choose an active member of your team.',
             'property_id.exists' => 'Choose one of your listings.',
+            'project_id.exists' => ProjectField::MESSAGE,
         ];
     }
 

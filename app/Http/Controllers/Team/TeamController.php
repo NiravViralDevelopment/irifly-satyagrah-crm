@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Team;
 
 use App\Actions\Team\DeactivateUser;
 use App\Enums\LeadStatus;
-use App\Enums\Plan;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TeamMemberRequest;
+use App\Models\Company;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +38,6 @@ class TeamController extends Controller
             ->orderBy('name')
             ->get();
 
-        $plan = $company->plan ?? Plan::Starter;
 
         return Inertia::render('users/index', [
             'users' => $users->map(fn (User $u): array => [
@@ -56,8 +55,8 @@ class TeamController extends Controller
             ])->all(),
             'seats' => [
                 'used' => $users->where('is_active', true)->count(),
-                'limit' => $plan->userLimit(),
-                'plan' => $plan->label(),
+                'limit' => $company->userLimit(),
+                'plan' => $company->plan?->name ?? 'current',
             ],
             'roles' => array_map(
                 fn (UserRole $r): array => ['value' => $r->value, 'label' => $r->label()],
@@ -77,7 +76,7 @@ class TeamController extends Controller
 
         if (! $company->hasFreeSeat()) {
             throw ValidationException::withMessages([
-                'form' => "Your {$this->planName($company->plan)} plan allows {$company->userLimit()} active users. Turn someone off or upgrade the plan to add more.",
+                'form' => "Your {$this->planName($company)} plan allows {$company->userLimit()} active users. Turn someone off or upgrade the plan to add more.",
             ]);
         }
 
@@ -149,7 +148,7 @@ class TeamController extends Controller
 
                 if (! $company->hasFreeSeat()) {
                     throw ValidationException::withMessages([
-                        'active' => "Your {$this->planName($company->plan)} plan allows {$company->userLimit()} active users. Turn someone off or upgrade the plan first.",
+                        'active' => "Your {$this->planName($company)} plan allows {$company->userLimit()} active users. Turn someone off or upgrade the plan first.",
                     ]);
                 }
 
@@ -174,8 +173,8 @@ class TeamController extends Controller
         return back();
     }
 
-    private function planName(?Plan $plan): string
+    private function planName(Company $company): string
     {
-        return ($plan ?? Plan::Starter)->label();
+        return $company->plan?->name ?? 'current';
     }
 }

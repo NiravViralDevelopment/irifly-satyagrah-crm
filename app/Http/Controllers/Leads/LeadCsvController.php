@@ -12,6 +12,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\CurrentProject;
 
 /** Export leads to CSV, import leads from CSV, and download the import template. */
 class LeadCsvController extends Controller
@@ -32,6 +33,7 @@ class LeadCsvController extends Controller
 
         $query = Lead::query()
             ->visibleTo($user)
+            ->inProject(CurrentProject::id())
             ->filter(Arr::except($filters, ['sort']), $timezone)
             ->with('assignee')
             ->sorted($filters['sort'] ?? null);

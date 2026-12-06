@@ -2,9 +2,12 @@
 
 namespace App\Actions\Customers;
 
+use App\Enums\ActivityType;
 use App\Enums\CustomerActivityType;
 use App\Enums\CustomerType;
+use App\Enums\LeadStatus;
 use App\Models\Customer;
+use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -49,8 +52,64 @@ final class SaveCustomer
                 $this->requirements->create($customer, $requirement, $by, log: false);
             }
 
+            // Customers added here or imported also appear in Leads. Customers made from a lead already have one.
+            if ($how === CustomerActivityType::Created || $how === CustomerActivityType::Imported) {
+                $this->ensureLead($customer, $requirement, $by);
+            }
+
             return $customer;
         });
+    }
+
+    /**
+     * Link the lead with this mobile number, or add a converted lead, so the
+     * pipeline and conversion figures include every customer.
+     *
+     * @param  array<string, mixed>|null  $requirement
+     */
+    private function ensureLead(Customer $customer, ?array $requirement, User $by): void
+    {
+        $existing = Lead::query()
+            ->where('company_id', $customer->company_id)
+            ->where('mobile', $customer->mobile)
+            ->latest()
+            ->first();
+
+        if ($existing !== null) {
+            if ($existing->customer_id === null) {
+                $existing->forceFill(['customer_id' => $customer->id])->save();
+                $existing->log(ActivityType::CustomerLinked, $by, null, [
+                    'customer_id' => $customer->id,
+                    'customer' => $customer->name,
+                    'created' => false,
+                ]);
+            }
+
+            return;
+        }
+
+        $place = trim((string) strtok((string) ($requirement['locations'] ?? ''), ',/;'));
+
+        $lead = new Lead;
+        $lead->company_id = $customer->company_id;
+        $lead->created_by = $by->id;
+        $lead->forceFill([
+            'customer_id' => $customer->id,
+            'name' => $customer->name,
+            'mobile' => $customer->mobile,
+            'email' => $customer->email,
+            'source' => $customer->source,
+            'status' => LeadStatus::Converted,
+            'converted_at' => now(),
+            'assigned_to' => $customer->assigned_to,
+            'property_category' => $requirement['property_category'] ?? null,
+            'budget_from' => $requirement['budget_from'] ?? null,
+            'budget_to' => $requirement['budget_to'] ?? null,
+            'preferred_location' => $place === '' ? null : mb_substr($place, 0, 150),
+            'notes' => $customer->notes,
+        ])->save();
+
+        $lead->log(ActivityType::AddedFromCustomer, $by, null, ['customer_id' => $customer->id]);
     }
 
     /**

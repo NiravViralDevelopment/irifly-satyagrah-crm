@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Project;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
+
+/**
+ * The project chosen in the switcher at the top of the sidebar, kept in the session.
+ * Lists and the dashboard show only that project's records; null means all projects.
+ */
+final class CurrentProject
+{
+    public const SESSION_KEY = 'current_project_id';
+
+    public static function id(): ?int
+    {
+        $project = self::get();
+
+        return $project?->id;
+    }
+
+    public static function get(): ?Project
+    {
+        $user = Auth::user();
+        $id = Session::get(self::SESSION_KEY);
+
+        if ($user === null || $id === null) {
+            return null;
+        }
+
+        if (! app()->bound('irifly.current-project')) {
+            app()->instance('irifly.current-project', Project::query()->accessibleTo($user)->find((int) $id));
+        }
+
+        return app('irifly.current-project');
+    }
+
+    public static function set(?int $projectId): void
+    {
+        $projectId === null ? Session::forget(self::SESSION_KEY) : Session::put(self::SESSION_KEY, $projectId);
+        app()->forgetInstance('irifly.current-project');
+    }
+}

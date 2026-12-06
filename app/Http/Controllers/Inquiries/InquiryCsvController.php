@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\CurrentProject;
 
 /** Export inquiries, import them (for example from a property portal), and download the template. */
 class InquiryCsvController extends Controller
@@ -28,7 +29,7 @@ class InquiryCsvController extends Controller
         $filters = InquiryController::validatedFilters($request);
         $timezone = CurrentCompany::timezone();
 
-        $query = Inquiry::query()->visibleTo($user)->filter($filters)->with(['assignee', 'property'])->latest('received_at');
+        $query = Inquiry::query()->visibleTo($user)->inProject(CurrentProject::id())->filter($filters)->with(['assignee', 'property'])->latest('received_at');
         $name = 'irifly-inquiries-'.now($timezone)->format('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($query, $timezone): void {

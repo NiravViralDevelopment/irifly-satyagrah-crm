@@ -10,6 +10,7 @@ use App\Enums\RequirementIntent;
 use App\Models\Inquiry;
 use App\Models\User;
 use App\Support\IndianInput;
+use App\Support\ProjectField;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -45,6 +46,7 @@ class InquiryRequest extends FormRequest
             'budget_to' => IndianInput::rupees($this->input('budget_to')),
             ...collect(['property_id', 'intent', 'property_category', 'property_type', 'bedrooms', 'assigned_to', 'status'])
                 ->mapWithKeys(fn (string $k): array => [$k => $blank($k)])->all(),
+            ...ProjectField::prepare($this, ! $this->route('inquiry') instanceof Inquiry),
         ]);
     }
 
@@ -56,7 +58,10 @@ class InquiryRequest extends FormRequest
         /** @var User $user */
         $user = $this->user();
 
-        return self::rulesFor((int) $user->company_id, $this->route('inquiry') instanceof Inquiry, $this->input('budget_from'));
+        return [
+            ...self::rulesFor((int) $user->company_id, $this->route('inquiry') instanceof Inquiry, $this->input('budget_from')),
+            'project_id' => ProjectField::rules($user),
+        ];
     }
 
     /**
@@ -109,6 +114,7 @@ class InquiryRequest extends FormRequest
     public static function messagesFor(): array
     {
         return [
+            'project_id.exists' => ProjectField::MESSAGE,
             'mobile.regex' => 'Enter a 10-digit Indian mobile number.',
             'mobile.prohibited' => 'The mobile number cannot be changed after an inquiry is recorded.',
             'received_at.before_or_equal' => 'The time received cannot be in the future.',

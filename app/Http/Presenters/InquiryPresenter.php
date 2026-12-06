@@ -11,6 +11,7 @@ use App\Enums\RequirementIntent;
 use App\Models\Inquiry;
 use App\Models\InquiryActivity;
 use Carbon\CarbonInterface;
+use App\Support\ProjectNames;
 
 /**
  * Shapes inquiries for the React pages (resources/js/types/crm.ts).
@@ -34,6 +35,7 @@ final class InquiryPresenter
             'property' => $i->property_id && $i->property
                 ? ['id' => $i->property->id, 'reference' => $i->property->reference, 'name' => $i->property->name]
                 : null,
+            'project' => ProjectNames::ref($i->project_id),
             'intent' => $i->intent ? ['value' => $i->intent->value, 'label' => $i->intent->label()] : null,
             'category' => $i->property_category ? ['value' => $i->property_category->value, 'label' => $i->property_category->label()] : null,
             'propertyType' => $i->property_type ? ['value' => $i->property_type->value, 'label' => $i->property_type->label()] : null,

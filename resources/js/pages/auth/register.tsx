@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -14,6 +14,26 @@ type Props = {
 };
 
 export default function Register({ passwordRules }: Props) {
+    const { signupsOpen } = usePage().props;
+
+    if (!signupsOpen) {
+        return (
+            <>
+                <Head title="Register" />
+                <div className="flex flex-col gap-4 text-center">
+                    <p className="text-sm text-ink">
+                        New accounts are opened by Irifly. Contact us and we
+                        will set up your group, its plan and your sign-in.
+                    </p>
+                    <div className="text-sm text-muted-foreground">
+                        Already have an account?{' '}
+                        <TextLink href={login()}>Log in</TextLink>
+                    </div>
+                </div>
+            </>
+        );
+    }
+
     return (
         <>
             <Head title="Register" />

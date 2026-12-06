@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { SharedGroup, SharedProjects } from '@/types/platform';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -11,8 +12,11 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth & {
-                company: { id: number; name: string; plan: string } | null;
+                company: SharedGroup | null;
             };
+            projects: SharedProjects;
+            admin: { pendingPayments: number } | null;
+            signupsOpen: boolean;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

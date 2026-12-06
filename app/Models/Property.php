@@ -12,6 +12,7 @@ use App\Enums\PropertyCategory;
 use App\Enums\PropertyStatus;
 use App\Enums\PropertyType;
 use App\Models\Concerns\BelongsToCompany;
+use App\Models\Concerns\BelongsToProject;
 use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,6 +28,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $company_id
+ * @property int|null $project_id
  * @property string $reference
  * @property string $name
  * @property ListingType $listing_type
@@ -64,6 +66,7 @@ use Illuminate\Support\Carbon;
 class Property extends Model
 {
     use BelongsToCompany;
+    use BelongsToProject;
 
     /** @use HasFactory<PropertyFactory> */
     use HasFactory;
@@ -77,6 +80,7 @@ class Property extends Model
     {
         return [
             'company_id' => 'integer',
+            'project_id' => 'integer',
             'owner_customer_id' => 'integer',
             'assigned_to' => 'integer',
             'created_by' => 'integer',
@@ -186,6 +190,17 @@ class Property extends Model
             'body' => $body,
             'meta' => $meta ?: null,
         ]);
+    }
+
+    /**
+     * Listings this user may see: every listing in the group, except those in
+     * projects a sales agent or manager is not part of.
+     *
+     * @param  Builder<Property>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->withinProjectsOf($user);
     }
 
     /**

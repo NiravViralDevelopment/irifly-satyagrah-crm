@@ -11,6 +11,7 @@ use App\Models\CustomerRequirement;
 use App\Models\Property;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Matches available listings with customers' open requirements, both ways, by
@@ -44,6 +45,7 @@ final class PropertyMatcher
 
         return Property::query()
             ->where('company_id', $requirement->company_id)
+            ->when(Auth::user(), fn ($q, User $user) => $q->visibleTo($user))
             ->where('status', PropertyStatus::Available)
             ->whereIn('listing_type', $listings)
             ->when($requirement->property_type, fn ($q, $t) => $q->where('property_type', $t))

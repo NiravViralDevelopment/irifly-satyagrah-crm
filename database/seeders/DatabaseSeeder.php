@@ -16,11 +16,12 @@ class DatabaseSeeder extends Seeder
      * A sample company with a small team and realistic leads, for local development.
      *
      * Logins (password "password" for all):
-     * test@example.com (owner), arjun@example.com, sneha@example.com, vikram@example.com (agents).
+     * test@example.com (owner), arjun@example.com, sneha@example.com, vikram@example.com (agents),
+     * admin@example.com (platform console), owner@bhavya.example and owner@harihar.example.
      */
     public function run(): void
     {
-        $company = Company::factory()->create([
+        $company = Company::factory()->onPlan('business')->create([
             'name' => 'Skyline Realty',
             'slug' => 'skyline-realty',
             'email' => 'hello@skylinerealty.example',
@@ -46,5 +47,7 @@ class DatabaseSeeder extends Seeder
         $this->call(CustomerSeeder::class, parameters: $sample);
         $this->call(PropertySeeder::class, parameters: $sample);
         $this->call(InquirySeeder::class, parameters: $sample);
+        $this->call(ProjectSeeder::class, parameters: ['company' => $company, 'owner' => $owner]);
+        $this->call(PlatformSeeder::class);
     }
 }

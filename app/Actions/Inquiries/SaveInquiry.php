@@ -12,7 +12,7 @@ final class SaveInquiry
 {
     public const FIELDS = [
         'name', 'email', 'channel', 'received_at', 'message', 'property_id', 'intent', 'property_category',
-        'property_type', 'bedrooms', 'budget_from', 'budget_to', 'locations',
+        'property_type', 'bedrooms', 'budget_from', 'budget_to', 'locations', 'project_id',
     ];
 
     /**

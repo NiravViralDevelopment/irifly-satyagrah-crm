@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\CurrentProject;
 
 /**
  * Inquiry management (module 5).
@@ -37,7 +38,7 @@ class InquiryController extends Controller
         $user = $request->user();
         $filters = self::validatedFilters($request);
 
-        $base = Inquiry::query()->visibleTo($user)->filter(Arr::except($filters, ['status']));
+        $base = Inquiry::query()->visibleTo($user)->inProject(CurrentProject::id())->filter(Arr::except($filters, ['status']));
 
         $counts = (clone $base)->toBase()
             ->selectRaw('status, count(*) as total')
@@ -58,13 +59,13 @@ class InquiryController extends Controller
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
-        $recent = Inquiry::query()->visibleTo($user)
+        $recent = Inquiry::query()->visibleTo($user)->inProject(CurrentProject::id())
             ->where('received_at', '>=', now()->subDays(30))
             ->whereNotNull('responded_at')
             ->limit(2000)
             ->get(['received_at', 'responded_at']);
 
-        $oldestWaiting = Inquiry::query()->visibleTo($user)->where('status', InquiryStatus::New)->min('received_at');
+        $oldestWaiting = Inquiry::query()->visibleTo($user)->inProject(CurrentProject::id())->where('status', InquiryStatus::New)->min('received_at');
 
         return Inertia::render('inquiries/index', [
             'inquiries' => [

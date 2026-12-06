@@ -20,6 +20,7 @@ import {
 import { toDateTimeLocal } from '@/lib/format';
 import { store, update } from '@/routes/leads';
 import type { Agent, LeadDetail, LeadOptions, Option } from '@/types/crm';
+import { ProjectSelect } from '@/components/platform/project-select';
 
 /**
  * Add or edit a lead in a side panel, so the list or record stays in view.
@@ -118,6 +119,13 @@ export function LeadFormSheet({
                                         defaultValue={lead?.email ?? ''}
                                     />
                                 </Field>
+
+                                <ProjectSelect
+                                    value={lead?.project}
+                                    editing={editing}
+                                    error={errors.project_id}
+                                    className="sm:col-span-2"
+                                />
 
                                 {propertyChoices.length > 0 && (
                                     <Field

@@ -6,6 +6,24 @@ Stack: Laravel 13, Inertia v3, React 19, TypeScript, Tailwind CSS 4 and shadcn/u
 
 ## What this version contains
 
+**Groups, plans and the platform console (new in this version):**
+
+Irifly is a multi-tenant, multi-group, multi-project CRM. Each customer company is a **group**. A group has its own team, plan and data, and inside it any number of **projects** (sites), such as Bhavya Group → Bhavya Villa, Bhavya Bungalows.
+
+- **Platform console** at `/admin`, for Irifly staff only (platform admins). Group users who open it get "not found".
+    - Overview: monthly recurring revenue, groups by subscription state, money collected over six months, payments waiting to be verified, renewals due in 14 days, lapsed groups, groups by plan and recent activity.
+    - Groups: search and filter, and **Add group**: the group's details and GSTIN, its plan and billing, a paid start (months paid) or a free trial, extra users, the owner's sign-in, and the first payment taken directly (cash, bank transfer, UPI or cheque) with GST worked out.
+    - Each group's page: subscription, usage and details; people (add, set password, change role, turn on or off, within the user limit); projects; payments with receipts; module access (each module follows the plan, or is switched on or off for that group alone); and its activity. Actions: record a payment, change plan or dates by hand, edit details, suspend, cancel and reactivate (with a reason the group sees).
+    - Payments: payments groups have paid by UPI QR, with their UPI reference and screenshot. Verify (the plan is extended and the group is emailed) or reject with a reason. Printable receipts with GST.
+    - Plans: prices (monthly and yearly, before GST), users and projects included, modules, on sale or hidden. Changes apply to every group on the plan.
+    - Settings: business name, address and GSTIN for receipts, receipt prefix, your UPI ID, GST rate, trial length and trial plan, grace period, reminder timing, and whether companies may sign up on their own.
+    - Platform admins and an audit log of every change.
+- **Plans decide the modules.** Starter (₹1,999 a month, 5 users, 1 project): dashboard, leads, customers, properties, inquiries, follow-ups, tasks. Business (₹3,999, 15 users, 5 projects): adds site visits, agents, deals, documents and reports. Enterprise (₹5,999, 30 users, unlimited projects): every module, including expenses, roles and permissions and branches. Yearly is ten times the monthly price. A module outside the plan shows a lock in the menu and a page saying which plans include it.
+- **Subscription page for groups** (owners and admins): current plan, end date, users and projects in use; choose a plan, monthly or yearly, and pay by scanning a **UPI QR** with the amount and reference filled in; then send the 12-digit UPI reference and an optional screenshot. Irifly verifies it and the plan runs on from the current end date, so paying early loses no days. Receipts to print or save as PDF. One UPI reference cannot be used for two payments.
+- **Renewals:** a banner shows from 7 days before the end date. After it, a grace period (7 days by default) keeps the CRM open with a red banner; then owners and admins see only the Subscription page and everyone else a paused screen. Data is never deleted. Reminder emails go out 7 days and 1 day before, and the day after a plan ends.
+- **Projects:** owners and admins add projects (name, type, stage, locality, RERA number, units, possession date) up to the plan's limit. Leads, listings and inquiries can belong to a project; a lead or inquiry about a listing takes the listing's project. The **project switcher** at the top of the menu shows one project's leads, board, listings, inquiries and dashboard, or all of them. Managers and agents can be limited to some projects: they then see only those projects' records and group-wide ones.
+- **Customers added directly also appear in Leads** as converted leads, or are linked to the lead with the same mobile number.
+
 **Module 2, Lead Management (complete):**
 
 - Leads with every field from the product plan: name, mobile, email, interested property, budget from and to, preferred location, property category, source, status, assigned sales agent, next follow-up and notes.
@@ -53,62 +71,62 @@ Stack: Laravel 13, Inertia v3, React 19, TypeScript, Tailwind CSS 4 and shadcn/u
 
 **Platform foundations:**
 
-- Companies: each sign-up creates a company workspace. Every lead belongs to one company, and no user can see or change another company's data.
+- Groups: Irifly opens each group from the console after the first payment; self sign-up (on by default, switch it off in Settings) starts a 14-day free trial. Every record belongs to one group, and no user can see or change another group's data.
 - Roles: owner, admin, manager and sales agent. Owners, admins and managers see every lead; agents see the leads assigned to them or created by them. Only owners, admins and managers can delete, bulk edit, import or export.
 - The dashboard shows real lead figures: open leads, new this week, follow-ups due, conversions, pipeline and sources.
 - MySQL database.
 
 ## Sample logins (after `php artisan migrate:fresh --seed`)
 
-| Email              | Password | Role                              |
-| ------------------ | -------- | --------------------------------- |
-| test@example.com   | password | Owner (sees all 60 sample leads)  |
-| arjun@example.com  | password | Sales agent (sees only his leads) |
-| sneha@example.com  | password | Sales agent                       |
-| vikram@example.com | password | Sales agent                       |
+| Email                 | Password | Role                                  |
+| --------------------- | -------- | ------------------------------------- |
+| test@example.com      | password | Owner (sees all 60 sample leads)      |
+| arjun@example.com     | password | Sales agent (sees only his leads)     |
+| sneha@example.com     | password | Sales agent                           |
+| vikram@example.com    | password | Sales agent                           |
+| admin@example.com     | password | Platform admin (opens /admin)         |
+| owner@bhavya.example  | password | Owner of Bhavya Group (Business plan) |
+| owner@harihar.example | password | Owner of Harihar Developers (Starter) |
+
+These sample accounts are for your own computer only. On a real server, create platform admins with `php artisan irifly:super-admin` (below) and never seed sample data.
 
 ## Updating an existing copy to this version
 
-This version adds database tables. Your existing data stays. Stop `composer run dev` with Ctrl+C, then:
+The project folder is now `C:\Users\anshp\Projects\irifly-real-estate-crm`. This version adds database tables and one npm package (`qrcode`); your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-m5.zip" -DestinationPath "$HOME\Projects" -Force
-Set-Location "$HOME\Projects\irifly"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m6.zip" -DestinationPath "$HOME\Projects" -Force
+Set-Location "$HOME\Projects\irifly-real-estate-crm"
+npm install
 php artisan migrate
-php artisan db:seed --class=SampleInquiriesSeeder
 php artisan optimize:clear
 php artisan test
-composer run dev
 ```
 
-If you are coming from a version before module 4, also run `php artisan storage:link` once so listing photos show.
+`Expand-Archive -Force` replaces the code and keeps your `.env`, `vendor`, `node_modules` and uploaded photos. The migration moves every existing company onto a plan with 30 paid days, so nobody is locked out.
 
-The sample commands add records to your current data and can be run again safely:
+Then create your own platform admin. You choose the password when asked; it is not stored anywhere in the code:
 
 ```powershell
-php artisan db:seed --class=SampleCustomersSeeder
-php artisan db:seed --class=SamplePropertiesSeeder
-php artisan db:seed --class=SampleInquiriesSeeder
+php artisan irifly:super-admin you@yourdomain.in --name="Your Name"
 ```
 
-To start again with fresh sample data (60 leads, 16 customers, 18 listings and 12 inquiries), run `php artisan migrate:fresh --seed` instead of `php artisan migrate`. This deletes everything in the database, including accounts you created.
+Sign in with that email to land in the console at http://localhost:8000/admin. Go to **Settings** and enter your UPI ID so groups can pay by QR.
 
-From an older version (before MySQL), first install MySQL (see "Set up MySQL" below), then point `.env` at it and rebuild the database. Replace `YOUR_PASSWORD` with the MySQL root password you chose:
+Optional sample data (adds to what you have and can be run again):
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-m5.zip" -DestinationPath "$HOME\Projects" -Force
-Set-Location "$HOME\Projects\irifly"
-$lines = Get-Content .env | Where-Object { $_ -notmatch '^#?\s*DB_' }
-$lines += 'DB_CONNECTION=mysql','DB_HOST=127.0.0.1','DB_PORT=3306','DB_DATABASE=irifly','DB_USERNAME=root','DB_PASSWORD=YOUR_PASSWORD'
-$lines | Set-Content .env
-composer install
-npm install
-php artisan config:clear
-php artisan migrate:fresh --seed
-composer run dev
+php artisan db:seed --class=SampleProjectsSeeder   # Skyline Heights, Lakeview Towers, Palm Grove for test@example.com's group
+php artisan db:seed --class=PlatformSeeder         # admin@example.com plus Bhavya Group and Harihar Developers
 ```
 
-When `migrate:fresh` asks whether to create the `irifly` database, answer **yes**.
+Renewal reminders run every morning at 9:00 India time. While developing, keep this running in a second PowerShell window (emails go to `storage\logs\laravel.log` until you set up mail in `.env`):
+
+```powershell
+php artisan schedule:work
+```
+
+To start again with fresh sample data, run `php artisan migrate:fresh --seed` instead of `php artisan migrate`. This deletes everything in the database, including accounts you created.
 
 ## Set up MySQL (once)
 
@@ -143,8 +161,8 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-m5.zip" -DestinationPath "$HOME\Projects"
-Set-Location "$HOME\Projects\irifly"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m6.zip" -DestinationPath "$HOME\Projects"
+Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install
 npm install
@@ -153,6 +171,7 @@ Copy-Item .env.example .env
 php artisan key:generate
 # Open .env and set DB_PASSWORD to your MySQL root password, then:
 php artisan migrate --seed
+php artisan irifly:super-admin you@yourdomain.in --name="Your Name"
 ```
 
 ### 3. Run it
@@ -161,7 +180,9 @@ php artisan migrate --seed
 composer run dev
 ```
 
-Open http://localhost:8000, register a user, and you land on the dashboard. Press Ctrl+C to stop.
+Open http://localhost:8000. Group users land on their dashboard; platform admins land in the console at /admin. Press Ctrl+C to stop. Run `php artisan schedule:work` in a second window for renewal reminders.
+
+**On a live server**, add one scheduled task (cron on Linux, Task Scheduler on Windows) that runs `php artisan schedule:run` every minute, set real mail settings (`MAIL_*`) in `.env`, and set `APP_ENV=production` and `APP_DEBUG=false`.
 
 ### 4. Check it
 
@@ -184,20 +205,28 @@ Commit `composer.lock` and `package-lock.json`. They are created by the first in
 
 ## Where things live
 
-| Path                                       | What                                                                    |
-| ------------------------------------------ | ----------------------------------------------------------------------- |
-| `resources/css/app.css`                    | Irifly tokens (light and dark) and their mapping to shadcn/ui variables |
-| `app/Http/Controllers/Leads/`              | Lead pages, status, assignment, follow-ups, notes, bulk actions, CSV    |
-| `app/Actions/Leads/`                       | Lead business rules: save, change status, assign, import                |
-| `app/Policies/LeadPolicy.php`              | Who may see and change which leads                                      |
-| `app/Models/Concerns/BelongsToCompany.php` | Keeps every query inside the user's company                             |
-| `tests/Feature/Leads/`                     | Automated tests for Lead Management                                     |
-| `resources/js/pages/leads/`                | Leads list and lead page                                                |
-| `resources/js/lib/format.ts`               | Indian money, date and phone formatting                                 |
-| `resources/js/components/ui/`              | shadcn/ui primitives (restyled in step F2)                              |
-| `resources/js/layouts/`                    | App, auth and settings layouts (rebuilt in step F3)                     |
-| `resources/js/pages/`                      | Inertia pages                                                           |
-| `public/images/irifly-mark.png`            | The logo                                                                |
+| Path                                       | What                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------ |
+| `resources/css/app.css`                    | Irifly tokens (light and dark) and their mapping to shadcn/ui variables  |
+| `app/Http/Controllers/Leads/`              | Lead pages, status, assignment, follow-ups, notes, bulk actions, CSV     |
+| `app/Actions/Leads/`                       | Lead business rules: save, change status, assign, import                 |
+| `app/Policies/LeadPolicy.php`              | Who may see and change which leads                                       |
+| `app/Models/Concerns/BelongsToCompany.php` | Keeps every query inside the user's group                                |
+| `app/Models/Concerns/BelongsToProject.php` | Project filter and per-person project limits                             |
+| `app/Http/Controllers/Admin/`              | Platform console: groups, payments, plans, settings, admins, audit log   |
+| `app/Http/Controllers/Account/`            | A group's Subscription and Projects pages                                |
+| `app/Actions/Platform/`                    | Create group, quote with GST, request, submit, verify and apply payments |
+| `app/Support/Subscription.php`             | Trial, active, grace, expired: who may use the CRM                       |
+| `app/Http/Middleware/RequireModule.php`    | Locks modules outside the group's plan                                   |
+| `tests/Feature/Platform/`                  | Tests for the console, subscriptions and projects                        |
+| `resources/js/pages/admin/`                | Platform console pages                                                   |
+| `tests/Feature/Leads/`                     | Automated tests for Lead Management                                      |
+| `resources/js/pages/leads/`                | Leads list and lead page                                                 |
+| `resources/js/lib/format.ts`               | Indian money, date and phone formatting                                  |
+| `resources/js/components/ui/`              | shadcn/ui primitives (restyled in step F2)                               |
+| `resources/js/layouts/`                    | App, auth and settings layouts (rebuilt in step F3)                      |
+| `resources/js/pages/`                      | Inertia pages                                                            |
+| `public/images/irifly-mark.png`            | The logo                                                                 |
 
 ## Design rules
 
