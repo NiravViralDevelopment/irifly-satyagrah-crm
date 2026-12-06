@@ -17,7 +17,8 @@
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
-@custom-variant dark (&:is(.dark *));
+/* Dark styles never reach .ir-light, the landing page, which keeps its own colours in both themes. */
+@custom-variant dark (&:is(.dark *):not(.ir-light *));
 
 @theme {
     --font-sans:
@@ -107,8 +108,9 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-:root {
-    /* Irifly tokens, light theme */
+:root,
+.ir-light {
+    /* Irifly tokens, light theme. .ir-light re-applies them inside a dark page. */
     --canvas: #f2f5f6;
     --surface: #ffffff;
     --surface-sunken: #e8eef0;
@@ -275,6 +277,10 @@ body:has([data-admin-shell]) {
 
 .ir-window {
     animation: ir-window-light 0.6s ease-out both;
+}
+
+.ir-light {
+    color-scheme: light;
 }
 
 .ir-dusk {

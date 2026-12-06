@@ -210,7 +210,7 @@ export function TowerScene({ showCards = true }: { showCards?: boolean }) {
                             width="180%"
                             height="220%"
                         >
-                            <feGaussianBlur stdDeviation="4" result="blur" />
+                            <feGaussianBlur stdDeviation="2.5" result="blur" />
                             <feMerge>
                                 <feMergeNode in="blur" />
                                 <feMergeNode in="SourceGraphic" />

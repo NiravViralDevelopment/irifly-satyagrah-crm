@@ -117,12 +117,77 @@ export type ImportResult = {
     errors: string[];
 };
 
+export type DashboardKpi = {
+    key: string;
+    label: string;
+    value: number;
+    previous: number;
+    hint: string;
+    goodWhenUp: boolean;
+};
+
+export type DashboardInventory = {
+    statuses: Option[];
+    /** Count by status value: available, booked, sold, rented. */
+    totals: Record<string, number>;
+    total: number;
+    /** Paise, listings for sale only. */
+    values: { available: number; booked: number; sold: number };
+    projects: {
+        id: number | null;
+        name: string;
+        counts: Record<string, number>;
+        total: number;
+    }[];
+    moreProjects: number;
+};
+
+export type DashboardActivity = {
+    id: string;
+    kind: 'lead' | 'property';
+    subjectId: number;
+    subject: string;
+    title: string;
+    by: string | null;
+    at: string;
+};
+
+export type DashboardTeamRow = Agent & {
+    isYou: boolean;
+    openLeads: number;
+    newLeads: number;
+    converted: number;
+    followUpsDone: number;
+    overdue: number;
+};
+
 export type DashboardProps = {
-    period: string;
-    stats: { label: string; value: number; hint: string }[];
+    greeting: string;
+    period: {
+        value: string;
+        label: string;
+        description: string;
+        previousLabel: string;
+    };
+    periods: Option[];
+    /** The project chosen in the switcher, or null for all projects. */
+    scope: string | null;
+    kpis: DashboardKpi[];
+    today: {
+        followUps: { items: FollowUp[]; overdue: number; today: number } | null;
+        tasks: { items: Task[]; overdue: number; today: number } | null;
+    };
+    inventory: DashboardInventory | null;
+    trend: { week: string; leads: number; converted: number }[];
     pipeline: (StatusOption & { count: number })[];
-    sources: { label: string; count: number }[];
-    followUps: Lead[];
+    sources: {
+        value: string;
+        label: string;
+        leads: number;
+        converted: number;
+    }[];
+    team: DashboardTeamRow[] | null;
+    activity: DashboardActivity[];
 };
 
 export type BoardColumn = {

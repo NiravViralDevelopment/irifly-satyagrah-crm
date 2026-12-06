@@ -6,7 +6,19 @@ Stack: Laravel 13, Inertia v3, React 19, TypeScript, Tailwind CSS 4 and shadcn/u
 
 ## What this version contains
 
-**Changes in this version (m10):**
+**Module 1, Dashboard (m11):**
+
+- The dashboard greets you and covers a period you choose: this month, last month, the last 30 days, this quarter or this financial year (April to March). The project chosen in the switcher limits everything on it.
+- Headline numbers against the period before: new leads, leads converted (with the share of closed leads that were won), units sold (with units booked and their value) and follow-ups done (with how many are overdue now).
+- **Your day:** your overdue and today's follow-ups and tasks, with links to each.
+- **Units:** sold, booked, available and rented in the colours used on property cards, the value of each, and a bar per project showing what is left.
+- **Leads by week:** new and converted leads for the last 12 weeks, with exact numbers on hover.
+- **Pipeline**, **Lead sources** for the period (with how many converted) and **Recent activity** on leads and listings.
+- **Team** (owners, admins and managers): each person's open leads, new and converted leads, follow-ups done and overdue follow-ups. Sales agents see only their own figures.
+- Units sold counts listings marked sold during the period. A listing created already sold counts in the Units panel but not as a sale in the period.
+- The landing page keeps its light colours when the app or the browser uses the dark theme, so the cards over the tower are always readable.
+
+**Changes in m10:**
 
 - A new landing page at http://localhost:8000: a tower whose lit windows are units in their status colours, what Irifly fixes, the property, follow-up and lead screens, the live plans and prices from the console, and a **Book a demo** form. To show a photo behind the top section instead of the plain dusk sky, put a photo you have the rights to at `public\images\landing-hero.jpg`. Contact buttons use the support email and phone from the console's Settings.
 - Demo requests are saved and emailed to every platform admin. They appear under **Demo requests** in the console, with call and WhatsApp links and **Mark as contacted**.
@@ -128,7 +140,7 @@ These sample accounts are for your own computer only. On a real server, create p
 The project folder is `C:\Users\anshp\Projects\irifly-real-estate-crm`. Each version can add database tables; your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m10.zip" -DestinationPath "$HOME\Projects" -Force
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m11.zip" -DestinationPath "$HOME\Projects" -Force
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 npm install
 php artisan migrate
@@ -195,7 +207,7 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m10.zip" -DestinationPath "$HOME\Projects"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m11.zip" -DestinationPath "$HOME\Projects"
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install

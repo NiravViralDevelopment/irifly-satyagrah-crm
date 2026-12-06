@@ -124,7 +124,7 @@ export default function Welcome({
                     content="Irifly is the real estate CRM for Indian builders, developers and brokers: every enquiry, follow-up and unit of every project in one place."
                 />
             </Head>
-            <div className="bg-canvas text-ink">
+            <div className="ir-light min-h-svh bg-canvas text-ink">
                 {/* Hero */}
                 <section
                     className={cn(
