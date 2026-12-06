@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Subscription reminders to group owners, every morning India time.
 Schedule::command('irifly:subscription-reminders')->dailyAt('09:00')->timezone('Asia/Kolkata');
+
+// Each person's follow-ups and tasks for the day, before work starts.
+Schedule::command('irifly:daily-digest')->dailyAt('08:30')->timezone('Asia/Kolkata');

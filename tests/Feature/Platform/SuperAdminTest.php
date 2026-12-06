@@ -43,10 +43,8 @@ class SuperAdminTest extends TestCase
             'contact_name' => 'Bhavya Shah',
             'email' => 'accounts@bhavya.test',
             'city' => 'Ahmedabad',
-            'gstin' => '24abcde1234f1z5',
             'plan_id' => $this->planId('business'),
             'billing_cycle' => 'monthly',
-            'start_as' => 'paid',
             'starts_on' => now()->toDateString(),
             'periods' => 1,
             'owner_name' => 'Bhavya Shah',
@@ -78,7 +76,7 @@ class SuperAdminTest extends TestCase
     public function test_super_admins_are_sent_from_the_crm_to_the_admin_area(): void
     {
         $this->actingAs($this->admin)->get(route('dashboard'))->assertRedirect(route('admin.dashboard'));
-        $this->assertSame(0, Company::query()->count(), 'A super admin should not get a trial group.');
+        $this->assertSame(0, Company::query()->count(), 'A super admin should not get a group.');
     }
 
     public function test_a_super_admin_creates_a_group_with_its_owner_and_first_payment(): void
@@ -88,7 +86,6 @@ class SuperAdminTest extends TestCase
         $group = Company::query()->where('name', 'Bhavya Group')->firstOrFail();
         $this->assertSame('business', $group->plan->code);
         $this->assertSame(GroupStatus::Active, $group->status);
-        $this->assertSame('24ABCDE1234F1Z5', $group->gstin);
         $this->assertSame(now()->addMonthNoOverflow()->toDateString(), $group->current_period_ends_at->toDateString());
 
         $owner = User::query()->where('email', 'bhavya@bhavya.test')->firstOrFail();
@@ -100,7 +97,7 @@ class SuperAdminTest extends TestCase
         $payment = Payment::query()->where('company_id', $group->id)->firstOrFail();
         $this->assertSame(PaymentStatus::Verified, $payment->status);
         $this->assertSame(399900, $payment->amount);
-        $this->assertSame(471882, $payment->total); // 18% GST
+        $this->assertSame(399900, $payment->total, 'No GST is added.');
 
         $this->assertTrue(AuditLog::query()->where('action', 'group.created')->where('company_id', $group->id)->exists());
 
@@ -109,32 +106,15 @@ class SuperAdminTest extends TestCase
         $this->actingAs($owner)->get('/deals')->assertInertia(fn (Assert $page) => $page->component('coming-soon'));
     }
 
-    public function test_a_group_can_start_on_a_free_trial(): void
-    {
-        $this->actingAs($this->admin)->post(route('admin.groups.store'), $this->newGroup([
-            'start_as' => 'trial',
-            'trial_days' => 10,
-            'record_payment' => false,
-            'payment_amount' => null,
-            'payment_method' => null,
-        ]))->assertSessionHasNoErrors();
-
-        $group = Company::query()->where('name', 'Bhavya Group')->firstOrFail();
-        $this->assertSame(GroupStatus::Trial, $group->status);
-        $this->assertSame(now()->addDays(10)->toDateString(), $group->trial_ends_at->toDateString());
-        $this->assertSame(0, Payment::query()->count());
-    }
-
     public function test_group_creation_is_validated(): void
     {
         User::factory()->create(['email' => 'taken@bhavya.test']);
 
         $this->actingAs($this->admin)->post(route('admin.groups.store'), $this->newGroup([
             'name' => '',
-            'gstin' => 'NOT-A-GSTIN',
             'owner_email' => 'taken@bhavya.test',
             'payment_amount' => '',
-        ]))->assertSessionHasErrors(['name', 'gstin', 'owner_email', 'payment_amount']);
+        ]))->assertSessionHasErrors(['name', 'owner_email', 'payment_amount']);
 
         $this->assertSame(0, Company::query()->count());
     }
@@ -156,7 +136,6 @@ class SuperAdminTest extends TestCase
         $this->actingAs($this->admin)->put(route('admin.groups.subscription', $group), [
             'plan_id' => $this->planId('business'),
             'billing_cycle' => 'monthly',
-            'phase' => 'active',
             'ends_on' => now()->addMonth()->toDateString(),
             'extra_users' => 5,
         ])->assertSessionHasNoErrors();
@@ -279,10 +258,7 @@ class SuperAdminTest extends TestCase
             'business_name' => 'Irifly Technologies',
             'upi_vpa' => 'irifly@okaxis',
             'upi_payee_name' => 'Irifly Technologies',
-            'gst_percent' => 18,
             'grace_days' => 5,
-            'trial_days' => 14,
-            'trial_plan' => 'starter',
             'allow_signups' => false,
             'reminder_days' => 7,
             'invoice_prefix' => 'IRF',
@@ -296,10 +272,7 @@ class SuperAdminTest extends TestCase
         $this->actingAs($this->admin)->put(route('admin.settings.update'), [
             'business_name' => 'Irifly Technologies',
             'upi_vpa' => 'not a upi id',
-            'gst_percent' => 18,
             'grace_days' => 5,
-            'trial_days' => 14,
-            'trial_plan' => 'starter',
             'reminder_days' => 7,
             'invoice_prefix' => 'IRF',
         ])->assertSessionHasErrors('upi_vpa');

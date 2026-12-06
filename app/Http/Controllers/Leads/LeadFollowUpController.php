@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Leads;
 
+use App\Actions\FollowUps\FollowUpService;
 use App\Enums\ActivityType;
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
@@ -18,7 +19,7 @@ use Illuminate\Validation\Rule;
  */
 class LeadFollowUpController extends Controller
 {
-    public function __invoke(Request $request, Lead $lead): RedirectResponse
+    public function __invoke(Request $request, Lead $lead, FollowUpService $followUps): RedirectResponse
     {
         Gate::authorize('update', $lead);
 
@@ -40,10 +41,18 @@ class LeadFollowUpController extends Controller
         if ($data['action'] === 'done') {
             $lead->log(ActivityType::FollowUpDone, $user, $data['note'] ?? null);
             $lead->last_contacted_at = now();
+            $lead->save();
+            $followUps->completeLeadCurrent($lead, $user, $data['note'] ?? null);
+
+            if ($next !== null) {
+                $followUps->schedule($lead, $next, $user, log: false);
+            }
+        } else {
+            // Follow-up records are the source of truth; the lead keeps its earliest pending one.
+            $followUps->setLeadNext($lead, $data['action'] === 'clear' ? null : $next, $user);
         }
 
-        $lead->next_follow_up_at = $data['action'] === 'clear' ? null : $next;
-        $lead->save();
+        $lead->refresh();
 
         if ($next !== null) {
             $lead->log(ActivityType::FollowUpScheduled, $user, $data['action'] === 'schedule' ? ($data['note'] ?? null) : null, ['at' => $next->toIso8601String()]);

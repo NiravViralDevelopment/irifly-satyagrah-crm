@@ -27,12 +27,10 @@ use Illuminate\Support\Carbon;
  * @property BillingCycle $billing_cycle
  * @property GroupStatus $status
  * @property string $timezone
- * @property Carbon|null $trial_ends_at
  * @property Carbon|null $current_period_ends_at
  * @property int $extra_users
  * @property array<string, bool>|null $module_overrides
  * @property string|null $contact_name
- * @property string|null $gstin
  * @property string|null $address
  * @property string|null $status_reason
  * @property string|null $admin_notes
@@ -44,13 +42,13 @@ class Company extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'slug', 'phone', 'email', 'city', 'status', 'timezone', 'trial_ends_at',
-        'contact_name', 'gstin', 'address',
+        'name', 'slug', 'phone', 'email', 'city', 'status', 'timezone',
+        'contact_name', 'address',
     ];
 
     protected $attributes = [
         'billing_cycle' => 'monthly',
-        'status' => 'trial',
+        'status' => 'pending',
         'timezone' => 'Asia/Kolkata',
         'extra_users' => 0,
     ];
@@ -61,7 +59,6 @@ class Company extends Model
             'plan_id' => 'integer',
             'billing_cycle' => BillingCycle::class,
             'status' => GroupStatus::class,
-            'trial_ends_at' => 'datetime',
             'current_period_ends_at' => 'datetime',
             'extra_users' => 'integer',
             'module_overrides' => 'array',

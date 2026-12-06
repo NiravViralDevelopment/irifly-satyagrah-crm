@@ -13,14 +13,10 @@ final class Platform
     public const DEFAULTS = [
         'business_name' => 'Irifly Technologies',
         'business_address' => '',
-        'business_gstin' => '',
         'upi_vpa' => '',
         'upi_payee_name' => 'Irifly Technologies',
-        'gst_percent' => '18',
         'grace_days' => '7',
-        'trial_days' => '14',
-        'trial_plan' => 'starter',
-        'allow_signups' => '1',
+        'allow_signups' => '0',
         'reminder_days' => '7',
         'support_email' => '',
         'support_phone' => '',
@@ -81,15 +77,7 @@ final class Platform
         return max(0, (int) self::get('grace_days'));
     }
 
-    public static function trialDays(): int
-    {
-        return max(0, (int) self::get('trial_days'));
-    }
 
-    public static function gstPercent(): float
-    {
-        return max(0.0, (float) self::get('gst_percent'));
-    }
 
     public static function signupsOpen(): bool
     {

@@ -7,6 +7,8 @@ use App\Http\Controllers\Customers\CustomerController;
 use App\Http\Controllers\Customers\CustomerCsvController;
 use App\Http\Controllers\Customers\CustomerRequirementController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FollowUps\FollowUpController;
+use App\Http\Controllers\Tasks\TaskController;
 use App\Http\Controllers\Inquiries\InquiryActivityController;
 use App\Http\Controllers\Inquiries\InquiryBulkController;
 use App\Http\Controllers\Inquiries\InquiryController;
@@ -18,6 +20,7 @@ use App\Http\Controllers\Properties\PropertyBulkController;
 use App\Http\Controllers\Properties\PropertyController;
 use App\Http\Controllers\Properties\PropertyCsvController;
 use App\Http\Controllers\Properties\PropertyImageController;
+use App\Http\Controllers\Properties\PropertyNameController;
 use App\Http\Controllers\Properties\PropertyStatusController;
 use App\Http\Controllers\Leads\LeadActivityController;
 use App\Http\Controllers\Leads\LeadAssignmentController;
@@ -33,6 +36,7 @@ use App\Http\Controllers\Account\SubscriptionController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\DemoRequestController;
 use App\Http\Controllers\Admin\GroupAccountController;
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\Admin\GroupPeopleController;
@@ -40,11 +44,13 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\ComingSoonController;
+use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\Team\TeamController;
 use App\Http\Middleware\EnsureUserHasCompany;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', [WelcomeController::class, 'show'])->name('home');
+Route::post('/demo', [WelcomeController::class, 'demo'])->middleware('throttle:5,1')->name('demo.store');
 
 /*
 | Group (tenant) area. Everyone here belongs to a group; platform admins are sent to /admin.
@@ -105,6 +111,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::post('properties/bulk', PropertyBulkController::class)->name('properties.bulk');
             Route::resource('properties', PropertyController::class)->except(['create', 'edit'])->where(['property' => '[0-9]+']);
             Route::patch('properties/{property}/status', PropertyStatusController::class)->whereNumber('property')->name('properties.status');
+            Route::patch('properties/{property}/name', PropertyNameController::class)->whereNumber('property')->name('properties.rename');
             Route::post('properties/{property}/activities', PropertyActivityController::class)->whereNumber('property')->name('properties.activities.store');
             Route::scopeBindings()->group(function (): void {
                 Route::post('properties/{property}/images', [PropertyImageController::class, 'store'])
@@ -128,6 +135,26 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::post('inquiries/{inquiry}/requirement', InquiryRequirementController::class)->whereNumber('inquiry')->name('inquiries.requirement');
         });
 
+        Route::middleware('module:follow_ups')->group(function () {
+            // Follow-up management (module 6).
+            Route::get('follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
+            Route::get('follow-ups/lookup', [FollowUpController::class, 'lookup'])->name('followups.lookup');
+            Route::post('follow-ups', [FollowUpController::class, 'store'])->name('followups.store');
+            Route::patch('follow-ups/{followUp}', [FollowUpController::class, 'update'])->whereNumber('followUp')->name('followups.update');
+            Route::post('follow-ups/{followUp}/done', [FollowUpController::class, 'complete'])->whereNumber('followUp')->name('followups.complete');
+            Route::delete('follow-ups/{followUp}', [FollowUpController::class, 'destroy'])->whereNumber('followUp')->name('followups.destroy');
+        });
+
+        Route::middleware('module:tasks')->group(function () {
+            // Task management (module 10).
+            Route::get('tasks', [TaskController::class, 'index'])->name('tasks.index');
+            Route::get('tasks/lookup', [TaskController::class, 'lookup'])->name('tasks.lookup');
+            Route::post('tasks', [TaskController::class, 'store'])->name('tasks.store');
+            Route::patch('tasks/{task}', [TaskController::class, 'update'])->whereNumber('task')->name('tasks.update');
+            Route::patch('tasks/{task}/status', [TaskController::class, 'status'])->whereNumber('task')->name('tasks.status');
+            Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->whereNumber('task')->name('tasks.destroy');
+        });
+
         // Team: every plan can add people up to its user limit.
         Route::get('users', [TeamController::class, 'index'])->name('users.index');
         Route::post('users', [TeamController::class, 'store'])->name('users.store');
@@ -141,6 +168,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::patch('projects/{project}', [ProjectController::class, 'update'])->whereNumber('project')->name('projects.update');
         Route::delete('projects/{project}', [ProjectController::class, 'destroy'])->whereNumber('project')->name('projects.destroy');
         Route::put('projects/{project}/members', [ProjectController::class, 'members'])->whereNumber('project')->name('projects.members');
+        Route::post('projects/{project}/units', [ProjectController::class, 'units'])->whereNumber('project')->name('projects.units');
         Route::post('current-project', [ProjectController::class, 'switch'])->name('projects.choose');
 
         // Modules from the product plan whose screens are not built yet.
@@ -187,6 +215,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified', 'super-a
     Route::patch('admins/{admin}', [AdminUserController::class, 'toggle'])->whereNumber('admin')->name('admins.toggle');
 
     Route::get('audit', AuditLogController::class)->name('audit');
+
+    Route::get('demo-requests', [DemoRequestController::class, 'index'])->name('demos.index');
+    Route::patch('demo-requests/{demo}', [DemoRequestController::class, 'update'])->whereNumber('demo')->name('demos.update');
 });
 
 require __DIR__.'/settings.php';

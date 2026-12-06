@@ -4,17 +4,10 @@ import { ToggleField } from '@/components/platform/toggle-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import {
-    Field,
-    PageHeader,
-    Panel,
-    SelectInput,
-    TextArea,
-} from '@/design-system';
+import { Field, PageHeader, Panel, TextArea } from '@/design-system';
 import { update } from '@/routes/admin/settings';
-import type { Option } from '@/types/crm';
 
-type Props = { settings: Record<string, string>; plans: Option[] };
+type Props = { settings: Record<string, string> };
 
 function Section({
     title,
@@ -40,14 +33,14 @@ function Section({
     );
 }
 
-export default function PlatformSettings({ settings, plans }: Props) {
+export default function PlatformSettings({ settings }: Props) {
     return (
         <>
             <Head title="Platform settings" />
             <div className="mx-auto flex w-full max-w-content flex-col gap-6 p-6">
                 <PageHeader
                     title="Settings"
-                    description="How Irifly bills groups, what receipts say and how trials and renewals work."
+                    description="How groups pay Irifly, what receipts say and what happens around renewals."
                 />
 
                 <Form
@@ -88,20 +81,6 @@ export default function PlatformSettings({ settings, plans }: Props) {
                                         rows={2}
                                         maxLength={255}
                                         defaultValue={settings.business_address}
-                                    />
-                                </Field>
-                                <Field
-                                    label="GSTIN"
-                                    htmlFor="s-gstin"
-                                    error={errors.business_gstin}
-                                    optional
-                                >
-                                    <Input
-                                        id="s-gstin"
-                                        name="business_gstin"
-                                        maxLength={15}
-                                        className="uppercase"
-                                        defaultValue={settings.business_gstin}
                                     />
                                 </Field>
                                 <Field
@@ -178,57 +157,12 @@ export default function PlatformSettings({ settings, plans }: Props) {
                                         defaultValue={settings.upi_payee_name}
                                     />
                                 </Field>
-                                <Field
-                                    label="GST rate"
-                                    htmlFor="s-gst"
-                                    error={errors.gst_percent}
-                                    hint="Percent added to every plan price."
-                                >
-                                    <Input
-                                        id="s-gst"
-                                        name="gst_percent"
-                                        type="number"
-                                        step="0.01"
-                                        min={0}
-                                        max={28}
-                                        required
-                                        defaultValue={settings.gst_percent}
-                                    />
-                                </Field>
                             </Section>
 
                             <Section
-                                title="Trials and renewals"
-                                description="What happens before and after a group's plan ends."
+                                title="Renewals and new accounts"
+                                description="What happens around a group's end date, and who can open an account."
                             >
-                                <Field
-                                    label="Free trial length (days)"
-                                    htmlFor="s-trial"
-                                    error={errors.trial_days}
-                                >
-                                    <Input
-                                        id="s-trial"
-                                        name="trial_days"
-                                        type="number"
-                                        min={1}
-                                        max={90}
-                                        required
-                                        defaultValue={settings.trial_days}
-                                    />
-                                </Field>
-                                <Field
-                                    label="Trial plan"
-                                    htmlFor="s-trial-plan"
-                                    error={errors.trial_plan}
-                                    hint="Modules a trial group can use."
-                                >
-                                    <SelectInput
-                                        id="s-trial-plan"
-                                        name="trial_plan"
-                                        defaultValue={settings.trial_plan}
-                                        options={plans}
-                                    />
-                                </Field>
                                 <Field
                                     label="Grace period (days)"
                                     htmlFor="s-grace"
@@ -265,7 +199,7 @@ export default function PlatformSettings({ settings, plans }: Props) {
                                     <ToggleField
                                         name="allow_signups"
                                         label="Let new companies sign up on their own"
-                                        hint="When off, only you can open accounts, from Groups."
+                                        hint="They must choose a plan and pay before they can use the CRM. When off, only you open accounts, from Groups."
                                         defaultChecked={
                                             settings.allow_signups === '1'
                                         }

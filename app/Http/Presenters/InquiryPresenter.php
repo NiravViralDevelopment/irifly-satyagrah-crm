@@ -87,6 +87,8 @@ final class InquiryPresenter
             InquiryActivityType::StatusChanged => 'Marked as '.mb_strtolower(InquiryStatus::tryFrom($meta['to'] ?? '')?->label() ?? 'changed'),
             InquiryActivityType::Assigned => isset($meta['to']) && $meta['to'] ? 'Assigned to '.$meta['to'] : 'Unassigned',
             InquiryActivityType::RequirementSaved => 'Saved as a customer requirement',
+            InquiryActivityType::FollowUpScheduled => 'Follow-up scheduled',
+            InquiryActivityType::FollowUpDone => 'Follow-up done',
         };
 
         return [

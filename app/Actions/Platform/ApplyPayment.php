@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Marks a payment as paid and moves the group onto its plan. The paid months
  * are added after the current period, so renewing early never loses days; a
- * group in trial, or past its end date, starts from today. A new plan applies at once.
+ * group that has not paid yet, or is past its end date, starts from today. A new plan applies at once.
  */
 final class ApplyPayment
 {

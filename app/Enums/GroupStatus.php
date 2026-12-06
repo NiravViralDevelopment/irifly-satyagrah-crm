@@ -7,7 +7,7 @@ enum GroupStatus: string
 {
     use HasOptions;
 
-    case Trial = 'trial';
+    case Pending = 'pending';
     case Active = 'active';
     case Suspended = 'suspended';
     case Cancelled = 'cancelled';
@@ -15,7 +15,7 @@ enum GroupStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Trial => 'Free trial',
+            self::Pending => 'Awaiting first payment',
             self::Active => 'Active',
             self::Suspended => 'Suspended',
             self::Cancelled => 'Cancelled',

@@ -3,7 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\UserRole;
-use App\Actions\Platform\StartTrialGroup;
+use App\Actions\Platform\StartGroup;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -40,7 +40,7 @@ class EnsureUserHasCompany
 
         if ($user !== null && $user->company_id === null) {
             DB::transaction(function () use ($user): void {
-                $company = app(StartTrialGroup::class)->handle($user->name."'s group", $user->email);
+                $company = app(StartGroup::class)->handle($user->name."'s group", $user->email);
                 $user->forceFill(['company_id' => $company->id, 'role' => UserRole::Owner])->save();
             });
         }

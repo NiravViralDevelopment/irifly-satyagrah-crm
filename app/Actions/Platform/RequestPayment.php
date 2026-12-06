@@ -12,7 +12,7 @@ use App\Models\User;
 
 /**
  * A group chooses a plan on its Subscription page: Irifly prepares a payment
- * with GST and shows its UPI QR. Older unpaid requests are cancelled.
+ * and shows its UPI QR. Older unpaid requests are cancelled.
  */
 final class RequestPayment
 {

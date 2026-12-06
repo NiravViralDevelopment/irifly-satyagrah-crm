@@ -25,12 +25,16 @@ export default function AccountPaused({
             ? 'Your group’s account is paused'
             : phase.phase === 'cancelled'
               ? 'Your group’s account is closed'
-              : 'Your group’s plan has ended';
+              : phase.phase === 'unpaid'
+                ? 'Your group’s account is not active yet'
+                : 'Your group’s plan has ended';
 
     const body =
-        phase.phase === 'expired'
-            ? `The plan ended on ${formatDate(phase.endsAt ?? '')} and was not renewed, so the CRM is closed for now. Your leads, customers and listings are kept safely.`
-            : 'Your leads, customers and listings are kept safely while the account is paused.';
+        phase.phase === 'unpaid'
+            ? 'The CRM opens as soon as a plan is paid for.'
+            : phase.phase === 'expired'
+              ? `The plan ended on ${formatDate(phase.endsAt ?? '')} and was not renewed, so the CRM is closed for now. Your leads, customers and listings are kept safely.`
+              : 'Your leads, customers and listings are kept safely while the account is paused.';
 
     return (
         <>
@@ -62,8 +66,9 @@ export default function AccountPaused({
                             </Button>
                         ) : (
                             <p className="text-sm text-ink">
-                                {phase.phase === 'expired'
-                                    ? 'Ask your group owner or an admin to renew.'
+                                {phase.phase === 'expired' ||
+                                phase.phase === 'unpaid'
+                                    ? 'Ask your group owner or an admin to pay for a plan.'
                                     : `Contact Irifly${support.phone ? ` on ${support.phone}` : ''}${support.email ? ` or at ${support.email}` : ''}.`}
                             </p>
                         )}

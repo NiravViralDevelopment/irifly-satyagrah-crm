@@ -10,6 +10,7 @@ import {
     MessageCircle,
     MessageSquarePlus,
     Pencil,
+    PencilLine,
     Sparkles,
     StickyNote,
     Trash2,
@@ -26,6 +27,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { InquiryList } from '@/components/inquiries/inquiry-list';
 import { PhotoGallery } from '@/components/properties/photo-gallery';
 import { PropertyFormSheet } from '@/components/properties/property-form-sheet';
+import { RenameDialog } from '@/components/properties/rename-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { OwnerAvatar, Panel, SelectInput, StatusBadge } from '@/design-system';
@@ -58,7 +60,9 @@ import type {
     PropertyDetail,
     PropertyImage,
     PropertyOptions,
+    RecordTasks,
 } from '@/types/crm';
+import { RecordTasksPanel } from '@/components/tasks/record-tasks';
 
 type Props = {
     inquiries: Inquiry[];
@@ -67,6 +71,7 @@ type Props = {
     activities: PropertyActivity[];
     matches: CustomerMatch[];
     leads: Lead[];
+    tasks: RecordTasks;
     team: Agent[];
     owners: Option[];
     options: PropertyOptions;
@@ -93,6 +98,7 @@ export default function PropertyShow({
     activities,
     matches,
     leads,
+    tasks,
     team,
     owners,
     options,
@@ -102,6 +108,7 @@ export default function PropertyShow({
     const p = property;
     const [editOpen, setEditOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
+    const [renameOpen, setRenameOpen] = useState(false);
     const [, copy] = useClipboard();
 
     const details: { label: string; value: ReactNode }[] = [
@@ -192,6 +199,26 @@ export default function PropertyShow({
                                 <h1 className="text-xl leading-7 font-semibold tracking-[-0.005em] text-ink">
                                     {p.name}
                                 </h1>
+                                {can.update && (
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-7"
+                                        aria-label={
+                                            p.project
+                                                ? 'Change unit number'
+                                                : 'Rename listing'
+                                        }
+                                        title={
+                                            p.project
+                                                ? 'Change unit number'
+                                                : 'Rename listing'
+                                        }
+                                        onClick={() => setRenameOpen(true)}
+                                    >
+                                        <PencilLine />
+                                    </Button>
+                                )}
                                 <StatusBadge tone={p.status.tone}>
                                     {p.status.label}
                                 </StatusBadge>
@@ -341,6 +368,19 @@ export default function PropertyShow({
                                 <StatusControl property={p} options={options} />
                             )}
                         </Panel>
+                        <RecordTasksPanel
+                            related={{
+                                kind: 'property',
+                                id: p.id,
+                                name: p.name,
+                                mobile: null,
+                                label: `Listing ${p.reference}`,
+                            }}
+                            tasks={tasks}
+                            team={team}
+                            canAssign={can.assign}
+                            canAdd={can.update}
+                        />
 
                         <Panel title="Details">
                             <DetailList items={details} />
@@ -400,6 +440,9 @@ export default function PropertyShow({
                     options={options}
                     canAssign={can.assign}
                 />
+            )}
+            {renameOpen && (
+                <RenameDialog property={p} onOpenChange={setRenameOpen} />
             )}
             <ConfirmDialog
                 open={deleteOpen}

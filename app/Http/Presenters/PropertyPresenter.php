@@ -115,7 +115,9 @@ final class PropertyPresenter
         $title = match ($a->type) {
             PropertyActivityType::Created => 'Listing added',
             PropertyActivityType::Imported => 'Listing imported from a spreadsheet',
-            PropertyActivityType::Updated => 'Details updated',
+            PropertyActivityType::Updated => isset($meta['renamed']['from'], $meta['renamed']['to'])
+                ? 'Renamed from '.$meta['renamed']['from'].' to '.$meta['renamed']['to']
+                : 'Details updated',
             PropertyActivityType::StatusChanged => 'Marked as '.mb_strtolower(PropertyStatus::tryFrom($meta['to'] ?? '')?->label() ?? 'changed'),
             PropertyActivityType::PriceChanged => 'Price changed from '.self::inr((int) ($meta['from'] ?? 0)).' to '.self::inr((int) ($meta['to'] ?? 0)),
             PropertyActivityType::Assigned => isset($meta['to']) && $meta['to'] ? 'Listing agent: '.$meta['to'] : 'Listing agent removed',

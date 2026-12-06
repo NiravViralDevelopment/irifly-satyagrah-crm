@@ -22,7 +22,7 @@ const choices = [
 
 /**
  * Which modules this group can open. Each one follows the plan unless switched
- * on (a trial of a bigger plan's module, say) or off for this group alone.
+ * on (to let a group use a bigger plan's module, say) or off for this group alone.
  */
 export function ModulesEditor({
     group,

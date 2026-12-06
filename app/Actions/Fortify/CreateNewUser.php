@@ -5,7 +5,7 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\UserRole;
-use App\Actions\Platform\StartTrialGroup;
+use App\Actions\Platform\StartGroup;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -39,7 +39,7 @@ class CreateNewUser implements CreatesNewUsers
         return DB::transaction(function () use ($input): User {
             $companyName = trim($input['company_name'] ?? '') ?: $input['name']."'s company";
 
-            $company = app(StartTrialGroup::class)->handle($companyName, $input['email']);
+            $company = app(StartGroup::class)->handle($companyName, $input['email']);
 
             $user = User::create([
                 'name' => $input['name'],

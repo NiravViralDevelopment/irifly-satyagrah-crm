@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Http\Presenters\FollowUpPresenter;
+use App\Http\Presenters\TaskPresenter;
 
 /**
  * Customer management (module 3): buyer, seller, investor, tenant and landlord profiles.
@@ -119,6 +121,8 @@ class CustomerController extends Controller
 
         return Inertia::render('customers/show', [
             'customer' => CustomerPresenter::detail($customer),
+            'followUps' => FollowUpPresenter::forSubject($customer, $request->user()),
+            'tasks' => TaskPresenter::forRecord($customer, $request->user()),
             'matches' => (object) $matches->all(),
             'properties' => $customer->properties()->with('cover')->latest()->limit(20)->get()
                 ->map(fn (Property $p): array => PropertyPresenter::summary($p))->all(),

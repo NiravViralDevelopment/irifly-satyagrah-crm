@@ -55,7 +55,9 @@ class ProjectsTest extends TestCase
 
         $this->actingAs($this->owner)->get(route('projects.index'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('projects/index')->has('projects', 5)->where('limit', 5));
+            ->assertInertia(fn (Assert $page) => $page->component('projects/index')->has('projects', 5)->where('limit', 5)
+                // The sidebar switcher keeps its own data on this page too.
+                ->has('projectScope.list', 5));
     }
 
     public function test_agents_cannot_change_projects(): void
@@ -83,7 +85,7 @@ class ProjectsTest extends TestCase
         Lead::factory()->forCompany($this->group)->create(['project_id' => null]);
 
         $this->actingAs($this->owner)->get(route('leads.index'))
-            ->assertInertia(fn (Assert $page) => $page->has('leads.data', 3)->where('projects.current', null)->has('projects.list', 2));
+            ->assertInertia(fn (Assert $page) => $page->has('leads.data', 3)->where('projectScope.current', null)->has('projectScope.list', 2));
 
         $this->actingAs($this->owner)->post(route('projects.choose'), ['project_id' => $this->villa->id])->assertSessionHasNoErrors();
 
@@ -92,7 +94,7 @@ class ProjectsTest extends TestCase
                 ->has('leads.data', 1)
                 ->where('leads.data.0.name', 'Villa Buyer')
                 ->where('leads.data.0.project.name', 'Bhavya Villa')
-                ->where('projects.current.id', $this->villa->id));
+                ->where('projectScope.current.id', $this->villa->id));
 
         $this->actingAs($this->owner)->post(route('projects.choose'), ['project_id' => null]);
         $this->actingAs($this->owner)->get(route('leads.index'))->assertInertia(fn (Assert $page) => $page->has('leads.data', 3));
@@ -156,7 +158,7 @@ class ProjectsTest extends TestCase
         $bungalowListing = Property::factory()->forCompany($this->group)->create(['project_id' => $this->bungalows->id]);
 
         $this->actingAs($manager)->get(route('leads.index'))
-            ->assertInertia(fn (Assert $page) => $page->has('leads.data', 2)->has('projects.list', 1));
+            ->assertInertia(fn (Assert $page) => $page->has('leads.data', 2)->has('projectScope.list', 1));
         $this->actingAs($manager)->get(route('leads.show', $villaLead))->assertOk();
         $this->actingAs($manager)->get(route('leads.show', $bungalowLead))->assertForbidden();
 

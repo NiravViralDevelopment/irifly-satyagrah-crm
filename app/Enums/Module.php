@@ -69,7 +69,7 @@ enum Module: string
     /** Modules whose screens exist today; the rest show an "on the way" page. */
     public function isBuilt(): bool
     {
-        return in_array($this, [self::Dashboard, self::Leads, self::Customers, self::Properties, self::Inquiries], true);
+        return in_array($this, [self::Dashboard, self::Leads, self::Customers, self::Properties, self::Inquiries, self::FollowUps, self::Tasks], true);
     }
 
     /**

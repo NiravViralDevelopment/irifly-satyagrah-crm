@@ -7,13 +7,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { DataTable, PageHeader, Panel, StatusBadge } from '@/design-system';
 import type { Column } from '@/design-system';
 import { formatDate, formatINR } from '@/lib/format';
-import {
-    describeEnd,
-    planPrice,
-    quote,
-    usage,
-    yearlySaving,
-} from '@/lib/platform';
+import { describeEnd, planPrice, usage, yearlySaving } from '@/lib/platform';
 import { cn } from '@/lib/utils';
 import { pay, receipt, store } from '@/routes/subscription';
 import type { Option } from '@/types/crm';
@@ -40,7 +34,6 @@ type Props = {
     plans: Plan[];
     open: Payment | null;
     payments: Payment[];
-    gstPercent: number;
     upiReady: boolean;
     support: { email: string; phone: string };
 };
@@ -129,7 +122,6 @@ export default function SubscriptionIndex({
     plans,
     open,
     payments,
-    gstPercent,
     upiReady,
     support,
 }: Props) {
@@ -242,6 +234,16 @@ export default function SubscriptionIndex({
                     </p>
                 )}
 
+                {sub.phase === 'unpaid' && !open && (
+                    <p
+                        role="status"
+                        className="rounded-lg bg-amber-soft px-4 py-3 text-sm text-amber-ink"
+                    >
+                        Choose a plan and pay to start using Irifly. Your team
+                        can sign in as soon as Irifly confirms the payment.
+                    </p>
+                )}
+
                 {open && <OpenPayment payment={open} />}
 
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -255,9 +257,7 @@ export default function SubscriptionIndex({
                         }
                     />
                     <Stat
-                        label={
-                            sub.phase === 'trial' ? 'Trial ends' : 'Paid until'
-                        }
+                        label="Paid until"
                         value={
                             sub.endsAt ? formatDate(sub.endsAt) : 'No end date'
                         }
@@ -279,7 +279,7 @@ export default function SubscriptionIndex({
 
                 <Panel
                     title={
-                        sub.phase === 'trial'
+                        sub.phase === 'unpaid'
                             ? 'Choose a plan'
                             : 'Renew or change plan'
                     }
@@ -377,18 +377,12 @@ export default function SubscriptionIndex({
                                                                 : ' a month'}
                                                         </span>
                                                     </p>
-                                                    <p className="text-xs text-ink-muted">
-                                                        {formatINR(
-                                                            quote(
-                                                                price,
-                                                                gstPercent,
-                                                            ).total,
-                                                        )}{' '}
-                                                        with {gstPercent}% GST
-                                                        {saving
-                                                            ? `. Saves ${saving}% against monthly.`
-                                                            : ''}
-                                                    </p>
+                                                    {saving ? (
+                                                        <p className="text-xs text-ink-muted">
+                                                            Saves {saving}%
+                                                            against monthly.
+                                                        </p>
+                                                    ) : null}
                                                 </div>
                                             )}
                                             <p className="text-sm text-ink">

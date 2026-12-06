@@ -6,22 +6,67 @@ Stack: Laravel 13, Inertia v3, React 19, TypeScript, Tailwind CSS 4 and shadcn/u
 
 ## What this version contains
 
-**Groups, plans and the platform console (new in this version):**
+**Module 1, Dashboard (m11):**
+
+- The dashboard greets you and covers a period you choose: this month, last month, the last 30 days, this quarter or this financial year (April to March). The project chosen in the switcher limits everything on it.
+- Headline numbers against the period before: new leads, leads converted (with the share of closed leads that were won), units sold (with units booked and their value) and follow-ups done (with how many are overdue now).
+- **Your day:** your overdue and today's follow-ups and tasks, with links to each.
+- **Units:** sold, booked, available and rented in the colours used on property cards, the value of each, and a bar per project showing what is left.
+- **Leads by week:** new and converted leads for the last 12 weeks, with exact numbers on hover.
+- **Pipeline**, **Lead sources** for the period (with how many converted) and **Recent activity** on leads and listings.
+- **Team** (owners, admins and managers): each person's open leads, new and converted leads, follow-ups done and overdue follow-ups. Sales agents see only their own figures.
+- Units sold counts listings marked sold during the period. A listing created already sold counts in the Units panel but not as a sale in the period.
+- The landing page keeps its light colours when the app or the browser uses the dark theme, so the cards over the tower are always readable.
+
+**Changes in m10:**
+
+- A new landing page at http://localhost:8000: a tower whose lit windows are units in their status colours, what Irifly fixes, the property, follow-up and lead screens, the live plans and prices from the console, and a **Book a demo** form. To show a photo behind the top section instead of the plain dusk sky, put a photo you have the rights to at `public\images\landing-hero.jpg`. Contact buttons use the support email and phone from the console's Settings.
+- Demo requests are saved and emailed to every platform admin. They appear under **Demo requests** in the console, with call and WhatsApp links and **Mark as contacted**.
+- Any unit or listing can be renamed with the pencil beside its name, on its card or its page: unit 12 becomes P2324. Two units in one project cannot share a number, and the change is written to the listing's timeline.
+- New projects number units 1, 2, 3 by default (no zero padding); choose 001 or 0001 in Digits.
+- Fixed: the project switcher crashed on the Projects page, because that page's own list of projects replaced the switcher's.
+
+**Changes in m9:**
+
+- No GST anywhere: plan prices are what groups pay, and receipts show the amount paid. No free trials: every group starts from a payment.
+- New projects ask what they sell and how many units, and create a numbered card for each unit in Properties (see Projects below).
+- Listing cards carry a soft wash of their status colour (booked amber, sold green, rented blue, withdrawn grey) beside the status badge. Listings without a price yet say "Price not set".
+- The top search bar is gone, and the project switcher at the top of the menu opens properly again.
+
+**Module 10, Task management:**
+
+- A **Tasks** page with everything open, in the order to do it: Overdue, Today, Tomorrow, Next 7 days, Later and No date. Tick a task to mark it done; the Done tab keeps who did it and when.
+- **Quick add:** type a task and press Enter, with one tap for today, tomorrow or next week. Or **Add task** for the details: description, priority (low, medium, high, urgent), due date with an optional time, who does it, and the lead, customer or listing it is about.
+- Tasks show on their lead's, customer's and listing's pages, where you can add one in a line. A task about a lead or listing joins its project.
+- Start a task to mark it in progress, edit it, or delete it (the person who set it, or a manager).
+- Managers give tasks to anyone; sales agents keep tasks for themselves and see their own. Filters: priority, given to me, given by me, or one teammate.
+- A count of your tasks due today and overdue beside Tasks in the menu. The morning email now lists tasks as well as follow-ups.
+
+**Module 6, Follow-up management:**
+
+- One **Follow-ups** page for every planned call, WhatsApp, meeting or email with leads, customers and inquiries, in tabs: Overdue, Today, Upcoming and Done, grouped by day. Search by name, mobile or note; filter by how and, for managers, by who follows up.
+- **Schedule follow-up** from the page (search a lead or customer), from the New menu, or from a customer's or inquiry's page. Quick times: in 1 hour, this evening, tomorrow morning, in 3 days, next week. Managers can hand it to a teammate; agents follow up themselves.
+- **Mark done** with an outcome (interested, asked to call back, not reachable, not interested and more) and what happened, and plan the next follow-up in the same step. Call and WhatsApp buttons on every row. Change the time or cancel.
+- Everything is written to the lead's, customer's or inquiry's timeline. Following up a new inquiry counts as its first reply. A lead's "next follow-up" on the lists, board and dashboard is its earliest planned follow-up; the lead form and the lead page's follow-up box keep working as before.
+- **Reminders:** a red count of your follow-ups due today and overdue beside Follow-ups in the menu, and a morning email at 8:30 India time listing them with your tasks.
+- Agents see their own follow-ups; managers and above see the team's. Project limits and the project switcher apply.
+
+**Groups, plans and the platform console:**
 
 Irifly is a multi-tenant, multi-group, multi-project CRM. Each customer company is a **group**. A group has its own team, plan and data, and inside it any number of **projects** (sites), such as Bhavya Group → Bhavya Villa, Bhavya Bungalows.
 
 - **Platform console** at `/admin`, for Irifly staff only (platform admins). Group users who open it get "not found".
     - Overview: monthly recurring revenue, groups by subscription state, money collected over six months, payments waiting to be verified, renewals due in 14 days, lapsed groups, groups by plan and recent activity.
-    - Groups: search and filter, and **Add group**: the group's details and GSTIN, its plan and billing, a paid start (months paid) or a free trial, extra users, the owner's sign-in, and the first payment taken directly (cash, bank transfer, UPI or cheque) with GST worked out.
+    - Groups: search and filter, and **Add group**: the group's details, its plan and billing, the months paid, extra users, the owner's sign-in, and the first payment taken directly (cash, bank transfer, UPI or cheque).
     - Each group's page: subscription, usage and details; people (add, set password, change role, turn on or off, within the user limit); projects; payments with receipts; module access (each module follows the plan, or is switched on or off for that group alone); and its activity. Actions: record a payment, change plan or dates by hand, edit details, suspend, cancel and reactivate (with a reason the group sees).
-    - Payments: payments groups have paid by UPI QR, with their UPI reference and screenshot. Verify (the plan is extended and the group is emailed) or reject with a reason. Printable receipts with GST.
-    - Plans: prices (monthly and yearly, before GST), users and projects included, modules, on sale or hidden. Changes apply to every group on the plan.
-    - Settings: business name, address and GSTIN for receipts, receipt prefix, your UPI ID, GST rate, trial length and trial plan, grace period, reminder timing, and whether companies may sign up on their own.
+    - Payments: payments groups have paid by UPI QR, with their UPI reference and screenshot. Verify (the plan is extended and the group is emailed) or reject with a reason. Printable receipts.
+    - Plans: prices (monthly and yearly), users and projects included, modules, on sale or hidden. Changes apply to every group on the plan.
+    - Settings: business name and address for receipts, receipt prefix, your UPI ID, grace period, reminder timing, and whether companies may sign up on their own (they pay before using the CRM).
     - Platform admins and an audit log of every change.
 - **Plans decide the modules.** Starter (₹1,999 a month, 5 users, 1 project): dashboard, leads, customers, properties, inquiries, follow-ups, tasks. Business (₹3,999, 15 users, 5 projects): adds site visits, agents, deals, documents and reports. Enterprise (₹5,999, 30 users, unlimited projects): every module, including expenses, roles and permissions and branches. Yearly is ten times the monthly price. A module outside the plan shows a lock in the menu and a page saying which plans include it.
 - **Subscription page for groups** (owners and admins): current plan, end date, users and projects in use; choose a plan, monthly or yearly, and pay by scanning a **UPI QR** with the amount and reference filled in; then send the 12-digit UPI reference and an optional screenshot. Irifly verifies it and the plan runs on from the current end date, so paying early loses no days. Receipts to print or save as PDF. One UPI reference cannot be used for two payments.
 - **Renewals:** a banner shows from 7 days before the end date. After it, a grace period (7 days by default) keeps the CRM open with a red banner; then owners and admins see only the Subscription page and everyone else a paused screen. Data is never deleted. Reminder emails go out 7 days and 1 day before, and the day after a plan ends.
-- **Projects:** owners and admins add projects (name, type, stage, locality, RERA number, units, possession date) up to the plan's limit. Leads, listings and inquiries can belong to a project; a lead or inquiry about a listing takes the listing's project. The **project switcher** at the top of the menu shows one project's leads, board, listings, inquiries and dashboard, or all of them. Managers and agents can be limited to some projects: they then see only those projects' records and group-wide ones.
+- **Projects:** owners and admins add projects (name, type, stage, locality, RERA number, possession date) up to the plan's limit. When adding one, choose what it sells (flats, houses, villas, shops, offices, plots and more) and how many units: Irifly creates a card in Properties for each, numbered one after another (B001, B002 ...) or by floor (P101 ... P3104), with an optional price, area and BHK for all of them. **Add units** on a project's card adds more later and skips numbers it already has. Rename any unit from its listing. With a project chosen in the switcher, Properties lists its units in number order. Leads, listings and inquiries can belong to a project; a lead or inquiry about a listing takes the listing's project. The **project switcher** at the top of the menu shows one project's leads, board, listings, inquiries and dashboard, or all of them. Managers and agents can be limited to some projects: they then see only those projects' records and group-wide ones.
 - **Customers added directly also appear in Leads** as converted leads, or are linked to the lead with the same mobile number.
 
 **Module 2, Lead Management (complete):**
@@ -71,7 +116,7 @@ Irifly is a multi-tenant, multi-group, multi-project CRM. Each customer company 
 
 **Platform foundations:**
 
-- Groups: Irifly opens each group from the console after the first payment; self sign-up (on by default, switch it off in Settings) starts a 14-day free trial. Every record belongs to one group, and no user can see or change another group's data.
+- Groups: Irifly opens each group from the console after the first payment. There is no free trial and no GST. Self sign-up is off by default; if you switch it on in Settings, a new company must choose a plan and pay before it can use the CRM. Every record belongs to one group, and no user can see or change another group's data.
 - Roles: owner, admin, manager and sales agent. Owners, admins and managers see every lead; agents see the leads assigned to them or created by them. Only owners, admins and managers can delete, bulk edit, import or export.
 - The dashboard shows real lead figures: open leads, new this week, follow-ups due, conversions, pipeline and sources.
 - MySQL database.
@@ -92,10 +137,10 @@ These sample accounts are for your own computer only. On a real server, create p
 
 ## Updating an existing copy to this version
 
-The project folder is now `C:\Users\anshp\Projects\irifly-real-estate-crm`. This version adds database tables and one npm package (`qrcode`); your existing data stays. Stop `composer run dev` with Ctrl+C, then:
+The project folder is `C:\Users\anshp\Projects\irifly-real-estate-crm`. Each version can add database tables; your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m6.zip" -DestinationPath "$HOME\Projects" -Force
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m11.zip" -DestinationPath "$HOME\Projects" -Force
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 npm install
 php artisan migrate
@@ -103,9 +148,9 @@ php artisan optimize:clear
 php artisan test
 ```
 
-`Expand-Archive -Force` replaces the code and keeps your `.env`, `vendor`, `node_modules` and uploaded photos. The migration moves every existing company onto a plan with 30 paid days, so nobody is locked out.
+`Expand-Archive -Force` replaces the code and keeps your `.env`, `vendor`, `node_modules` and uploaded photos. Coming from m6 or earlier, the follow-ups migration also turns each open lead's next follow-up into a follow-up record, so nothing planned is lost.
 
-Then create your own platform admin. You choose the password when asked; it is not stored anywhere in the code:
+If you have not yet created your platform admin (version m6), do it once. You choose the password when asked; it is not stored anywhere in the code:
 
 ```powershell
 php artisan irifly:super-admin you@yourdomain.in --name="Your Name"
@@ -118,9 +163,10 @@ Optional sample data (adds to what you have and can be run again):
 ```powershell
 php artisan db:seed --class=SampleProjectsSeeder   # Skyline Heights, Lakeview Towers, Palm Grove for test@example.com's group
 php artisan db:seed --class=PlatformSeeder         # admin@example.com plus Bhavya Group and Harihar Developers
+php artisan db:seed --class=SampleFollowUpsSeeder  # done follow-ups with outcomes and some with customers
 ```
 
-Renewal reminders run every morning at 9:00 India time. While developing, keep this running in a second PowerShell window (emails go to `storage\logs\laravel.log` until you set up mail in `.env`):
+Renewal reminders run every morning at 9:00 India time, and each person's follow-ups and tasks email at 8:30. While developing, keep this running in a second PowerShell window (emails go to `storage\logs\laravel.log` until you set up mail in `.env`):
 
 ```powershell
 php artisan schedule:work
@@ -161,7 +207,7 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m6.zip" -DestinationPath "$HOME\Projects"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m11.zip" -DestinationPath "$HOME\Projects"
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install
@@ -205,28 +251,28 @@ Commit `composer.lock` and `package-lock.json`. They are created by the first in
 
 ## Where things live
 
-| Path                                       | What                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------ |
-| `resources/css/app.css`                    | Irifly tokens (light and dark) and their mapping to shadcn/ui variables  |
-| `app/Http/Controllers/Leads/`              | Lead pages, status, assignment, follow-ups, notes, bulk actions, CSV     |
-| `app/Actions/Leads/`                       | Lead business rules: save, change status, assign, import                 |
-| `app/Policies/LeadPolicy.php`              | Who may see and change which leads                                       |
-| `app/Models/Concerns/BelongsToCompany.php` | Keeps every query inside the user's group                                |
-| `app/Models/Concerns/BelongsToProject.php` | Project filter and per-person project limits                             |
-| `app/Http/Controllers/Admin/`              | Platform console: groups, payments, plans, settings, admins, audit log   |
-| `app/Http/Controllers/Account/`            | A group's Subscription and Projects pages                                |
-| `app/Actions/Platform/`                    | Create group, quote with GST, request, submit, verify and apply payments |
-| `app/Support/Subscription.php`             | Trial, active, grace, expired: who may use the CRM                       |
-| `app/Http/Middleware/RequireModule.php`    | Locks modules outside the group's plan                                   |
-| `tests/Feature/Platform/`                  | Tests for the console, subscriptions and projects                        |
-| `resources/js/pages/admin/`                | Platform console pages                                                   |
-| `tests/Feature/Leads/`                     | Automated tests for Lead Management                                      |
-| `resources/js/pages/leads/`                | Leads list and lead page                                                 |
-| `resources/js/lib/format.ts`               | Indian money, date and phone formatting                                  |
-| `resources/js/components/ui/`              | shadcn/ui primitives (restyled in step F2)                               |
-| `resources/js/layouts/`                    | App, auth and settings layouts (rebuilt in step F3)                      |
-| `resources/js/pages/`                      | Inertia pages                                                            |
-| `public/images/irifly-mark.png`            | The logo                                                                 |
+| Path                                       | What                                                                    |
+| ------------------------------------------ | ----------------------------------------------------------------------- |
+| `resources/css/app.css`                    | Irifly tokens (light and dark) and their mapping to shadcn/ui variables |
+| `app/Http/Controllers/Leads/`              | Lead pages, status, assignment, follow-ups, notes, bulk actions, CSV    |
+| `app/Actions/Leads/`                       | Lead business rules: save, change status, assign, import                |
+| `app/Policies/LeadPolicy.php`              | Who may see and change which leads                                      |
+| `app/Models/Concerns/BelongsToCompany.php` | Keeps every query inside the user's group                               |
+| `app/Models/Concerns/BelongsToProject.php` | Project filter and per-person project limits                            |
+| `app/Http/Controllers/Admin/`              | Platform console: groups, payments, plans, settings, admins, audit log  |
+| `app/Http/Controllers/Account/`            | A group's Subscription and Projects pages                               |
+| `app/Actions/Platform/`                    | Create group, request, submit, verify and apply payments                |
+| `app/Support/Subscription.php`             | Awaiting payment, active, grace, expired: who may use the CRM           |
+| `app/Http/Middleware/RequireModule.php`    | Locks modules outside the group's plan                                  |
+| `tests/Feature/Platform/`                  | Tests for the console, subscriptions and projects                       |
+| `resources/js/pages/admin/`                | Platform console pages                                                  |
+| `tests/Feature/Leads/`                     | Automated tests for Lead Management                                     |
+| `resources/js/pages/leads/`                | Leads list and lead page                                                |
+| `resources/js/lib/format.ts`               | Indian money, date and phone formatting                                 |
+| `resources/js/components/ui/`              | shadcn/ui primitives (restyled in step F2)                              |
+| `resources/js/layouts/`                    | App, auth and settings layouts (rebuilt in step F3)                     |
+| `resources/js/pages/`                      | Inertia pages                                                           |
+| `public/images/irifly-mark.png`            | The logo                                                                |
 
 ## Design rules
 

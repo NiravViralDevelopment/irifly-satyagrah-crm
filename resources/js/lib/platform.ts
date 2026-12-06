@@ -1,18 +1,9 @@
 /**
- * Small rules the platform pages share: prices with GST, renewal wording and
- * which modules a group can open. They mirror app/Actions/Platform/PaymentQuote.php
- * and Company::modules() so the screen shows what the server will charge.
+ * Small rules the platform pages share: prices, renewal wording and which
+ * modules a group can open. They mirror the server (Plan::priceFor and
+ * Company::modules) so the screen shows what the server will charge.
  */
 import type { ModuleValue, Plan, SubscriptionState } from '@/types/platform';
-
-export type Quote = { amount: number; gstAmount: number; total: number };
-
-/** Amount before GST (paise) to amount, GST and total, rounded to the paisa. */
-export function quote(amount: number, gstPercent: number): Quote {
-    const gstAmount = Math.round((amount * gstPercent) / 100);
-
-    return { amount, gstAmount, total: amount + gstAmount };
-}
 
 /** The plan's price for a cycle, or null when it is not sold that way. */
 export function planPrice(plan: Plan, cycle: string): number | null {

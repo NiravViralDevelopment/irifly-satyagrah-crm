@@ -80,7 +80,6 @@ type Props = {
     plans: Plan[];
     roles: Option[];
     options: PlatformOptions;
-    gstPercent: number;
 };
 
 function Detail({
@@ -108,7 +107,6 @@ export default function GroupShow({
     plans,
     roles,
     options,
-    gstPercent,
 }: Props) {
     const [tab, setTab] = useState('overview');
     const [dialog, setDialog] = useState<
@@ -543,14 +541,7 @@ export default function GroupShow({
                                         <Detail label="Billing">
                                             {group.billingCycle.label}
                                         </Detail>
-                                        <Detail
-                                            label={
-                                                group.subscription.phase ===
-                                                'trial'
-                                                    ? 'Trial ends'
-                                                    : 'Paid until'
-                                            }
-                                        >
+                                        <Detail label="Paid until">
                                             {group.subscription.endsAt
                                                 ? formatDate(
                                                       group.subscription.endsAt,
@@ -597,9 +588,6 @@ export default function GroupShow({
                                         </Detail>
                                         <Detail label="City">
                                             {group.city ?? 'Not added'}
-                                        </Detail>
-                                        <Detail label="GSTIN">
-                                            {group.gstin ?? 'Not added'}
                                         </Detail>
                                         <Detail label="Customer since">
                                             {formatDate(group.createdAt)}
@@ -758,7 +746,6 @@ export default function GroupShow({
                 group={group}
                 plans={plans.filter((p) => p.isActive)}
                 options={options}
-                gstPercent={gstPercent}
                 open={dialog === 'payment'}
                 onOpenChange={close}
             />

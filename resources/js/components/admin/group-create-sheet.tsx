@@ -10,7 +10,7 @@ import {
     TextArea,
 } from '@/design-system';
 import { formatDate, formatINR } from '@/lib/format';
-import { planPrice, quote } from '@/lib/platform';
+import { planPrice } from '@/lib/platform';
 import { store } from '@/routes/admin/groups';
 import type { Plan, PlatformOptions } from '@/types/platform';
 
@@ -27,59 +27,43 @@ function addMonths(isoDate: string, months: number): Date {
     return end;
 }
 
-function addDays(isoDate: string, days: number): Date {
-    const date = new Date(`${isoDate}T00:00:00Z`);
-    date.setUTCDate(date.getUTCDate() + days);
-
-    return date;
-}
-
 /**
- * Open an account for a new group: its details, the plan it bought, the owner's
- * sign-in and the first payment taken directly. The owner can sign in at once.
+ * Open an account for a new group after taking its first payment: its details,
+ * the plan it bought, the owner's sign-in and the payment. The owner can sign in at once.
  */
 export function GroupCreateSheet({
     open,
     onOpenChange,
     plans,
     options,
-    defaults,
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     plans: Plan[];
     options: PlatformOptions;
-    defaults: { trialDays: number; gstPercent: number };
 }) {
     const sellable = plans.filter((p) => p.isActive);
     const [planId, setPlanId] = useState(String(sellable[0]?.id ?? ''));
     const [cycle, setCycle] = useState('monthly');
-    const [startAs, setStartAs] = useState<'paid' | 'trial'>('paid');
     const [startsOn, setStartsOn] = useState(today());
     const [periods, setPeriods] = useState(1);
-    const [trialDays, setTrialDays] = useState(defaults.trialDays);
     const [recordPayment, setRecordPayment] = useState(true);
+    const [amount, setAmount] = useState<number | null>(null);
 
     const plan = sellable.find((p) => String(p.id) === planId) ?? null;
     const price = plan ? planPrice(plan, cycle) : null;
     const expected = price === null ? null : price * Math.max(1, periods);
-    const [amount, setAmount] = useState<number | null>(null);
     const charged = amount ?? expected;
-    const totals =
-        charged === null ? null : quote(charged, defaults.gstPercent);
-
-    const endsOn = useMemo(() => {
-        if (!startsOn) {
-            return null;
-        }
-
-        return startAs === 'trial'
-            ? addDays(startsOn, trialDays || 0)
-            : addMonths(
-                  startsOn,
-                  (cycle === 'yearly' ? 12 : 1) * Math.max(1, periods),
-              );
-    }, [startAs, startsOn, trialDays, cycle, periods]);
+    const endsOn = useMemo(
+        () =>
+            startsOn
+                ? addMonths(
+                      startsOn,
+                      (cycle === 'yearly' ? 12 : 1) * Math.max(1, periods),
+                  )
+                : null,
+        [startsOn, cycle, periods],
+    );
 
     return (
         <FormSheet
@@ -87,7 +71,7 @@ export function GroupCreateSheet({
             onOpenChange={onOpenChange}
             wide
             title="Add group"
-            description="Creates the group, its owner's sign-in and, for a paid start, the first payment. Share the password with the owner; they can change it in Settings."
+            description="Creates the group, its owner's sign-in and the first payment. Share the password with the owner; they can change it in Settings."
             form={store.form()}
             submitLabel="Create group"
         >
@@ -159,24 +143,11 @@ export function GroupCreateSheet({
                                 />
                             </Field>
                             <Field
-                                label="GSTIN"
-                                htmlFor="g-gstin"
-                                error={errors.gstin}
-                                optional
-                                hint="Printed on their receipts."
-                            >
-                                <Input
-                                    id="g-gstin"
-                                    name="gstin"
-                                    maxLength={15}
-                                    className="uppercase"
-                                />
-                            </Field>
-                            <Field
                                 label="Billing address"
                                 htmlFor="g-address"
                                 error={errors.address}
                                 optional
+                                className="sm:col-span-2"
                             >
                                 <Input
                                     id="g-address"
@@ -225,26 +196,6 @@ export function GroupCreateSheet({
                                 />
                             </Field>
                             <Field
-                                label="Start as"
-                                htmlFor="g-start-as"
-                                error={errors.start_as}
-                            >
-                                <SelectInput
-                                    id="g-start-as"
-                                    name="start_as"
-                                    value={startAs}
-                                    onChange={(e) =>
-                                        setStartAs(
-                                            e.target.value as 'paid' | 'trial',
-                                        )
-                                    }
-                                    options={[
-                                        { value: 'paid', label: 'Paid' },
-                                        { value: 'trial', label: 'Free trial' },
-                                    ]}
-                                />
-                            </Field>
-                            <Field
                                 label="Starts on"
                                 htmlFor="g-starts"
                                 error={errors.starts_on}
@@ -260,52 +211,28 @@ export function GroupCreateSheet({
                                     required
                                 />
                             </Field>
-                            {startAs === 'paid' ? (
-                                <Field
-                                    label={
-                                        cycle === 'yearly'
-                                            ? 'Years paid'
-                                            : 'Months paid'
-                                    }
-                                    htmlFor="g-periods"
-                                    error={errors.periods}
-                                >
-                                    <Input
-                                        id="g-periods"
-                                        name="periods"
-                                        type="number"
-                                        min={1}
-                                        max={36}
-                                        value={periods}
-                                        onChange={(e) => {
-                                            setPeriods(
-                                                Number(e.target.value) || 1,
-                                            );
-                                            setAmount(null);
-                                        }}
-                                    />
-                                </Field>
-                            ) : (
-                                <Field
-                                    label="Trial days"
-                                    htmlFor="g-trial"
-                                    error={errors.trial_days}
-                                >
-                                    <Input
-                                        id="g-trial"
-                                        name="trial_days"
-                                        type="number"
-                                        min={1}
-                                        max={90}
-                                        value={trialDays}
-                                        onChange={(e) =>
-                                            setTrialDays(
-                                                Number(e.target.value) || 1,
-                                            )
-                                        }
-                                    />
-                                </Field>
-                            )}
+                            <Field
+                                label={
+                                    cycle === 'yearly'
+                                        ? 'Years paid'
+                                        : 'Months paid'
+                                }
+                                htmlFor="g-periods"
+                                error={errors.periods}
+                            >
+                                <Input
+                                    id="g-periods"
+                                    name="periods"
+                                    type="number"
+                                    min={1}
+                                    max={36}
+                                    value={periods}
+                                    onChange={(e) => {
+                                        setPeriods(Number(e.target.value) || 1);
+                                        setAmount(null);
+                                    }}
+                                />
+                            </Field>
                             <Field
                                 label="Extra users"
                                 htmlFor="g-extra"
@@ -328,9 +255,7 @@ export function GroupCreateSheet({
                         </div>
                         {endsOn && (
                             <p className="rounded-md bg-surface-sunken px-3 py-2 text-sm text-ink">
-                                {startAs === 'trial'
-                                    ? 'Trial runs until '
-                                    : 'Paid until '}
+                                Paid until{' '}
                                 <strong className="font-semibold">
                                     {formatDate(endsOn)}
                                 </strong>
@@ -389,97 +314,79 @@ export function GroupCreateSheet({
                         </div>
                     </FormSection>
 
-                    {startAs === 'paid' && (
-                        <FormSection title="First payment">
-                            <label className="flex items-center gap-2 text-sm text-ink">
-                                <input
-                                    type="checkbox"
-                                    name="record_payment"
-                                    value="1"
-                                    checked={recordPayment}
-                                    onChange={(e) =>
-                                        setRecordPayment(e.target.checked)
-                                    }
-                                    className="size-4 accent-tide"
+                    <FormSection title="First payment">
+                        <label className="flex items-center gap-2 text-sm text-ink">
+                            <input
+                                type="checkbox"
+                                name="record_payment"
+                                value="1"
+                                checked={recordPayment}
+                                onChange={(e) =>
+                                    setRecordPayment(e.target.checked)
+                                }
+                                className="size-4 accent-tide"
+                            />
+                            Record the payment taken for this period
+                        </label>
+                        {recordPayment && (
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <MoneyInput
+                                    key={`${planId}-${cycle}-${periods}`}
+                                    label="Amount received"
+                                    name="payment_amount"
+                                    defaultValue={expected}
+                                    error={errors.payment_amount}
+                                    onValueChange={setAmount}
                                 />
-                                Record the payment taken for this period
-                            </label>
-                            {recordPayment && (
-                                <>
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        <MoneyInput
-                                            key={`${planId}-${cycle}-${periods}`}
-                                            label="Amount received, before GST"
-                                            name="payment_amount"
-                                            defaultValue={expected}
-                                            error={errors.payment_amount}
-                                            onValueChange={setAmount}
-                                        />
-                                        <Field
-                                            label="Paid by"
-                                            htmlFor="g-method"
-                                            error={errors.payment_method}
-                                        >
-                                            <SelectInput
-                                                id="g-method"
-                                                name="payment_method"
-                                                defaultValue="upi"
-                                                options={options.paymentMethods}
-                                            />
-                                        </Field>
-                                        <Field
-                                            label="Transaction reference"
-                                            htmlFor="g-ref"
-                                            error={errors.payment_reference}
-                                            optional
-                                            hint="UTR, cheque or receipt number."
-                                        >
-                                            <Input
-                                                id="g-ref"
-                                                name="payment_reference"
-                                                maxLength={60}
-                                            />
-                                        </Field>
-                                        <Field
-                                            label="Paid on"
-                                            htmlFor="g-paid-on"
-                                            error={errors.paid_on}
-                                        >
-                                            <Input
-                                                id="g-paid-on"
-                                                name="paid_on"
-                                                type="date"
-                                                defaultValue={today()}
-                                                max={today()}
-                                            />
-                                        </Field>
-                                    </div>
-                                    {totals && (
-                                        <dl className="grid grid-cols-[1fr_auto] gap-y-1 rounded-md bg-surface-sunken px-3 py-2 text-sm">
-                                            <dt className="text-ink-muted">
-                                                Amount
-                                            </dt>
-                                            <dd className="text-right tabular-nums">
-                                                {formatINR(totals.amount)}
-                                            </dd>
-                                            <dt className="text-ink-muted">
-                                                GST at {defaults.gstPercent}%
-                                            </dt>
-                                            <dd className="text-right tabular-nums">
-                                                {formatINR(totals.gstAmount)}
-                                            </dd>
-                                            <dt className="font-medium text-ink">
-                                                Total received
-                                            </dt>
-                                            <dd className="text-right font-medium tabular-nums">
-                                                {formatINR(totals.total)}
-                                            </dd>
-                                        </dl>
+                                <Field
+                                    label="Paid by"
+                                    htmlFor="g-method"
+                                    error={errors.payment_method}
+                                >
+                                    <SelectInput
+                                        id="g-method"
+                                        name="payment_method"
+                                        defaultValue="upi"
+                                        options={options.paymentMethods}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Transaction reference"
+                                    htmlFor="g-ref"
+                                    error={errors.payment_reference}
+                                    optional
+                                    hint="UTR, cheque or receipt number."
+                                >
+                                    <Input
+                                        id="g-ref"
+                                        name="payment_reference"
+                                        maxLength={60}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Paid on"
+                                    htmlFor="g-paid-on"
+                                    error={errors.paid_on}
+                                >
+                                    <Input
+                                        id="g-paid-on"
+                                        name="paid_on"
+                                        type="date"
+                                        defaultValue={today()}
+                                        max={today()}
+                                    />
+                                </Field>
+                                {charged !== null &&
+                                    charged !== expected &&
+                                    expected !== null && (
+                                        <p className="text-sm text-ink-muted sm:col-span-2">
+                                            The {plan?.name} price for this
+                                            period is {formatINR(expected)}.
+                                        </p>
                                     )}
-                                </>
-                            )}
-                        </FormSection>
-                    )}
+                            </div>
+                        )}
+                    </FormSection>
 
                     <FormSection title="Notes for Irifly">
                         <Field

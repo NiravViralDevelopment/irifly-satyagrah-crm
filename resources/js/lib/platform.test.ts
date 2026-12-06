@@ -4,7 +4,6 @@ import {
     moduleOpen,
     moduleSetting,
     planPrice,
-    quote,
     usage,
     yearlySaving,
 } from '@/lib/platform';
@@ -34,18 +33,6 @@ const state = (daysLeft: number | null): SubscriptionState => ({
     graceEndsAt: null,
     daysLeft,
     allowsAccess: true,
-});
-
-describe('quote', () => {
-    it('adds GST the way the server does', () => {
-        expect(quote(399900, 18)).toEqual({
-            amount: 399900,
-            gstAmount: 71982,
-            total: 471882,
-        });
-        expect(quote(199900, 18).total).toBe(235882);
-        expect(quote(100, 0).total).toBe(100);
-    });
 });
 
 describe('plan prices', () => {

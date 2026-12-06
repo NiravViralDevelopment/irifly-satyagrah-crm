@@ -29,7 +29,7 @@ export type ModuleOption = {
 };
 
 export type PhaseValue =
-    | 'trial'
+    | 'unpaid'
     | 'active'
     | 'grace'
     | 'expired'
@@ -82,10 +82,8 @@ export type GroupSummary = {
 
 export type GroupDetail = GroupSummary & {
     contactName: string | null;
-    gstin: string | null;
     address: string | null;
     timezone: string;
-    trialEndsAt: string | null;
     currentPeriodEndsAt: string | null;
     extraUsers: number;
     statusReason: string | null;
@@ -108,8 +106,6 @@ export type Payment = {
     billingCycle: Option;
     months: number;
     amount: number;
-    gstPercent: number;
-    gstAmount: number;
     total: number;
     method: Option;
     status: { value: PaymentStatusValue; label: string; tone: Tone };
@@ -139,6 +135,13 @@ export type Project = {
     name: string;
     code: string | null;
     type: Option;
+    units: {
+        type: string | null;
+        typeLabel: string | null;
+        scheme: 'sequence' | 'floor' | null;
+        prefix: string | null;
+        digits: number | null;
+    };
     status: Option & { tone: Tone };
     locality: string | null;
     city: string | null;
@@ -172,6 +175,7 @@ export type PlatformOptions = {
     paymentMethods: Option[];
     projectTypes: Option[];
     projectStatuses: Option[];
+    unitTypes: (Option & { hasBedrooms: boolean })[];
 };
 
 export type ReceiptProps = {
@@ -179,14 +183,12 @@ export type ReceiptProps = {
     seller: {
         name: string;
         address: string;
-        gstin: string;
         email: string;
         phone: string;
     };
     buyer: {
         name: string;
         address: string | null;
-        gstin: string | null;
         email: string | null;
     };
 };

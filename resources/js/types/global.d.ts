@@ -14,9 +14,11 @@ declare module '@inertiajs/core' {
             auth: Auth & {
                 company: SharedGroup | null;
             };
-            projects: SharedProjects;
-            admin: { pendingPayments: number } | null;
+            projectScope: SharedProjects;
+            admin: { pendingPayments: number; newDemos: number } | null;
             signupsOpen: boolean;
+            followUpsDue: number;
+            tasksDue: number;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

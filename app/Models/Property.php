@@ -257,6 +257,8 @@ class Property extends Model
             'oldest' => $query->oldest()->oldest('id'),
             'price_low' => $query->orderBy('price')->latest('id'),
             'price_high' => $query->orderByDesc('price')->latest('id'),
+            // Unit numbers in order: B2 before B10.
+            'unit' => $query->orderByRaw('length(name)')->orderBy('name')->orderBy('id'),
             'area' => $query->orderByRaw('area_sq_ft is null')->orderByDesc('area_sq_ft')->latest('id'),
             default => $query->latest()->latest('id'),
         };

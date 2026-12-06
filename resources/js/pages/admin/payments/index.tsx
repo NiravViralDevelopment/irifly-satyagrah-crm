@@ -105,14 +105,9 @@ export default function PaymentsIndex({
             header: 'Total',
             align: 'right',
             cell: (p) => (
-                <div>
-                    <span className="font-medium tabular-nums">
-                        {formatINR(p.total)}
-                    </span>
-                    <span className="block text-xs text-ink-muted tabular-nums">
-                        incl. {formatINR(p.gstAmount)} GST
-                    </span>
-                </div>
+                <span className="font-medium tabular-nums">
+                    {formatINR(p.total)}
+                </span>
             ),
         },
         {

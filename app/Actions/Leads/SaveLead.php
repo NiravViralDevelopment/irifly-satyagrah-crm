@@ -3,6 +3,7 @@
 namespace App\Actions\Leads;
 
 use App\Actions\Customers\CreateCustomerFromLead;
+use App\Actions\FollowUps\FollowUpService;
 use App\Enums\ActivityType;
 use App\Enums\LeadStatus;
 use App\Models\Lead;
@@ -21,6 +22,7 @@ final class SaveLead
         private ChangeLeadStatus $changeStatus,
         private AssignLead $assign,
         private CreateCustomerFromLead $createCustomer,
+        private FollowUpService $followUps,
     ) {}
 
     /**
@@ -48,6 +50,10 @@ final class SaveLead
 
             $lead->log($how, $by);
 
+            if ($lead->next_follow_up_at !== null) {
+                $this->followUps->setLeadNext($lead, $lead->next_follow_up_at, $by);
+            }
+
             // A lead added or imported as converted is already a customer.
             if ($lead->status === LeadStatus::Converted) {
                 $this->createCustomer->handle($lead, $by);
@@ -72,6 +78,10 @@ final class SaveLead
 
             if ($fields !== []) {
                 $lead->log(ActivityType::Updated, $by, null, ['fields' => $fields]);
+            }
+
+            if ($followUpChanged) {
+                $this->followUps->setLeadNext($lead, $lead->next_follow_up_at, $by);
             }
 
             if ($followUpChanged && $lead->next_follow_up_at !== null) {

@@ -64,13 +64,16 @@ import type {
     Inquiry,
     LeadOptions,
     Option,
+    RecordTasks,
 } from '@/types/crm';
+import { RecordTasksPanel } from '@/components/tasks/record-tasks';
 
 type Props = {
     inquiries: Inquiry[];
     propertyChoices: Option[];
     lead: LeadDetail;
     activities: Activity[];
+    tasks: RecordTasks;
     team: Agent[];
     options: LeadOptions;
     can: {
@@ -104,6 +107,7 @@ export default function LeadShow({
     lead,
     inquiries,
     activities,
+    tasks,
     team,
     options,
     propertyChoices,
@@ -343,6 +347,19 @@ export default function LeadShow({
                             <StatusPanel lead={lead} options={options} />
                         )}
                         {can.update && <FollowUpPanel lead={lead} />}
+                        <RecordTasksPanel
+                            related={{
+                                kind: 'lead',
+                                id: lead.id,
+                                name: lead.name,
+                                mobile: lead.mobile,
+                                label: `Lead, ${lead.status.label.toLowerCase()}`,
+                            }}
+                            tasks={tasks}
+                            team={team}
+                            canAssign={can.assign}
+                            canAdd={can.update}
+                        />
                         {can.assign && <AssignPanel lead={lead} team={team} />}
                         <Panel title="Details">
                             <DetailList items={details} />

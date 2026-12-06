@@ -11,7 +11,7 @@ import {
     TextArea,
 } from '@/design-system';
 import { formatINR } from '@/lib/format';
-import { planPrice, quote } from '@/lib/platform';
+import { planPrice } from '@/lib/platform';
 import {
     status as groupStatus,
     subscription as groupSubscription,
@@ -46,8 +46,6 @@ export function SubscriptionDialog({
     options,
     ...open
 }: Open & { group: GroupDetail; plans: Plan[]; options: PlatformOptions }) {
-    const trial = group.subscription.phase === 'trial';
-
     return (
         <FormDialog
             {...open}
@@ -84,21 +82,6 @@ export function SubscriptionDialog({
                             />
                         </Field>
                         <Field
-                            label="Running as"
-                            htmlFor="s-phase"
-                            error={errors.phase}
-                        >
-                            <SelectInput
-                                id="s-phase"
-                                name="phase"
-                                defaultValue={trial ? 'trial' : 'active'}
-                                options={[
-                                    { value: 'active', label: 'Paid' },
-                                    { value: 'trial', label: 'Free trial' },
-                                ]}
-                            />
-                        </Field>
-                        <Field
                             label="Ends on"
                             htmlFor="s-ends"
                             error={errors.ends_on}
@@ -109,11 +92,8 @@ export function SubscriptionDialog({
                                 type="date"
                                 required
                                 defaultValue={
-                                    isoDate(
-                                        trial
-                                            ? group.trialEndsAt
-                                            : group.currentPeriodEndsAt,
-                                    ) || today()
+                                    isoDate(group.currentPeriodEndsAt) ||
+                                    today()
                                 }
                             />
                         </Field>
@@ -156,13 +136,11 @@ export function PaymentSheet({
     group,
     plans,
     options,
-    gstPercent,
     ...open
 }: Open & {
     group: GroupDetail;
     plans: Plan[];
     options: PlatformOptions;
-    gstPercent: number;
 }) {
     const [planId, setPlanId] = useState(
         String(group.plan?.id ?? plans[0]?.id ?? ''),
@@ -174,7 +152,6 @@ export function PaymentSheet({
     const expected = price === null ? null : price * periods;
     const [amount, setAmount] = useState<number | null>(null);
     const charged = amount ?? expected;
-    const totals = charged === null ? null : quote(charged, gstPercent);
 
     return (
         <FormSheet
@@ -267,7 +244,7 @@ export function PaymentSheet({
                     </div>
                     <MoneyInput
                         key={`${planId}-${cycle}-${periods}`}
-                        label="Amount received, before GST"
+                        label="Amount received"
                         name="amount"
                         defaultValue={expected}
                         error={errors.amount}
@@ -312,26 +289,14 @@ export function PaymentSheet({
                             maxLength={1000}
                         />
                     </Field>
-                    {totals && (
-                        <dl className="grid grid-cols-[1fr_auto] gap-y-1 rounded-md bg-surface-sunken px-3 py-2 text-sm">
-                            <dt className="text-ink-muted">Amount</dt>
-                            <dd className="text-right tabular-nums">
-                                {formatINR(totals.amount)}
-                            </dd>
-                            <dt className="text-ink-muted">
-                                GST at {gstPercent}%
-                            </dt>
-                            <dd className="text-right tabular-nums">
-                                {formatINR(totals.gstAmount)}
-                            </dd>
-                            <dt className="font-medium text-ink">
-                                Total received
-                            </dt>
-                            <dd className="text-right font-medium tabular-nums">
-                                {formatINR(totals.total)}
-                            </dd>
-                        </dl>
-                    )}
+                    {charged !== null &&
+                        expected !== null &&
+                        charged !== expected && (
+                            <p className="text-sm text-ink-muted">
+                                The {plan?.name} price for this period is{' '}
+                                {formatINR(expected)}.
+                            </p>
+                        )}
                 </>
             )}
         </FormSheet>
@@ -482,20 +447,6 @@ export function DetailsSheet({
                             name="city"
                             maxLength={100}
                             defaultValue={group.city ?? ''}
-                        />
-                    </Field>
-                    <Field
-                        label="GSTIN"
-                        htmlFor="d-gstin"
-                        error={errors.gstin}
-                        optional
-                    >
-                        <Input
-                            id="d-gstin"
-                            name="gstin"
-                            maxLength={15}
-                            className="uppercase"
-                            defaultValue={group.gstin ?? ''}
                         />
                     </Field>
                     <Field

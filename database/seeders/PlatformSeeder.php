@@ -3,6 +3,9 @@
 namespace Database\Seeders;
 
 use App\Actions\Platform\CreateGroup;
+use App\Actions\Projects\GenerateUnits;
+use App\Enums\PropertyStatus;
+use App\Models\Property;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
 use App\Models\Company;
@@ -20,7 +23,7 @@ use Illuminate\Database\Seeder;
  */
 class PlatformSeeder extends Seeder
 {
-    public function run(CreateGroup $create): void
+    public function run(CreateGroup $create, GenerateUnits $units): void
     {
         $admin = User::query()->firstOrNew(['email' => 'admin@example.com']);
         $admin->forceFill([
@@ -55,7 +58,6 @@ class PlatformSeeder extends Seeder
                 'contact_name' => $ownerName,
                 'plan_id' => $plan->id,
                 'billing_cycle' => 'monthly',
-                'start_as' => 'paid',
                 'starts_on' => now()->subDays(20)->toDateString(),
                 'periods' => 1,
                 'owner_name' => $ownerName,
@@ -72,6 +74,18 @@ class PlatformSeeder extends Seeder
                 $project->company_id = $company->id;
                 $project->created_by = $owner->id;
                 $project->save();
+
+                // Bhavya Villa gets its 12 villas as cards, a few already booked or sold.
+                if ($projectName === 'Bhavya Villa') {
+                    $units->handle($project, [
+                        'unit_type' => 'villa', 'unit_scheme' => 'sequence', 'unit_prefix' => 'B',
+                        'unit_start' => 1, 'unit_count' => 12, 'unit_digits' => 3,
+                        'unit_price' => 1_45_00_000 * 100, 'unit_area' => 2400, 'unit_bedrooms' => 4,
+                    ], $owner);
+
+                    Property::withoutGlobalScopes()->where('project_id', $project->id)->whereIn('name', ['B002', 'B005'])->update(['status' => PropertyStatus::Booked->value]);
+                    Property::withoutGlobalScopes()->where('project_id', $project->id)->whereIn('name', ['B001', 'B008'])->update(['status' => PropertyStatus::Sold->value]);
+                }
             }
         }
     }

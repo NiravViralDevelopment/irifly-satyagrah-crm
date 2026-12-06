@@ -63,11 +63,6 @@ export function Receipt({
                                         {seller.address}
                                     </p>
                                 )}
-                                {seller.gstin && (
-                                    <p className="text-sm text-ink-muted">
-                                        GSTIN {seller.gstin}
-                                    </p>
-                                )}
                             </div>
                         </div>
                         <div className="text-right">
@@ -89,11 +84,6 @@ export function Receipt({
                             {buyer.address && (
                                 <p className="text-sm whitespace-pre-line text-ink-muted">
                                     {buyer.address}
-                                </p>
-                            )}
-                            {buyer.gstin && (
-                                <p className="text-sm text-ink-muted">
-                                    GSTIN {buyer.gstin}
                                 </p>
                             )}
                             {buyer.email && (
@@ -144,14 +134,6 @@ export function Receipt({
                                 </td>
                                 <td className="py-3 text-right tabular-nums">
                                     {formatINR(payment.amount)}
-                                </td>
-                            </tr>
-                            <tr className="border-t border-line">
-                                <td className="py-3 text-ink-muted">
-                                    GST at {payment.gstPercent}%
-                                </td>
-                                <td className="py-3 text-right tabular-nums">
-                                    {formatINR(payment.gstAmount)}
                                 </td>
                             </tr>
                         </tbody>

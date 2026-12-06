@@ -21,15 +21,13 @@ export function SubscriptionBanner() {
     const days = subscription.daysLeft;
     const grace = subscription.phase === 'grace';
     const endingSoon =
-        (subscription.phase === 'active' || subscription.phase === 'trial') &&
-        days !== null &&
-        days <= SOON_DAYS;
+        subscription.phase === 'active' && days !== null && days <= SOON_DAYS;
 
     if (!grace && !endingSoon) {
         return null;
     }
 
-    const what = subscription.phase === 'trial' ? 'free trial' : 'plan';
+    const what = 'plan';
     const message = grace
         ? `Your ${what} ended on ${formatDate(subscription.endsAt ?? '')}. The CRM closes on ${formatDate(subscription.graceEndsAt ?? '')} unless it is renewed. Your data is kept.`
         : days === 0

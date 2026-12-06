@@ -15,6 +15,9 @@ class RegistrationTest extends TestCase
         parent::setUp();
 
         $this->skipUnlessFortifyHas(Features::registration());
+
+        // Self sign-up is off unless Irifly switches it on in the console.
+        \App\Support\Platform::set(['allow_signups' => 1]);
     }
 
     public function test_registration_screen_can_be_rendered()
@@ -50,5 +53,11 @@ class RegistrationTest extends TestCase
         $user = \App\Models\User::query()->where('email', 'asha@example.com')->sole();
         $this->assertSame('Patel Properties', $user->company->name);
         $this->assertSame(\App\Enums\UserRole::Owner, $user->role);
+
+        // No free trial: once the email is verified, the new owner pays before using the CRM.
+        $user->markEmailAsVerified();
+        $this->assertSame(\App\Enums\GroupStatus::Pending, $user->company->status);
+        $this->actingAs($user)->get(route('leads.index'))->assertRedirect(route('subscription.index'));
+        $this->actingAs($user)->get(route('subscription.index'))->assertOk();
     }
 }

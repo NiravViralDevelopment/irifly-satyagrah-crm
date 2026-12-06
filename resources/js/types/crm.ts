@@ -117,12 +117,77 @@ export type ImportResult = {
     errors: string[];
 };
 
+export type DashboardKpi = {
+    key: string;
+    label: string;
+    value: number;
+    previous: number;
+    hint: string;
+    goodWhenUp: boolean;
+};
+
+export type DashboardInventory = {
+    statuses: Option[];
+    /** Count by status value: available, booked, sold, rented. */
+    totals: Record<string, number>;
+    total: number;
+    /** Paise, listings for sale only. */
+    values: { available: number; booked: number; sold: number };
+    projects: {
+        id: number | null;
+        name: string;
+        counts: Record<string, number>;
+        total: number;
+    }[];
+    moreProjects: number;
+};
+
+export type DashboardActivity = {
+    id: string;
+    kind: 'lead' | 'property';
+    subjectId: number;
+    subject: string;
+    title: string;
+    by: string | null;
+    at: string;
+};
+
+export type DashboardTeamRow = Agent & {
+    isYou: boolean;
+    openLeads: number;
+    newLeads: number;
+    converted: number;
+    followUpsDone: number;
+    overdue: number;
+};
+
 export type DashboardProps = {
-    period: string;
-    stats: { label: string; value: number; hint: string }[];
+    greeting: string;
+    period: {
+        value: string;
+        label: string;
+        description: string;
+        previousLabel: string;
+    };
+    periods: Option[];
+    /** The project chosen in the switcher, or null for all projects. */
+    scope: string | null;
+    kpis: DashboardKpi[];
+    today: {
+        followUps: { items: FollowUp[]; overdue: number; today: number } | null;
+        tasks: { items: Task[]; overdue: number; today: number } | null;
+    };
+    inventory: DashboardInventory | null;
+    trend: { week: string; leads: number; converted: number }[];
     pipeline: (StatusOption & { count: number })[];
-    sources: { label: string; count: number }[];
-    followUps: Lead[];
+    sources: {
+        value: string;
+        label: string;
+        leads: number;
+        converted: number;
+    }[];
+    team: DashboardTeamRow[] | null;
+    activity: DashboardActivity[];
 };
 
 export type BoardColumn = {
@@ -223,6 +288,8 @@ export type CustomerActivityType =
     | 'requirement_updated'
     | 'requirement_closed'
     | 'requirement_removed'
+    | 'follow_up_scheduled'
+    | 'follow_up_done'
     | 'lead_linked'
     | 'inquiry_received';
 
@@ -432,7 +499,9 @@ export type InquiryActivityType =
     | 'call'
     | 'status_changed'
     | 'assigned'
-    | 'requirement_saved';
+    | 'requirement_saved'
+    | 'follow_up_scheduled'
+    | 'follow_up_done';
 
 export type InquiryActivity = Omit<Activity, 'type'> & {
     type: InquiryActivityType;
@@ -462,3 +531,72 @@ export type InquiryFilterKey =
     | 'agent';
 
 export type InquiryFilters = Partial<Record<InquiryFilterKey, string>>;
+
+export type FollowUpSubject = {
+    kind: 'lead' | 'customer' | 'inquiry' | 'property';
+    id: number;
+    name: string;
+    mobile: string | null;
+    label: string;
+};
+
+/** A planned call, WhatsApp, meeting or email (app/Http/Presenters/FollowUpPresenter.php). */
+export type FollowUp = {
+    id: number;
+    type: Option;
+    status: Option;
+    dueAt: string;
+    overdue: boolean;
+    notes: string | null;
+    outcome: Option | null;
+    result: string | null;
+    completedAt: string | null;
+    completedBy: string | null;
+    assignee: Agent | null;
+    project: { id: number; name: string } | null;
+    subject: FollowUpSubject | null;
+};
+
+export type FollowUpOptions = { types: Option[]; outcomes: Option[] };
+
+/** Pending follow-ups shown on a customer or inquiry page. */
+export type SubjectFollowUps = {
+    enabled: boolean;
+    items: FollowUp[];
+    options: FollowUpOptions;
+};
+
+export type TaskPriorityValue = 'low' | 'medium' | 'high' | 'urgent';
+export type TaskStatusValue = 'todo' | 'in_progress' | 'done';
+
+/** A task (app/Http/Presenters/TaskPresenter.php). Without a time, dueAt is the end of that day. */
+export type Task = {
+    id: number;
+    title: string;
+    description: string | null;
+    priority: { value: TaskPriorityValue; label: string; tone: Tone };
+    status: { value: TaskStatusValue; label: string; tone: Tone };
+    dueAt: string | null;
+    hasTime: boolean;
+    overdue: boolean;
+    assignee: Agent | null;
+    creator: string | null;
+    creatorId: number | null;
+    completedAt: string | null;
+    completedBy: string | null;
+    project: { id: number; name: string } | null;
+    related: FollowUpSubject | null;
+    createdAt: string;
+};
+
+export type TaskOptions = {
+    priorities: { value: TaskPriorityValue; label: string; tone: Tone }[];
+    statuses: { value: TaskStatusValue; label: string; tone: Tone }[];
+};
+
+/** Open tasks shown on a lead, customer or listing page. */
+export type RecordTasks = {
+    enabled: boolean;
+    items: Task[];
+    options: TaskOptions;
+};

@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
 
 /**
  * The super admin opens an account for a new client: the group, its plan and
- * first paid period (or a free trial), its owner (the group admin) and,
+ * first paid period, its owner (the group admin) and,
  * when the first payment was taken directly, that payment.
  */
 final class CreateGroup
@@ -32,11 +32,8 @@ final class CreateGroup
         return DB::transaction(function () use ($data, $by): array {
             $plan = Plan::query()->findOrFail($data['plan_id']);
             $cycle = BillingCycle::from($data['billing_cycle']);
-            $trial = ($data['start_as'] ?? 'paid') === 'trial';
             $start = CarbonImmutable::parse($data['starts_on'] ?? now())->startOfDay();
-            $periodEnd = $trial
-                ? $start->addDays((int) $data['trial_days'])->endOfDay()
-                : $start->addMonthsNoOverflow($cycle->months() * (int) ($data['periods'] ?? 1))->endOfDay();
+            $periodEnd = $start->addMonthsNoOverflow($cycle->months() * (int) ($data['periods'] ?? 1))->endOfDay();
 
             $company = new Company([
                 'name' => $data['name'],
@@ -45,15 +42,13 @@ final class CreateGroup
                 'phone' => $data['phone'] ?? null,
                 'city' => $data['city'] ?? null,
                 'contact_name' => $data['contact_name'] ?? null,
-                'gstin' => $data['gstin'] ?? null,
                 'address' => $data['address'] ?? null,
             ]);
             $company->forceFill([
                 'plan_id' => $plan->id,
                 'billing_cycle' => $cycle,
-                'status' => $trial ? GroupStatus::Trial : GroupStatus::Active,
-                'trial_ends_at' => $trial ? $periodEnd : null,
-                'current_period_ends_at' => $trial ? null : $periodEnd,
+                'status' => GroupStatus::Active,
+                'current_period_ends_at' => $periodEnd,
                 'extra_users' => (int) ($data['extra_users'] ?? 0),
                 'admin_notes' => $data['admin_notes'] ?? null,
             ])->save();
@@ -70,7 +65,7 @@ final class CreateGroup
                 'email_verified_at' => now(),
             ])->save();
 
-            if (! $trial && ! empty($data['record_payment'])) {
+            if (! empty($data['record_payment'])) {
                 $amounts = PaymentQuote::fromAmount((int) $data['payment_amount']);
 
                 Payment::query()->create([
@@ -94,7 +89,7 @@ final class CreateGroup
                 ]);
             }
 
-            Audit::log('group.created', "Group {$company->name} created on {$plan->name}".($trial ? ' (free trial)' : '')." with owner {$owner->email}", $company, [
+            Audit::log('group.created', "Group {$company->name} created on {$plan->name} with owner {$owner->email}", $company, [
                 'plan' => $plan->code,
                 'period_end' => $periodEnd->toDateString(),
             ]);

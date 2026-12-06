@@ -24,6 +24,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Support\CurrentProject;
+use App\Http\Presenters\TaskPresenter;
 
 class LeadController extends Controller
 {
@@ -97,6 +98,7 @@ class LeadController extends Controller
 
         return Inertia::render('leads/show', [
             'lead' => LeadPresenter::detail($lead),
+            'tasks' => TaskPresenter::forRecord($lead, $request->user()),
             'activities' => $activities,
             'inquiries' => $lead->inquiries()->visibleTo($user)->with(['assignee', 'property'])->latest('received_at')->limit(10)->get()
                 ->map(fn (Inquiry $i): array => InquiryPresenter::summary($i))->all(),
