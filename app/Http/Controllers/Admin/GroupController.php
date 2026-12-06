@@ -21,7 +21,6 @@ use App\Models\Property;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\IndianInput;
-use App\Support\Platform;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,7 +59,6 @@ class GroupController extends Controller
             'filters' => (object) array_filter($filters),
             'plans' => Plan::query()->orderBy('sort_order')->get()->map(fn (Plan $p): array => PlatformPresenter::plan($p))->all(),
             'options' => PlatformPresenter::options(),
-            'defaults' => ['trialDays' => Platform::trialDays(), 'gstPercent' => Platform::gstPercent()],
         ]);
     }
 
@@ -70,7 +68,6 @@ class GroupController extends Controller
             'payment_amount' => IndianInput::rupees($request->input('payment_amount')),
             'owner_email' => strtolower(trim((string) $request->input('owner_email'))),
             'owner_phone' => IndianInput::mobileDigits($request->input('owner_phone')),
-            'gstin' => $request->filled('gstin') ? strtoupper(trim((string) $request->input('gstin'))) : null,
         ]);
 
         $data = $request->validate([
@@ -79,14 +76,11 @@ class GroupController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:20'],
             'city' => ['nullable', 'string', 'max:100'],
-            'gstin' => ['nullable', 'regex:/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/'],
             'address' => ['nullable', 'string', 'max:255'],
             'plan_id' => ['required', Rule::exists('plans', 'id')],
             'billing_cycle' => ['required', Rule::enum(BillingCycle::class)],
-            'start_as' => ['required', Rule::in(['paid', 'trial'])],
             'starts_on' => ['required', 'date'],
-            'periods' => ['required_if:start_as,paid', 'nullable', 'integer', 'min:1', 'max:36'],
-            'trial_days' => ['required_if:start_as,trial', 'nullable', 'integer', 'min:1', 'max:90'],
+            'periods' => ['required', 'integer', 'min:1', 'max:36'],
             'extra_users' => ['nullable', 'integer', 'min:0', 'max:500'],
             'owner_name' => ['required', 'string', 'max:120'],
             'owner_email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
@@ -100,15 +94,12 @@ class GroupController extends Controller
             'admin_notes' => ['nullable', 'string', 'max:5000'],
         ], [
             'owner_email.unique' => 'Someone already uses this email in Irifly.',
-            'gstin.regex' => 'Enter a 15-character GSTIN, such as 27ABCDE1234F1Z5.',
             'owner_phone.regex' => 'Enter a 10-digit Indian mobile number.',
-            'payment_amount.required_if' => 'Enter the amount received, before GST.',
+            'payment_amount.required_if' => 'Enter the amount received.',
         ]);
 
         $data['owner_phone'] = isset($data['owner_phone']) ? '+91'.$data['owner_phone'] : null;
         $data['payment_amount'] = isset($data['payment_amount']) ? $data['payment_amount'] * 100 : null;
-        $data['gstin'] = isset($data['gstin']) ? strtoupper($data['gstin']) : null;
-
         ['company' => $company, 'owner' => $owner] = $create->handle($data, $request->user());
 
         $this->toast("{$company->name} is ready. {$owner->name} can sign in with {$owner->email}.");
@@ -126,10 +117,8 @@ class GroupController extends Controller
             'group' => [
                 ...PlatformPresenter::group(self::withStats(Company::query())->findOrFail($id)),
                 'contactName' => $group->contact_name,
-                'gstin' => $group->gstin,
                 'address' => $group->address,
                 'timezone' => $group->timezone,
-                'trialEndsAt' => $group->trial_ends_at?->toIso8601String(),
                 'currentPeriodEndsAt' => $group->current_period_ends_at?->toIso8601String(),
                 'extraUsers' => $group->extra_users,
                 'statusReason' => $group->status_reason,
@@ -164,7 +153,6 @@ class GroupController extends Controller
             'plans' => Plan::query()->orderBy('sort_order')->get()->map(fn (Plan $p): array => PlatformPresenter::plan($p))->all(),
             'roles' => array_map(fn (UserRole $r): array => ['value' => $r->value, 'label' => $r->label()], UserRole::cases()),
             'options' => PlatformPresenter::options(),
-            'gstPercent' => Platform::gstPercent(),
         ]);
     }
 
@@ -176,13 +164,11 @@ class GroupController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:20'],
             'city' => ['nullable', 'string', 'max:100'],
-            'gstin' => ['nullable', 'regex:/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/i'],
             'address' => ['nullable', 'string', 'max:255'],
             'timezone' => ['required', 'timezone'],
             'admin_notes' => ['nullable', 'string', 'max:5000'],
-        ], ['gstin.regex' => 'Enter a 15-character GSTIN, such as 27ABCDE1234F1Z5.']);
+        ]);
 
-        $data['gstin'] = isset($data['gstin']) ? strtoupper($data['gstin']) : null;
         $group->forceFill($data)->save();
         Audit::log('group.updated', "Details of {$group->name} updated", $group, ['fields' => array_keys($group->getChanges())]);
 

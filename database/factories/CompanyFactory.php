@@ -29,7 +29,6 @@ class CompanyFactory extends Factory
             'billing_cycle' => BillingCycle::Monthly,
             'status' => GroupStatus::Active,
             'timezone' => 'Asia/Kolkata',
-            'trial_ends_at' => null,
             'current_period_ends_at' => now()->addDays(30),
         ];
     }

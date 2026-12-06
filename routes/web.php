@@ -163,6 +163,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::patch('projects/{project}', [ProjectController::class, 'update'])->whereNumber('project')->name('projects.update');
         Route::delete('projects/{project}', [ProjectController::class, 'destroy'])->whereNumber('project')->name('projects.destroy');
         Route::put('projects/{project}/members', [ProjectController::class, 'members'])->whereNumber('project')->name('projects.members');
+        Route::post('projects/{project}/units', [ProjectController::class, 'units'])->whereNumber('project')->name('projects.units');
         Route::post('current-project', [ProjectController::class, 'switch'])->name('projects.choose');
 
         // Modules from the product plan whose screens are not built yet.

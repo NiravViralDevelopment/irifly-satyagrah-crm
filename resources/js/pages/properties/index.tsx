@@ -46,6 +46,7 @@ const sortOptions = [
     { value: 'oldest', label: 'Oldest first' },
     { value: 'price_low', label: 'Price, low to high' },
     { value: 'price_high', label: 'Price, high to low' },
+    { value: 'unit', label: 'Unit number' },
     { value: 'area', label: 'Largest first' },
 ];
 

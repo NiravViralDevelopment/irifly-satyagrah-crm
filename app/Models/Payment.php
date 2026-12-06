@@ -21,10 +21,8 @@ use Illuminate\Support\Carbon;
  * @property string $plan_name
  * @property BillingCycle $billing_cycle
  * @property int $months
- * @property int $amount  paise before GST
- * @property string $gst_percent
- * @property int $gst_amount
- * @property int $total  paise with GST
+ * @property int $amount  paise
+ * @property int $total  paise, the same as the amount
  * @property PaymentMethod $method
  * @property PaymentStatus $status
  * @property string|null $transaction_reference
@@ -52,7 +50,6 @@ class Payment extends Model
             'billing_cycle' => BillingCycle::class,
             'months' => 'integer',
             'amount' => 'integer',
-            'gst_amount' => 'integer',
             'total' => 'integer',
             'method' => PaymentMethod::class,
             'status' => PaymentStatus::class,

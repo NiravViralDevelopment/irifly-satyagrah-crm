@@ -2,7 +2,11 @@ import { Link } from '@inertiajs/react';
 import { Building2, ImageIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { OwnerAvatar, StatusBadge } from '@/design-system';
-import { describeFacts, describeListingPrice } from '@/lib/property';
+import {
+    describeFacts,
+    describeListingPrice,
+    statusWash,
+} from '@/lib/property';
 import { cn } from '@/lib/utils';
 import { show as propertyShow } from '@/routes/properties';
 import type { Property } from '@/types/crm';
@@ -35,6 +39,7 @@ export function PropertyCard({
                 selected
                     ? 'border-tide ring-1 ring-tide'
                     : 'border-line hover:border-line-strong',
+                !selected && statusWash(p.status.value),
             )}
         >
             <div className="relative aspect-[4/3] bg-surface-sunken">
@@ -78,6 +83,7 @@ export function PropertyCard({
                 className={cn(
                     'flex flex-1 flex-col gap-1',
                     compact ? 'p-3' : 'p-4',
+                    p.status.value === 'withdrawn' && 'opacity-80',
                 )}
             >
                 <div className="flex items-start justify-between gap-2">

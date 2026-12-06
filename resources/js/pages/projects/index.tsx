@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     Building2,
     FolderKanban,
+    LayoutGrid,
     MoreHorizontal,
     Pencil,
     Plus,
@@ -12,6 +13,7 @@ import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormSheet } from '@/components/platform/form-sheet';
 import { ProjectFields } from '@/components/platform/project-fields';
+import { UnitFields } from '@/components/platform/unit-fields';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -37,7 +39,14 @@ import {
 } from '@/design-system';
 import { formatDate } from '@/lib/format';
 import { usage } from '@/lib/platform';
-import { choose, destroy, members, store, update } from '@/routes/projects';
+import {
+    choose,
+    destroy,
+    members,
+    store,
+    units,
+    update,
+} from '@/routes/projects';
 import { index as subscriptionIndex } from '@/routes/subscription';
 import type { PlatformOptions, Project } from '@/types/platform';
 
@@ -163,6 +172,8 @@ export default function ProjectsIndex({
     const [editing, setEditing] = useState<Project | null | 'new'>(null);
     const [removing, setRemoving] = useState<Project | null>(null);
     const [access, setAccess] = useState<Project | null>(null);
+    const [addingUnits, setAddingUnits] = useState<Project | null>(null);
+    const [withUnits, setWithUnits] = useState(true);
     const [busy, setBusy] = useState(false);
     const full = limit !== null && projects.length >= limit;
 
@@ -237,7 +248,12 @@ export default function ProjectsIndex({
                                             {p.name}
                                         </h2>
                                         <p className="truncate text-sm text-ink-muted">
-                                            {[p.type.label, p.locality, p.city]
+                                            {[
+                                                p.units.typeLabel ??
+                                                    p.type.label,
+                                                p.locality,
+                                                p.city,
+                                            ]
                                                 .filter(Boolean)
                                                 .join(', ')}
                                         </p>
@@ -269,6 +285,14 @@ export default function ProjectsIndex({
                                                     >
                                                         <Pencil />
                                                         Edit project
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem
+                                                        onSelect={() =>
+                                                            setAddingUnits(p)
+                                                        }
+                                                    >
+                                                        <LayoutGrid />
+                                                        Add units
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem
                                                         onSelect={() =>
@@ -393,6 +417,7 @@ export default function ProjectsIndex({
 
             <FormSheet
                 open={editing !== null}
+                wide={editing === 'new'}
                 onOpenChange={(open) => !open && setEditing(null)}
                 title={
                     editing && editing !== 'new'
@@ -416,9 +441,56 @@ export default function ProjectsIndex({
                         project={editing === 'new' ? null : editing}
                         options={options}
                         errors={errors}
+                        hideUnitCount={editing === 'new' && withUnits}
+                        afterName={
+                            editing === 'new' && (
+                                <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface-sunken/50 p-4">
+                                    <label className="flex items-center gap-2 text-sm font-medium text-ink">
+                                        <input
+                                            type="checkbox"
+                                            className="size-4 accent-tide"
+                                            checked={withUnits}
+                                            onChange={(e) =>
+                                                setWithUnits(e.target.checked)
+                                            }
+                                        />
+                                        Create a card in Properties for each
+                                        unit
+                                    </label>
+                                    {withUnits && (
+                                        <UnitFields
+                                            options={options}
+                                            errors={errors}
+                                        />
+                                    )}
+                                </div>
+                            )
+                        }
                     />
                 )}
             </FormSheet>
+
+            {addingUnits && (
+                <FormSheet
+                    open
+                    onOpenChange={(open) => !open && setAddingUnits(null)}
+                    wide
+                    title={`Add units to ${addingUnits.name}`}
+                    description="Numbers already in this project are skipped, so nothing is added twice."
+                    form={units.form(addingUnits.id)}
+                    submitLabel="Add units"
+                    formKey={addingUnits.id}
+                >
+                    {({ errors }) => (
+                        <UnitFields
+                            options={options}
+                            errors={errors}
+                            project={addingUnits}
+                            nextStart={addingUnits.counts.listings + 1}
+                        />
+                    )}
+                </FormSheet>
+            )}
 
             {access && (
                 <AccessDialog

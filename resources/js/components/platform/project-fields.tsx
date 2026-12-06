@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
 import { Field, SelectInput, TextArea } from '@/design-system';
 import type { PlatformOptions, Project } from '@/types/platform';
@@ -7,10 +8,16 @@ export function ProjectFields({
     project,
     options,
     errors,
+    afterName,
+    hideUnitCount = false,
 }: {
     project: Project | null;
     options: Pick<PlatformOptions, 'projectTypes' | 'projectStatuses'>;
     errors: Record<string, string | undefined>;
+    /** Shown right under the name, such as the units to create. */
+    afterName?: ReactNode;
+    /** When units are created, their number is counted for you. */
+    hideUnitCount?: boolean;
 }) {
     return (
         <>
@@ -29,6 +36,7 @@ export function ProjectFields({
                     aria-invalid={errors.name ? true : undefined}
                 />
             </Field>
+            {afterName}
             <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Type" htmlFor="p-type" error={errors.type}>
                     <SelectInput
@@ -62,21 +70,23 @@ export function ProjectFields({
                         defaultValue={project?.code ?? ''}
                     />
                 </Field>
-                <Field
-                    label="Units"
-                    htmlFor="p-units"
-                    error={errors.total_units}
-                    optional
-                >
-                    <Input
-                        id="p-units"
-                        name="total_units"
-                        type="number"
-                        min={1}
-                        max={100000}
-                        defaultValue={project?.totalUnits ?? ''}
-                    />
-                </Field>
+                {!hideUnitCount && (
+                    <Field
+                        label="Total units"
+                        htmlFor="p-units"
+                        error={errors.total_units}
+                        optional
+                    >
+                        <Input
+                            id="p-units"
+                            name="total_units"
+                            type="number"
+                            min={1}
+                            max={100000}
+                            defaultValue={project?.totalUnits ?? ''}
+                        />
+                    </Field>
+                )}
                 <Field
                     label="Locality"
                     htmlFor="p-locality"

@@ -7,6 +7,7 @@ use App\Enums\Module;
 use App\Enums\PaymentMethod;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
+use App\Enums\PropertyType;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\Payment;
@@ -80,8 +81,6 @@ final class PlatformPresenter
             'billingCycle' => ['value' => $payment->billing_cycle->value, 'label' => $payment->billing_cycle->label()],
             'months' => $payment->months,
             'amount' => $payment->amount,
-            'gstPercent' => (float) $payment->gst_percent,
-            'gstAmount' => $payment->gst_amount,
             'total' => $payment->total,
             'method' => ['value' => $payment->method->value, 'label' => $payment->method->label()],
             'status' => ['value' => $payment->status->value, 'label' => $payment->status->label(), 'tone' => $payment->status->tone()],
@@ -125,6 +124,13 @@ final class PlatformPresenter
             'name' => $project->name,
             'code' => $project->code,
             'type' => ['value' => $project->type->value, 'label' => $project->type->label()],
+            'units' => [
+                'type' => $project->unit_type,
+                'typeLabel' => PropertyType::tryFrom((string) $project->unit_type)?->label(),
+                'scheme' => $project->unit_scheme,
+                'prefix' => $project->unit_prefix,
+                'digits' => $project->unit_digits,
+            ],
             'status' => ['value' => $project->status->value, 'label' => $project->status->label(), 'tone' => $project->status->tone()],
             'locality' => $project->locality,
             'city' => $project->city,
@@ -172,6 +178,10 @@ final class PlatformPresenter
             'paymentMethods' => PaymentMethod::options(),
             'projectTypes' => ProjectType::options(),
             'projectStatuses' => ProjectStatus::options(),
+            'unitTypes' => array_map(
+                fn (PropertyType $t): array => ['value' => $t->value, 'label' => $t->label(), 'hasBedrooms' => $t->hasBedrooms()],
+                PropertyType::cases(),
+            ),
         ];
     }
 }

@@ -30,7 +30,7 @@ class SendDailyDigest extends Command
         $sent = 0;
 
         Company::query()
-            ->whereIn('status', [GroupStatus::Trial->value, GroupStatus::Active->value])
+            ->where('status', GroupStatus::Active->value)
             ->with('plan')
             ->chunkById(100, function ($companies) use (&$sent): void {
                 foreach ($companies as $company) {

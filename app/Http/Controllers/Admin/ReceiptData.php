@@ -23,14 +23,12 @@ final class ReceiptData
             'seller' => [
                 'name' => Platform::get('business_name'),
                 'address' => Platform::get('business_address'),
-                'gstin' => Platform::get('business_gstin'),
                 'email' => Platform::get('support_email'),
                 'phone' => Platform::get('support_phone'),
             ],
             'buyer' => [
                 'name' => $payment->company->name,
                 'address' => $payment->company->address,
-                'gstin' => $payment->company->gstin,
                 'email' => $payment->company->email,
             ],
         ];

@@ -154,12 +154,6 @@ export default function SubscriptionPay({ payment, upi, support }: Props) {
                                     <dd className="text-right tabular-nums">
                                         {formatINR(payment.amount)}
                                     </dd>
-                                    <dt className="text-ink-muted">
-                                        GST at {payment.gstPercent}%
-                                    </dt>
-                                    <dd className="text-right tabular-nums">
-                                        {formatINR(payment.gstAmount)}
-                                    </dd>
                                     <dt className="border-t border-line pt-2 font-semibold text-ink">
                                         Total to pay
                                     </dt>

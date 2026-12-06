@@ -9,7 +9,7 @@ use Carbon\CarbonInterface;
 
 /**
  * Where a group's subscription stands today, from its status and dates:
- * a paid period (or trial) runs until its end date, then a grace period of a few
+ * a paid period runs until its end date, then a grace period of a few
  * days (Platform settings) lets the group keep working while it renews, then
  * the CRM closes until a payment is verified. Data is never deleted.
  */
@@ -23,7 +23,7 @@ final class Subscription
 
     public static function for(Company $company): self
     {
-        $status = $company->status ?? GroupStatus::Trial;
+        $status = $company->status ?? GroupStatus::Pending;
 
         if ($status === GroupStatus::Suspended) {
             return new self(SubscriptionPhase::Suspended, null, null);
@@ -33,13 +33,14 @@ final class Subscription
             return new self(SubscriptionPhase::Cancelled, null, null);
         }
 
-        $trial = $status === GroupStatus::Trial;
-        $endsAt = $trial ? $company->trial_ends_at : $company->current_period_ends_at;
-        $running = $trial ? SubscriptionPhase::Trial : SubscriptionPhase::Active;
+        $endsAt = $company->current_period_ends_at;
 
-        if ($endsAt === null) {
-            return new self($running, null, null);
+        // Nothing paid yet: the group can only open its Subscription page.
+        if ($status === GroupStatus::Pending || $endsAt === null) {
+            return new self(SubscriptionPhase::Unpaid, null, null);
         }
+
+        $running = SubscriptionPhase::Active;
 
         $graceEndsAt = $endsAt->copy()->addDays(Platform::graceDays());
 
@@ -55,7 +56,7 @@ final class Subscription
         return $this->phase->allowsAccess();
     }
 
-    /** Whole days until the paid period or trial ends (negative once it has ended). */
+    /** Whole days until the paid period ends (negative once it has ended). */
     public function daysLeft(): ?int
     {
         return $this->endsAt === null ? null : (int) floor(now()->startOfDay()->diffInDays($this->endsAt->copy()->startOfDay(), false));

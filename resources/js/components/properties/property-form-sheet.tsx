@@ -29,6 +29,7 @@ const categoryFor: Record<string, string> = {
     penthouse: 'luxury',
     office_space: 'commercial',
     shop: 'commercial',
+    house: 'residential',
     warehouse: 'industrial',
     factory: 'industrial',
     residential_plot: 'plot_land',

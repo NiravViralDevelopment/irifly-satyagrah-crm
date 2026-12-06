@@ -23,11 +23,10 @@ type Props = {
     filters: { q?: string; plan?: string; phase?: string };
     plans: Plan[];
     options: PlatformOptions;
-    defaults: { trialDays: number; gstPercent: number };
 };
 
 const phases = [
-    { value: 'trial', label: 'Free trial' },
+    { value: 'unpaid', label: 'Awaiting first payment' },
     { value: 'active', label: 'Active' },
     { value: 'grace', label: 'Grace period' },
     { value: 'expired', label: 'Expired' },
@@ -40,7 +39,6 @@ export default function GroupsIndex({
     filters,
     plans,
     options,
-    defaults,
 }: Props) {
     const [creating, setCreating] = useState(false);
     const [q, setQ] = useState(filters.q ?? '');
@@ -254,7 +252,6 @@ export default function GroupsIndex({
                 onOpenChange={setCreating}
                 plans={plans}
                 options={options}
-                defaults={defaults}
             />
         </>
     );

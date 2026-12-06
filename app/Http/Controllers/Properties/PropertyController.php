@@ -58,7 +58,7 @@ class PropertyController extends Controller
             ->when($filters['status'] ?? null, fn ($q, string $s) => $q->where('status', $s))
             ->with(['cover', 'assignee'])
             ->withCount('images')
-            ->sorted($filters['sort'] ?? null)
+            ->sorted($filters['sort'] ?? (CurrentProject::id() !== null ? 'unit' : null))
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
@@ -180,7 +180,7 @@ class PropertyController extends Controller
             'min_price' => ['nullable', 'string', 'max:20'],
             'max_price' => ['nullable', 'string', 'max:20'],
             'agent' => ['nullable', 'regex:/^(unassigned|\d+)$/'],
-            'sort' => ['nullable', Rule::in(['latest', 'oldest', 'price_low', 'price_high', 'area'])],
+            'sort' => ['nullable', Rule::in(['latest', 'oldest', 'price_low', 'price_high', 'area', 'unit'])],
         ]);
 
         return array_filter($filters, fn ($v): bool => $v !== null && $v !== '');

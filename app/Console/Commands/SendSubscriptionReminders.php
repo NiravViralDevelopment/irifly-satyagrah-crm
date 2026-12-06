@@ -9,7 +9,7 @@ use App\Support\Platform;
 use Illuminate\Console\Command;
 
 /**
- * Runs every morning (routes/console.php): reminds groups whose trial or paid
+ * Runs every morning (routes/console.php): reminds groups whose paid
  * period ends in the reminder window (and the day before), and tells groups
  * whose period ended yesterday.
  */
@@ -27,7 +27,7 @@ class SendSubscriptionReminders extends Command
         $sent = 0;
 
         Company::query()
-            ->whereIn('status', [GroupStatus::Trial->value, GroupStatus::Active->value])
+            ->where('status', GroupStatus::Active->value)
             ->with('plan')
             ->chunkById(200, function ($companies) use ($remindIn, &$sent): void {
                 foreach ($companies as $company) {

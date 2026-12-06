@@ -124,16 +124,21 @@ final class PropertyMatcher
             $reasons[] = "{$p->bedrooms} BHK";
         }
 
-        if ($r->budget_to !== null && $p->price > $r->budget_to * self::BUDGET_STRETCH) {
-            return null;
-        }
+        // A unit added without a price yet is shown, but not judged on budget.
+        if ($p->price === 0) {
+            $reasons[] = 'Price not set';
+        } else {
+            if ($r->budget_to !== null && $p->price > $r->budget_to * self::BUDGET_STRETCH) {
+                return null;
+            }
 
-        if ($r->budget_from !== null && $r->budget_to === null && $p->price < $r->budget_from * 0.7) {
-            return null;
-        }
+            if ($r->budget_from !== null && $r->budget_to === null && $p->price < $r->budget_from * 0.7) {
+                return null;
+            }
 
-        if ($r->budget_to !== null || $r->budget_from !== null) {
-            $reasons[] = $r->budget_to !== null && $p->price > $r->budget_to ? 'Slightly above budget' : 'Within budget';
+            if ($r->budget_to !== null || $r->budget_from !== null) {
+                $reasons[] = $r->budget_to !== null && $p->price > $r->budget_to ? 'Slightly above budget' : 'Within budget';
+            }
         }
 
         if ($r->area_from !== null && $p->area_sq_ft !== null && $p->area_sq_ft < $r->area_from * 0.9) {

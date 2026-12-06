@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $code
  * @property string $name
  * @property string|null $description
- * @property int $monthly_price  paise, before GST
- * @property int|null $yearly_price  paise, before GST
+ * @property int $monthly_price  paise
+ * @property int|null $yearly_price  paise
  * @property int $user_limit
  * @property int|null $project_limit  null = unlimited
  * @property list<string> $modules
@@ -54,7 +54,7 @@ class Plan extends Model
         return in_array($module->value, $this->modules ?? [], true);
     }
 
-    /** Price for one billing period, before GST, or null when the plan is not sold that way. */
+    /** Price for one billing period, or null when the plan is not sold that way. */
     public function priceFor(BillingCycle $cycle): ?int
     {
         return $cycle === BillingCycle::Monthly ? $this->monthly_price : $this->yearly_price;

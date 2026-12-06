@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\SubscriptionPhase;
 use App\Support\Platform;
 use Closure;
 use Illuminate\Http\Request;
@@ -31,14 +30,14 @@ class EnsureSubscriptionActive
             return $next($request);
         }
 
-        if ($subscription->phase === SubscriptionPhase::Expired && $user->canManageTeam()) {
+        if ($subscription->phase->needsPayment() && $user->canManageTeam()) {
             return redirect()->route('subscription.index');
         }
 
         return Inertia::render('account-paused', [
             'phase' => $subscription->toArray(),
             'reason' => $company->status_reason,
-            'canRenew' => $subscription->phase === SubscriptionPhase::Expired && $user->canManageTeam(),
+            'canRenew' => $subscription->phase->needsPayment() && $user->canManageTeam(),
             'support' => ['email' => Platform::get('support_email'), 'phone' => Platform::get('support_phone')],
         ])->toResponse($request);
     }

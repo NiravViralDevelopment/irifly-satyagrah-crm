@@ -55,7 +55,6 @@ class SubscriptionController extends Controller
                 ->whereIn('status', [PaymentStatus::Verified, PaymentStatus::Submitted, PaymentStatus::Rejected])
                 ->latest()->limit(24)->get()
                 ->map(fn (Payment $p): array => PlatformPresenter::payment($p))->all(),
-            'gstPercent' => Platform::gstPercent(),
             'upiReady' => Upi::configured(),
             'support' => ['email' => Platform::get('support_email'), 'phone' => Platform::get('support_phone')],
         ]);

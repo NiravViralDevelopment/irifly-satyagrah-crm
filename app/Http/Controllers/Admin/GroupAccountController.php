@@ -33,7 +33,6 @@ class GroupAccountController extends Controller
         $data = $request->validate([
             'plan_id' => ['required', Rule::exists('plans', 'id')],
             'billing_cycle' => ['required', Rule::enum(BillingCycle::class)],
-            'phase' => ['required', Rule::in(['trial', 'active'])],
             'ends_on' => ['required', 'date'],
             'extra_users' => ['required', 'integer', 'min:0', 'max:500'],
             'note' => ['nullable', 'string', 'max:255'],
@@ -41,10 +40,9 @@ class GroupAccountController extends Controller
 
         $plan = Plan::query()->findOrFail($data['plan_id']);
         $ends = CarbonImmutable::parse($data['ends_on'])->endOfDay();
-        $trial = $data['phase'] === 'trial';
         $before = [
             'plan' => $group->plan?->name,
-            'ends' => ($trial ? $group->trial_ends_at : $group->current_period_ends_at)?->toDateString(),
+            'ends' => $group->current_period_ends_at?->toDateString(),
             'extra_users' => $group->extra_users,
         ];
 
@@ -53,13 +51,12 @@ class GroupAccountController extends Controller
             'billing_cycle' => BillingCycle::from($data['billing_cycle']),
             'status' => in_array($group->status, [GroupStatus::Suspended, GroupStatus::Cancelled], true)
                 ? $group->status
-                : ($trial ? GroupStatus::Trial : GroupStatus::Active),
-            'trial_ends_at' => $trial ? $ends : $group->trial_ends_at,
-            'current_period_ends_at' => $trial ? $group->current_period_ends_at : $ends,
+                : GroupStatus::Active,
+            'current_period_ends_at' => $ends,
             'extra_users' => (int) $data['extra_users'],
         ])->save();
 
-        Audit::log('group.subscription_changed', "Subscription of {$group->name} set to {$plan->name}, ".($trial ? 'trial' : 'paid')." until {$ends->format('d M Y')}".(! empty($data['note']) ? ": {$data['note']}" : ''), $group, [
+        Audit::log('group.subscription_changed', "Subscription of {$group->name} set to {$plan->name}, paid until {$ends->format('d M Y')}".(! empty($data['note']) ? ": {$data['note']}" : ''), $group, [
             'before' => $before,
             'after' => ['plan' => $plan->name, 'ends' => $ends->toDateString(), 'extra_users' => (int) $data['extra_users']],
         ]);
@@ -80,7 +77,7 @@ class GroupAccountController extends Controller
             'suspend' => ['status' => GroupStatus::Suspended, 'status_reason' => $data['reason']],
             'cancel' => ['status' => GroupStatus::Cancelled, 'status_reason' => $data['reason']],
             'reactivate' => [
-                'status' => $group->current_period_ends_at !== null ? GroupStatus::Active : GroupStatus::Trial,
+                'status' => $group->current_period_ends_at !== null ? GroupStatus::Active : GroupStatus::Pending,
                 'status_reason' => null,
             ],
         })->save();
@@ -135,7 +132,7 @@ class GroupAccountController extends Controller
             'transaction_reference' => ['nullable', 'string', 'max:60'],
             'paid_on' => ['required', 'date', 'before_or_equal:today'],
             'notes' => ['nullable', 'string', 'max:1000'],
-        ], ['amount.required' => 'Enter the amount received, before GST.']);
+        ], ['amount.required' => 'Enter the amount received.']);
 
         $plan = Plan::query()->findOrFail($data['plan_id']);
         $cycle = BillingCycle::from($data['billing_cycle']);

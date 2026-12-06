@@ -88,13 +88,13 @@ function PlanSheet({
                     <FormSection title="Price and limits">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <MoneyInput
-                                label="Monthly price, before GST"
+                                label="Monthly price"
                                 name="monthly_price"
                                 defaultValue={plan?.monthlyPrice ?? null}
                                 error={errors.monthly_price}
                             />
                             <MoneyInput
-                                label="Yearly price, before GST"
+                                label="Yearly price"
                                 name="yearly_price"
                                 optional
                                 defaultValue={plan?.yearlyPrice ?? null}
@@ -217,7 +217,7 @@ export default function PlansIndex({ plans, options }: Props) {
             <div className="mx-auto flex w-full max-w-content flex-col gap-6 p-6">
                 <PageHeader
                     title="Plans"
-                    description="What each plan costs and which modules and limits it includes. Prices are before GST."
+                    description="What each plan costs and which modules and limits it includes."
                     actions={
                         <Button onClick={() => setEditing('new')}>
                             <Plus />

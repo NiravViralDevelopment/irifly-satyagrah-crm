@@ -50,7 +50,7 @@ export default function AdminDashboard({
     planMix,
     activity,
 }: Props) {
-    const running = phases.active + phases.trial;
+    const running = phases.active + phases.grace;
     const attention = phases.grace + phases.expired;
     const peak = Math.max(1, ...revenue.map((m) => m.total));
     const largestPlan = Math.max(1, ...planMix.map((p) => p.groups));
@@ -75,12 +75,12 @@ export default function AdminDashboard({
                     <Stat
                         label="Monthly recurring revenue"
                         value={formatINRShort(mrr)}
-                        hint="Paying groups, before GST. Yearly plans count as a twelfth."
+                        hint="Paying groups. Yearly plans count as a twelfth."
                     />
                     <Stat
                         label="Groups"
                         value={totalGroups}
-                        hint={`${phases.active} paying, ${phases.trial} on trial`}
+                        hint={`${phases.active} paying, ${phases.unpaid} awaiting first payment`}
                     />
                     <Stat
                         label="Need attention"
@@ -112,7 +112,7 @@ export default function AdminDashboard({
                     >
                         <div className="px-4 py-4">
                             <p className="mb-4 text-sm text-ink-muted">
-                                Verified payments including GST. {running}{' '}
+                                Verified payments. {running}{' '}
                                 {running === 1 ? 'group is' : 'groups are'}{' '}
                                 using Irifly today.
                             </p>

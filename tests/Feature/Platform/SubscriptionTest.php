@@ -70,7 +70,7 @@ class SubscriptionTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_choosing_a_plan_opens_a_upi_payment_with_gst(): void
+    public function test_choosing_a_plan_opens_a_upi_payment_for_the_plan_price(): void
     {
         Platform::set(['upi_vpa' => 'irifly@okaxis', 'upi_payee_name' => 'Irifly Technologies']);
 
@@ -78,8 +78,7 @@ class SubscriptionTest extends TestCase
 
         $this->assertSame(PaymentStatus::Awaiting, $payment->status);
         $this->assertSame(399900, $payment->amount);
-        $this->assertSame(71982, $payment->gst_amount);
-        $this->assertSame(471882, $payment->total);
+        $this->assertSame(399900, $payment->total, 'No GST is added.');
         $this->assertSame(1, $payment->months);
 
         $this->actingAs($this->owner)->get(route('subscription.pay', $payment))
@@ -89,7 +88,7 @@ class SubscriptionTest extends TestCase
                 ->where('payment.reference', $payment->reference)
                 ->where('upi.link', fn (string $link) => str_starts_with($link, 'upi://pay?')
                     && str_contains($link, 'pa=irifly%40okaxis')
-                    && str_contains($link, 'am=4718.82')
+                    && str_contains($link, 'am=3999.00')
                     && str_contains($link, 'cu=INR')));
 
         // Asking again replaces the unpaid request instead of piling them up.
@@ -173,9 +172,7 @@ class SubscriptionTest extends TestCase
             'billing_cycle' => 'monthly',
             'months' => 1,
             'amount' => 199900,
-            'gst_percent' => 18,
-            'gst_amount' => 35982,
-            'total' => 235882,
+            'total' => 199900,
             'method' => 'upi_qr',
             'status' => PaymentStatus::Verified,
             'transaction_reference' => '412345678901',
@@ -242,7 +239,7 @@ class SubscriptionTest extends TestCase
 
     public function test_self_sign_up_can_be_closed(): void
     {
-        Platform::set(['allow_signups' => 0]);
+        Platform::set(['allow_signups' => 0]); // also the default
         auth()->logout();
 
         $this->post(route('register.store'), [

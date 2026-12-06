@@ -6,7 +6,14 @@ Stack: Laravel 13, Inertia v3, React 19, TypeScript, Tailwind CSS 4 and shadcn/u
 
 ## What this version contains
 
-**Module 10, Task management (new in this version):**
+**Changes in this version (m9):**
+
+- No GST anywhere: plan prices are what groups pay, and receipts show the amount paid. No free trials: every group starts from a payment.
+- New projects ask what they sell and how many units, and create a numbered card for each unit in Properties (see Projects below).
+- Listing cards carry a soft wash of their status colour (booked amber, sold green, rented blue, withdrawn grey) beside the status badge. Listings without a price yet say "Price not set".
+- The top search bar is gone, and the project switcher at the top of the menu opens properly again.
+
+**Module 10, Task management:**
 
 - A **Tasks** page with everything open, in the order to do it: Overdue, Today, Tomorrow, Next 7 days, Later and No date. Tick a task to mark it done; the Done tab keeps who did it and when.
 - **Quick add:** type a task and press Enter, with one tap for today, tomorrow or next week. Or **Add task** for the details: description, priority (low, medium, high, urgent), due date with an optional time, who does it, and the lead, customer or listing it is about.
@@ -30,16 +37,16 @@ Irifly is a multi-tenant, multi-group, multi-project CRM. Each customer company 
 
 - **Platform console** at `/admin`, for Irifly staff only (platform admins). Group users who open it get "not found".
     - Overview: monthly recurring revenue, groups by subscription state, money collected over six months, payments waiting to be verified, renewals due in 14 days, lapsed groups, groups by plan and recent activity.
-    - Groups: search and filter, and **Add group**: the group's details and GSTIN, its plan and billing, a paid start (months paid) or a free trial, extra users, the owner's sign-in, and the first payment taken directly (cash, bank transfer, UPI or cheque) with GST worked out.
+    - Groups: search and filter, and **Add group**: the group's details, its plan and billing, the months paid, extra users, the owner's sign-in, and the first payment taken directly (cash, bank transfer, UPI or cheque).
     - Each group's page: subscription, usage and details; people (add, set password, change role, turn on or off, within the user limit); projects; payments with receipts; module access (each module follows the plan, or is switched on or off for that group alone); and its activity. Actions: record a payment, change plan or dates by hand, edit details, suspend, cancel and reactivate (with a reason the group sees).
-    - Payments: payments groups have paid by UPI QR, with their UPI reference and screenshot. Verify (the plan is extended and the group is emailed) or reject with a reason. Printable receipts with GST.
-    - Plans: prices (monthly and yearly, before GST), users and projects included, modules, on sale or hidden. Changes apply to every group on the plan.
-    - Settings: business name, address and GSTIN for receipts, receipt prefix, your UPI ID, GST rate, trial length and trial plan, grace period, reminder timing, and whether companies may sign up on their own.
+    - Payments: payments groups have paid by UPI QR, with their UPI reference and screenshot. Verify (the plan is extended and the group is emailed) or reject with a reason. Printable receipts.
+    - Plans: prices (monthly and yearly), users and projects included, modules, on sale or hidden. Changes apply to every group on the plan.
+    - Settings: business name and address for receipts, receipt prefix, your UPI ID, grace period, reminder timing, and whether companies may sign up on their own (they pay before using the CRM).
     - Platform admins and an audit log of every change.
 - **Plans decide the modules.** Starter (₹1,999 a month, 5 users, 1 project): dashboard, leads, customers, properties, inquiries, follow-ups, tasks. Business (₹3,999, 15 users, 5 projects): adds site visits, agents, deals, documents and reports. Enterprise (₹5,999, 30 users, unlimited projects): every module, including expenses, roles and permissions and branches. Yearly is ten times the monthly price. A module outside the plan shows a lock in the menu and a page saying which plans include it.
 - **Subscription page for groups** (owners and admins): current plan, end date, users and projects in use; choose a plan, monthly or yearly, and pay by scanning a **UPI QR** with the amount and reference filled in; then send the 12-digit UPI reference and an optional screenshot. Irifly verifies it and the plan runs on from the current end date, so paying early loses no days. Receipts to print or save as PDF. One UPI reference cannot be used for two payments.
 - **Renewals:** a banner shows from 7 days before the end date. After it, a grace period (7 days by default) keeps the CRM open with a red banner; then owners and admins see only the Subscription page and everyone else a paused screen. Data is never deleted. Reminder emails go out 7 days and 1 day before, and the day after a plan ends.
-- **Projects:** owners and admins add projects (name, type, stage, locality, RERA number, units, possession date) up to the plan's limit. Leads, listings and inquiries can belong to a project; a lead or inquiry about a listing takes the listing's project. The **project switcher** at the top of the menu shows one project's leads, board, listings, inquiries and dashboard, or all of them. Managers and agents can be limited to some projects: they then see only those projects' records and group-wide ones.
+- **Projects:** owners and admins add projects (name, type, stage, locality, RERA number, possession date) up to the plan's limit. When adding one, choose what it sells (flats, houses, villas, shops, offices, plots and more) and how many units: Irifly creates a card in Properties for each, numbered one after another (B001, B002 ...) or by floor (P101 ... P3104), with an optional price, area and BHK for all of them. **Add units** on a project's card adds more later and skips numbers it already has. Rename any unit from its listing. With a project chosen in the switcher, Properties lists its units in number order. Leads, listings and inquiries can belong to a project; a lead or inquiry about a listing takes the listing's project. The **project switcher** at the top of the menu shows one project's leads, board, listings, inquiries and dashboard, or all of them. Managers and agents can be limited to some projects: they then see only those projects' records and group-wide ones.
 - **Customers added directly also appear in Leads** as converted leads, or are linked to the lead with the same mobile number.
 
 **Module 2, Lead Management (complete):**
@@ -89,7 +96,7 @@ Irifly is a multi-tenant, multi-group, multi-project CRM. Each customer company 
 
 **Platform foundations:**
 
-- Groups: Irifly opens each group from the console after the first payment; self sign-up (on by default, switch it off in Settings) starts a 14-day free trial. Every record belongs to one group, and no user can see or change another group's data.
+- Groups: Irifly opens each group from the console after the first payment. There is no free trial and no GST. Self sign-up is off by default; if you switch it on in Settings, a new company must choose a plan and pay before it can use the CRM. Every record belongs to one group, and no user can see or change another group's data.
 - Roles: owner, admin, manager and sales agent. Owners, admins and managers see every lead; agents see the leads assigned to them or created by them. Only owners, admins and managers can delete, bulk edit, import or export.
 - The dashboard shows real lead figures: open leads, new this week, follow-ups due, conversions, pipeline and sources.
 - MySQL database.
@@ -113,7 +120,7 @@ These sample accounts are for your own computer only. On a real server, create p
 The project folder is `C:\Users\anshp\Projects\irifly-real-estate-crm`. Each version can add database tables; your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m8.zip" -DestinationPath "$HOME\Projects" -Force
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m9.zip" -DestinationPath "$HOME\Projects" -Force
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 npm install
 php artisan migrate
@@ -180,7 +187,7 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m8.zip" -DestinationPath "$HOME\Projects"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m9.zip" -DestinationPath "$HOME\Projects"
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install
@@ -234,8 +241,8 @@ Commit `composer.lock` and `package-lock.json`. They are created by the first in
 | `app/Models/Concerns/BelongsToProject.php` | Project filter and per-person project limits                             |
 | `app/Http/Controllers/Admin/`              | Platform console: groups, payments, plans, settings, admins, audit log   |
 | `app/Http/Controllers/Account/`            | A group's Subscription and Projects pages                                |
-| `app/Actions/Platform/`                    | Create group, quote with GST, request, submit, verify and apply payments |
-| `app/Support/Subscription.php`             | Trial, active, grace, expired: who may use the CRM                       |
+| `app/Actions/Platform/`                    | Create group, request, submit, verify and apply payments                 |
+| `app/Support/Subscription.php`             | Awaiting payment, active, grace, expired: who may use the CRM            |
 | `app/Http/Middleware/RequireModule.php`    | Locks modules outside the group's plan                                   |
 | `tests/Feature/Platform/`                  | Tests for the console, subscriptions and projects                        |
 | `resources/js/pages/admin/`                | Platform console pages                                                   |

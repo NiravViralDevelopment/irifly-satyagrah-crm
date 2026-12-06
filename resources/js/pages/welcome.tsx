@@ -7,7 +7,7 @@ import { register } from '@/routes';
 /* @end-chisel-registration */
 
 export default function Welcome() {
-    const { auth, name } = usePage().props;
+    const { auth, name, signupsOpen } = usePage().props;
 
     return (
         <>
@@ -31,11 +31,13 @@ export default function Welcome() {
                                     <Link href={login()}>Log in</Link>
                                 </Button>
                                 {/* @chisel-registration */}
-                                <Button asChild>
-                                    <Link href={register()}>
-                                        Start free trial
-                                    </Link>
-                                </Button>
+                                {signupsOpen && (
+                                    <Button asChild>
+                                        <Link href={register()}>
+                                            Create an account
+                                        </Link>
+                                    </Button>
+                                )}
                                 {/* @end-chisel-registration */}
                             </>
                         )}
@@ -49,9 +51,9 @@ export default function Welcome() {
                                 From first enquiry to final payment.
                             </h1>
                             <p className="mt-5 text-lg text-ink-muted">
-                                Leads, site visits, WhatsApp, quotes, GST
-                                invoices and UPI collections in one place, built
-                                for Indian sales teams.
+                                Leads, customers, properties, follow-ups and
+                                site visits for every project in one place,
+                                built for Indian real estate teams.
                             </p>
                         </div>
                     </div>

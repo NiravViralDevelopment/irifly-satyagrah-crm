@@ -53,7 +53,7 @@ export function ProjectSwitcher() {
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton
                             size="lg"
-                            tooltip={{ children: `${group.name}: ${label}` }}
+                            title={`${group.name}: ${label}`}
                             className="border border-line bg-surface data-[state=open]:bg-surface-sunken"
                         >
                             <span

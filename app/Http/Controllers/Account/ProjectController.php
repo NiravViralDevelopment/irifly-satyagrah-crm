@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Actions\Projects\GenerateUnits;
 use App\Enums\PropertyStatus;
 use App\Http\Controllers\Admin\GroupPeopleController;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\PlatformPresenter;
+use App\Http\Requests\UnitSpec;
 use App\Models\Project;
 use App\Models\User;
 use App\Support\CurrentProject;
@@ -52,11 +54,12 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, GenerateUnits $generate): RedirectResponse
     {
         abort_unless($request->user()->canManageTeam(), 403);
         $company = $request->user()->company;
         $data = GroupPeopleController::validateProject($request);
+        $units = UnitSpec::validate($request, required: false);
 
         if (! $company->canAddProject()) {
             throw ValidationException::withMessages([
@@ -68,7 +71,30 @@ class ProjectController extends Controller
         $project->created_by = $request->user()->id;
         $project->save();
 
+        if ($units !== null) {
+            ['created' => $created] = $generate->handle($project, $units, $request->user());
+            $project->forceFill(['total_units' => $project->total_units ?? $created])->save();
+            $this->toast("{$project->name} added with {$created} ".($created === 1 ? 'unit' : 'units').' in Properties.');
+
+            return back();
+        }
+
         $this->toast("{$project->name} added.");
+
+        return back();
+    }
+
+    /** Add a batch of numbered units to a project; numbers it already has are skipped. */
+    public function units(Request $request, Project $project, GenerateUnits $generate): RedirectResponse
+    {
+        abort_unless($request->user()->canManageTeam(), 403);
+        $spec = UnitSpec::validate($request, required: true);
+
+        ['created' => $created, 'skipped' => $skipped] = $generate->handle($project, $spec, $request->user());
+
+        $this->toast($created === 0
+            ? 'Those unit numbers are already in this project.'
+            : "{$created} ".($created === 1 ? 'unit' : 'units')." added to {$project->name}".($skipped > 0 ? ", {$skipped} already there." : '.'));
 
         return back();
     }
