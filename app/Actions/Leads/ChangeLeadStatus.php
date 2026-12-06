@@ -3,6 +3,7 @@
 namespace App\Actions\Leads;
 
 use App\Actions\Customers\CreateCustomerFromLead;
+use App\Actions\FollowUps\FollowUpService;
 use App\Enums\ActivityType;
 use App\Enums\LeadStatus;
 use App\Models\Lead;
@@ -37,6 +38,10 @@ final class ChangeLeadStatus
         }
 
         $lead->save();
+
+        if ($status === LeadStatus::Lost) {
+            FollowUpService::closeForLead($lead);
+        }
 
         $lead->log(
             ActivityType::StatusChanged,

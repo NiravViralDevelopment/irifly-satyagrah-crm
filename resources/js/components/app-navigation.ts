@@ -22,7 +22,9 @@ import {
 import { dashboard } from '@/routes';
 import { index as projectsIndex } from '@/routes/projects';
 import { index as subscriptionIndex } from '@/routes/subscription';
+import { index as tasksIndex } from '@/routes/tasks';
 import { index as customersIndex } from '@/routes/customers';
+import { index as followUpsIndex } from '@/routes/followups';
 import { index as inquiriesIndex } from '@/routes/inquiries';
 import { index as leadsIndex } from '@/routes/leads';
 import { index as propertiesIndex } from '@/routes/properties';
@@ -43,6 +45,8 @@ export type AppNavItem = {
     module?: ModuleValue;
     /** Set by navigationFor when the group's plan does not include the module. */
     locked?: boolean;
+    /** A shared count shown beside the item, such as follow-ups due today. */
+    badge?: 'followUpsDue' | 'tasksDue';
 };
 
 export type AppNavGroup = { label: string | null; items: AppNavItem[] };
@@ -79,9 +83,10 @@ export const appNavigation: AppNavGroup[] = [
             },
             {
                 title: 'Follow-ups',
-                href: '/follow-ups',
+                href: followUpsIndex().url,
                 icon: CalendarClock,
                 module: 'follow_ups',
+                badge: 'followUpsDue',
             },
             {
                 title: 'Site visits',
@@ -138,9 +143,10 @@ export const appNavigation: AppNavGroup[] = [
             },
             {
                 title: 'Tasks',
-                href: '/tasks',
+                href: tasksIndex().url,
                 icon: ListTodo,
                 module: 'tasks',
+                badge: 'tasksDue',
             },
         ],
     },

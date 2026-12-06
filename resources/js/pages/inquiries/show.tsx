@@ -3,6 +3,8 @@ import type { LucideIcon } from 'lucide-react';
 import {
     ArrowLeft,
     Building2,
+    CalendarCheck,
+    CalendarClock,
     CheckCheck,
     ClipboardList,
     FileUp,
@@ -53,7 +55,9 @@ import type {
     Option,
     Property,
     PropertyMatch,
+    SubjectFollowUps,
 } from '@/types/crm';
+import { SubjectFollowUpsPanel } from '@/components/follow-ups/subject-follow-ups';
 
 type Props = {
     inquiry: InquiryDetail;
@@ -61,6 +65,7 @@ type Props = {
     matches: PropertyMatch[];
     activities: InquiryActivity[];
     others: Inquiry[];
+    followUps: SubjectFollowUps;
     team: Agent[];
     propertyChoices: Option[];
     options: InquiryOptions;
@@ -83,6 +88,8 @@ const activityIcons: Record<InquiryActivityType, LucideIcon> = {
     status_changed: TrendingUp,
     assigned: UserRoundCheck,
     requirement_saved: ClipboardList,
+    follow_up_scheduled: CalendarClock,
+    follow_up_done: CalendarCheck,
 };
 
 const at = (iso: string) => `${formatDate(iso)}, ${formatTime(iso)}`;
@@ -93,6 +100,7 @@ export default function InquiryShow({
     matches,
     activities,
     others,
+    followUps,
     team,
     propertyChoices,
     options,
@@ -440,6 +448,19 @@ export default function InquiryShow({
                     </div>
 
                     <div className="flex flex-col gap-6">
+                        <SubjectFollowUpsPanel
+                            subject={{
+                                kind: 'inquiry',
+                                id: i.id,
+                                name: i.name,
+                                mobile: i.mobile,
+                                label: `Inquiry ${i.reference}`,
+                            }}
+                            followUps={followUps}
+                            team={team}
+                            canAssign={can.assign}
+                            canSchedule={can.update}
+                        />
                         {can.update && (
                             <StatusPanel inquiry={i} options={options} />
                         )}

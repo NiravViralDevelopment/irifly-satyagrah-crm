@@ -18,11 +18,9 @@ class ComingSoonController extends Controller
 {
     /** URL slug => module. */
     public const MAP = [
-        'follow-ups' => Module::FollowUps,
         'site-visits' => Module::SiteVisits,
         'agents' => Module::Agents,
         'deals' => Module::Deals,
-        'tasks' => Module::Tasks,
         'documents' => Module::Documents,
         'expenses' => Module::Expenses,
         'reports' => Module::Reports,
@@ -30,7 +28,7 @@ class ComingSoonController extends Controller
         'branches' => Module::Branches,
     ];
 
-    public const SLUGS = ['follow-ups', 'site-visits', 'agents', 'deals', 'tasks', 'documents', 'expenses', 'reports', 'roles', 'branches'];
+    public const SLUGS = ['site-visits', 'agents', 'deals', 'documents', 'expenses', 'reports', 'roles', 'branches'];
 
     public function __invoke(Request $request, string $module): Response|HttpResponse
     {

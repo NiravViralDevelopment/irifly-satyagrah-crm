@@ -12,6 +12,7 @@ import {
     SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
@@ -20,7 +21,8 @@ import { dashboard } from '@/routes';
 
 export function AppSidebar() {
     const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
-    const { auth } = usePage().props;
+    const { auth, followUpsDue, tasksDue } = usePage().props;
+    const badges = { followUpsDue, tasksDue };
     const navigation = navigationFor(
         auth.user?.role,
         auth.company?.modules ?? null,
@@ -86,6 +88,17 @@ export function AppSidebar() {
                                                 )}
                                             </Link>
                                         </SidebarMenuButton>
+                                        {item.badge &&
+                                            !item.locked &&
+                                            badges[item.badge] > 0 && (
+                                                <SidebarMenuBadge className="rounded-full bg-coral-soft text-[11px] text-coral-ink">
+                                                    <span className="sr-only">
+                                                        Due today or
+                                                        overdue:{' '}
+                                                    </span>
+                                                    {badges[item.badge]}
+                                                </SidebarMenuBadge>
+                                            )}
                                     </SidebarMenuItem>
                                 );
                             })}

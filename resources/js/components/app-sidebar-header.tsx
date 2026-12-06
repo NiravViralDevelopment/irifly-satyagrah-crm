@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { index as customersIndex } from '@/routes/customers';
+import { index as followUpsIndex } from '@/routes/followups';
+import { index as tasksIndex } from '@/routes/tasks';
 import { index as inquiriesIndex } from '@/routes/inquiries';
 import { index as leadsIndex } from '@/routes/leads';
 import { index as propertiesIndex } from '@/routes/properties';
@@ -30,6 +32,12 @@ export function AppSidebarHeader({
         { label: 'Inquiry', href: inquiriesIndex().url, module: 'inquiries' },
         { label: 'Customer', href: customersIndex().url, module: 'customers' },
         { label: 'Listing', href: propertiesIndex().url, module: 'properties' },
+        {
+            label: 'Follow-up',
+            href: followUpsIndex().url,
+            module: 'follow_ups',
+        },
+        { label: 'Task', href: tasksIndex().url, module: 'tasks' },
     ];
 
     return (

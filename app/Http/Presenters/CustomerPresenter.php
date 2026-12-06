@@ -169,6 +169,8 @@ final class CustomerPresenter
             CustomerActivityType::RequirementRemoved => 'Requirement removed: '.$summary,
             CustomerActivityType::InquiryReceived => 'New inquiry '.($meta['reference'] ?? ''),
             CustomerActivityType::LeadLinked => 'Lead linked'.(isset($meta['lead']) ? ': '.$meta['lead'] : ''),
+            CustomerActivityType::FollowUpScheduled => 'Follow-up scheduled',
+            CustomerActivityType::FollowUpDone => 'Follow-up done',
         };
     }
 }

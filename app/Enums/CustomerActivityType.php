@@ -17,4 +17,6 @@ enum CustomerActivityType: string
     case RequirementRemoved = 'requirement_removed';
     case LeadLinked = 'lead_linked';
     case InquiryReceived = 'inquiry_received';
+    case FollowUpScheduled = 'follow_up_scheduled';
+    case FollowUpDone = 'follow_up_done';
 }

@@ -30,6 +30,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Support\CurrentProject;
+use App\Http\Presenters\TaskPresenter;
 
 /**
  * Property management (module 4): listings for sale, rent and lease.
@@ -106,6 +107,7 @@ class PropertyController extends Controller
 
         return Inertia::render('properties/show', [
             'property' => PropertyPresenter::detail($property),
+            'tasks' => TaskPresenter::forRecord($property, $request->user()),
             'images' => $property->images()->get()->map(fn (PropertyImage $i): array => PropertyPresenter::image($i))->all(),
             'activities' => $property->activities()->with('user')->limit(100)->get()
                 ->map(fn (PropertyActivity $a): array => PropertyPresenter::activity($a))->all(),

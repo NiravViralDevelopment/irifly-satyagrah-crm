@@ -58,7 +58,9 @@ import type {
     PropertyDetail,
     PropertyImage,
     PropertyOptions,
+    RecordTasks,
 } from '@/types/crm';
+import { RecordTasksPanel } from '@/components/tasks/record-tasks';
 
 type Props = {
     inquiries: Inquiry[];
@@ -67,6 +69,7 @@ type Props = {
     activities: PropertyActivity[];
     matches: CustomerMatch[];
     leads: Lead[];
+    tasks: RecordTasks;
     team: Agent[];
     owners: Option[];
     options: PropertyOptions;
@@ -93,6 +96,7 @@ export default function PropertyShow({
     activities,
     matches,
     leads,
+    tasks,
     team,
     owners,
     options,
@@ -341,6 +345,19 @@ export default function PropertyShow({
                                 <StatusControl property={p} options={options} />
                             )}
                         </Panel>
+                        <RecordTasksPanel
+                            related={{
+                                kind: 'property',
+                                id: p.id,
+                                name: p.name,
+                                mobile: null,
+                                label: `Listing ${p.reference}`,
+                            }}
+                            tasks={tasks}
+                            team={team}
+                            canAssign={can.assign}
+                            canAdd={can.update}
+                        />
 
                         <Panel title="Details">
                             <DetailList items={details} />

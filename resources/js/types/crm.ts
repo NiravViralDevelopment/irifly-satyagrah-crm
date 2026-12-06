@@ -223,6 +223,8 @@ export type CustomerActivityType =
     | 'requirement_updated'
     | 'requirement_closed'
     | 'requirement_removed'
+    | 'follow_up_scheduled'
+    | 'follow_up_done'
     | 'lead_linked'
     | 'inquiry_received';
 
@@ -432,7 +434,9 @@ export type InquiryActivityType =
     | 'call'
     | 'status_changed'
     | 'assigned'
-    | 'requirement_saved';
+    | 'requirement_saved'
+    | 'follow_up_scheduled'
+    | 'follow_up_done';
 
 export type InquiryActivity = Omit<Activity, 'type'> & {
     type: InquiryActivityType;
@@ -462,3 +466,72 @@ export type InquiryFilterKey =
     | 'agent';
 
 export type InquiryFilters = Partial<Record<InquiryFilterKey, string>>;
+
+export type FollowUpSubject = {
+    kind: 'lead' | 'customer' | 'inquiry' | 'property';
+    id: number;
+    name: string;
+    mobile: string | null;
+    label: string;
+};
+
+/** A planned call, WhatsApp, meeting or email (app/Http/Presenters/FollowUpPresenter.php). */
+export type FollowUp = {
+    id: number;
+    type: Option;
+    status: Option;
+    dueAt: string;
+    overdue: boolean;
+    notes: string | null;
+    outcome: Option | null;
+    result: string | null;
+    completedAt: string | null;
+    completedBy: string | null;
+    assignee: Agent | null;
+    project: { id: number; name: string } | null;
+    subject: FollowUpSubject | null;
+};
+
+export type FollowUpOptions = { types: Option[]; outcomes: Option[] };
+
+/** Pending follow-ups shown on a customer or inquiry page. */
+export type SubjectFollowUps = {
+    enabled: boolean;
+    items: FollowUp[];
+    options: FollowUpOptions;
+};
+
+export type TaskPriorityValue = 'low' | 'medium' | 'high' | 'urgent';
+export type TaskStatusValue = 'todo' | 'in_progress' | 'done';
+
+/** A task (app/Http/Presenters/TaskPresenter.php). Without a time, dueAt is the end of that day. */
+export type Task = {
+    id: number;
+    title: string;
+    description: string | null;
+    priority: { value: TaskPriorityValue; label: string; tone: Tone };
+    status: { value: TaskStatusValue; label: string; tone: Tone };
+    dueAt: string | null;
+    hasTime: boolean;
+    overdue: boolean;
+    assignee: Agent | null;
+    creator: string | null;
+    creatorId: number | null;
+    completedAt: string | null;
+    completedBy: string | null;
+    project: { id: number; name: string } | null;
+    related: FollowUpSubject | null;
+    createdAt: string;
+};
+
+export type TaskOptions = {
+    priorities: { value: TaskPriorityValue; label: string; tone: Tone }[];
+    statuses: { value: TaskStatusValue; label: string; tone: Tone }[];
+};
+
+/** Open tasks shown on a lead, customer or listing page. */
+export type RecordTasks = {
+    enabled: boolean;
+    items: Task[];
+    options: TaskOptions;
+};

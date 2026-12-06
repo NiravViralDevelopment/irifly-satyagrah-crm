@@ -7,6 +7,8 @@ use App\Http\Controllers\Customers\CustomerController;
 use App\Http\Controllers\Customers\CustomerCsvController;
 use App\Http\Controllers\Customers\CustomerRequirementController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FollowUps\FollowUpController;
+use App\Http\Controllers\Tasks\TaskController;
 use App\Http\Controllers\Inquiries\InquiryActivityController;
 use App\Http\Controllers\Inquiries\InquiryBulkController;
 use App\Http\Controllers\Inquiries\InquiryController;
@@ -126,6 +128,26 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::patch('inquiries/{inquiry}/status', InquiryStatusController::class)->whereNumber('inquiry')->name('inquiries.status');
             Route::post('inquiries/{inquiry}/activities', InquiryActivityController::class)->whereNumber('inquiry')->name('inquiries.activities.store');
             Route::post('inquiries/{inquiry}/requirement', InquiryRequirementController::class)->whereNumber('inquiry')->name('inquiries.requirement');
+        });
+
+        Route::middleware('module:follow_ups')->group(function () {
+            // Follow-up management (module 6).
+            Route::get('follow-ups', [FollowUpController::class, 'index'])->name('followups.index');
+            Route::get('follow-ups/lookup', [FollowUpController::class, 'lookup'])->name('followups.lookup');
+            Route::post('follow-ups', [FollowUpController::class, 'store'])->name('followups.store');
+            Route::patch('follow-ups/{followUp}', [FollowUpController::class, 'update'])->whereNumber('followUp')->name('followups.update');
+            Route::post('follow-ups/{followUp}/done', [FollowUpController::class, 'complete'])->whereNumber('followUp')->name('followups.complete');
+            Route::delete('follow-ups/{followUp}', [FollowUpController::class, 'destroy'])->whereNumber('followUp')->name('followups.destroy');
+        });
+
+        Route::middleware('module:tasks')->group(function () {
+            // Task management (module 10).
+            Route::get('tasks', [TaskController::class, 'index'])->name('tasks.index');
+            Route::get('tasks/lookup', [TaskController::class, 'lookup'])->name('tasks.lookup');
+            Route::post('tasks', [TaskController::class, 'store'])->name('tasks.store');
+            Route::patch('tasks/{task}', [TaskController::class, 'update'])->whereNumber('task')->name('tasks.update');
+            Route::patch('tasks/{task}/status', [TaskController::class, 'status'])->whereNumber('task')->name('tasks.status');
+            Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->whereNumber('task')->name('tasks.destroy');
         });
 
         // Team: every plan can add people up to its user limit.

@@ -3,6 +3,8 @@ import type { LucideIcon } from 'lucide-react';
 import {
     MessageSquareText,
     ArrowLeft,
+    CalendarCheck,
+    CalendarClock,
     CheckCircle2,
     ClipboardList,
     FileUp,
@@ -65,7 +67,11 @@ import type {
     Property,
     PropertyMatch,
     Requirement,
+    SubjectFollowUps,
+    RecordTasks,
 } from '@/types/crm';
+import { SubjectFollowUpsPanel } from '@/components/follow-ups/subject-follow-ups';
+import { RecordTasksPanel } from '@/components/tasks/record-tasks';
 
 type Props = {
     inquiries: Inquiry[];
@@ -77,6 +83,8 @@ type Props = {
     requirements: Requirement[];
     activities: CustomerActivity[];
     leads: LinkedLead[];
+    followUps: SubjectFollowUps;
+    tasks: RecordTasks;
     team: Agent[];
     options: CustomerOptions;
     can: { update: boolean; delete: boolean; assign: boolean };
@@ -96,6 +104,8 @@ const activityIcons: Record<CustomerActivityType, LucideIcon> = {
     requirement_removed: Trash2,
     lead_linked: Link2,
     inquiry_received: MessageSquareText,
+    follow_up_scheduled: CalendarClock,
+    follow_up_done: CalendarCheck,
 };
 
 export default function CustomerShow({
@@ -106,6 +116,8 @@ export default function CustomerShow({
     requirements,
     activities,
     leads,
+    followUps,
+    tasks,
     team,
     options,
     can,
@@ -478,6 +490,32 @@ export default function CustomerShow({
                     </div>
 
                     <div className="flex flex-col gap-6">
+                        <SubjectFollowUpsPanel
+                            subject={{
+                                kind: 'customer',
+                                id: customer.id,
+                                name: customer.name,
+                                mobile: customer.mobile,
+                                label: `Customer, ${customer.type.label.toLowerCase()}`,
+                            }}
+                            followUps={followUps}
+                            team={team}
+                            canAssign={can.assign}
+                            canSchedule={can.update}
+                        />
+                        <RecordTasksPanel
+                            related={{
+                                kind: 'customer',
+                                id: customer.id,
+                                name: customer.name,
+                                mobile: customer.mobile,
+                                label: `Customer, ${customer.type.label.toLowerCase()}`,
+                            }}
+                            tasks={tasks}
+                            team={team}
+                            canAssign={can.assign}
+                            canAdd={can.update}
+                        />
                         {can.assign && (
                             <ManagerPanel customer={customer} team={team} />
                         )}

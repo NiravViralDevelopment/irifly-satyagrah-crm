@@ -6,7 +6,25 @@ Stack: Laravel 13, Inertia v3, React 19, TypeScript, Tailwind CSS 4 and shadcn/u
 
 ## What this version contains
 
-**Groups, plans and the platform console (new in this version):**
+**Module 10, Task management (new in this version):**
+
+- A **Tasks** page with everything open, in the order to do it: Overdue, Today, Tomorrow, Next 7 days, Later and No date. Tick a task to mark it done; the Done tab keeps who did it and when.
+- **Quick add:** type a task and press Enter, with one tap for today, tomorrow or next week. Or **Add task** for the details: description, priority (low, medium, high, urgent), due date with an optional time, who does it, and the lead, customer or listing it is about.
+- Tasks show on their lead's, customer's and listing's pages, where you can add one in a line. A task about a lead or listing joins its project.
+- Start a task to mark it in progress, edit it, or delete it (the person who set it, or a manager).
+- Managers give tasks to anyone; sales agents keep tasks for themselves and see their own. Filters: priority, given to me, given by me, or one teammate.
+- A count of your tasks due today and overdue beside Tasks in the menu. The morning email now lists tasks as well as follow-ups.
+
+**Module 6, Follow-up management:**
+
+- One **Follow-ups** page for every planned call, WhatsApp, meeting or email with leads, customers and inquiries, in tabs: Overdue, Today, Upcoming and Done, grouped by day. Search by name, mobile or note; filter by how and, for managers, by who follows up.
+- **Schedule follow-up** from the page (search a lead or customer), from the New menu, or from a customer's or inquiry's page. Quick times: in 1 hour, this evening, tomorrow morning, in 3 days, next week. Managers can hand it to a teammate; agents follow up themselves.
+- **Mark done** with an outcome (interested, asked to call back, not reachable, not interested and more) and what happened, and plan the next follow-up in the same step. Call and WhatsApp buttons on every row. Change the time or cancel.
+- Everything is written to the lead's, customer's or inquiry's timeline. Following up a new inquiry counts as its first reply. A lead's "next follow-up" on the lists, board and dashboard is its earliest planned follow-up; the lead form and the lead page's follow-up box keep working as before.
+- **Reminders:** a red count of your follow-ups due today and overdue beside Follow-ups in the menu, and a morning email at 8:30 India time listing them with your tasks.
+- Agents see their own follow-ups; managers and above see the team's. Project limits and the project switcher apply.
+
+**Groups, plans and the platform console:**
 
 Irifly is a multi-tenant, multi-group, multi-project CRM. Each customer company is a **group**. A group has its own team, plan and data, and inside it any number of **projects** (sites), such as Bhavya Group → Bhavya Villa, Bhavya Bungalows.
 
@@ -92,10 +110,10 @@ These sample accounts are for your own computer only. On a real server, create p
 
 ## Updating an existing copy to this version
 
-The project folder is now `C:\Users\anshp\Projects\irifly-real-estate-crm`. This version adds database tables and one npm package (`qrcode`); your existing data stays. Stop `composer run dev` with Ctrl+C, then:
+The project folder is `C:\Users\anshp\Projects\irifly-real-estate-crm`. Each version can add database tables; your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m6.zip" -DestinationPath "$HOME\Projects" -Force
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m8.zip" -DestinationPath "$HOME\Projects" -Force
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 npm install
 php artisan migrate
@@ -103,9 +121,9 @@ php artisan optimize:clear
 php artisan test
 ```
 
-`Expand-Archive -Force` replaces the code and keeps your `.env`, `vendor`, `node_modules` and uploaded photos. The migration moves every existing company onto a plan with 30 paid days, so nobody is locked out.
+`Expand-Archive -Force` replaces the code and keeps your `.env`, `vendor`, `node_modules` and uploaded photos. Coming from m6 or earlier, the follow-ups migration also turns each open lead's next follow-up into a follow-up record, so nothing planned is lost.
 
-Then create your own platform admin. You choose the password when asked; it is not stored anywhere in the code:
+If you have not yet created your platform admin (version m6), do it once. You choose the password when asked; it is not stored anywhere in the code:
 
 ```powershell
 php artisan irifly:super-admin you@yourdomain.in --name="Your Name"
@@ -118,9 +136,10 @@ Optional sample data (adds to what you have and can be run again):
 ```powershell
 php artisan db:seed --class=SampleProjectsSeeder   # Skyline Heights, Lakeview Towers, Palm Grove for test@example.com's group
 php artisan db:seed --class=PlatformSeeder         # admin@example.com plus Bhavya Group and Harihar Developers
+php artisan db:seed --class=SampleFollowUpsSeeder  # done follow-ups with outcomes and some with customers
 ```
 
-Renewal reminders run every morning at 9:00 India time. While developing, keep this running in a second PowerShell window (emails go to `storage\logs\laravel.log` until you set up mail in `.env`):
+Renewal reminders run every morning at 9:00 India time, and each person's follow-ups and tasks email at 8:30. While developing, keep this running in a second PowerShell window (emails go to `storage\logs\laravel.log` until you set up mail in `.env`):
 
 ```powershell
 php artisan schedule:work
@@ -161,7 +180,7 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m6.zip" -DestinationPath "$HOME\Projects"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m8.zip" -DestinationPath "$HOME\Projects"
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install

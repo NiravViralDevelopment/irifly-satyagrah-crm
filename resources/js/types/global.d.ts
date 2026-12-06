@@ -17,6 +17,8 @@ declare module '@inertiajs/core' {
             projects: SharedProjects;
             admin: { pendingPayments: number } | null;
             signupsOpen: boolean;
+            followUpsDue: number;
+            tasksDue: number;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

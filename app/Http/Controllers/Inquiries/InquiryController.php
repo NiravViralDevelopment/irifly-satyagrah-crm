@@ -24,6 +24,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Support\CurrentProject;
+use App\Http\Presenters\FollowUpPresenter;
 
 /**
  * Inquiry management (module 5).
@@ -118,6 +119,7 @@ class InquiryController extends Controller
 
         return Inertia::render('inquiries/show', [
             'inquiry' => InquiryPresenter::detail($inquiry),
+            'followUps' => FollowUpPresenter::forSubject($inquiry, $request->user()),
             'listing' => $inquiry->property ? PropertyPresenter::summary($inquiry->property) : null,
             'matches' => $wish === null || $wish->intent->isOffering()
                 ? []

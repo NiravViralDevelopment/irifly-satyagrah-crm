@@ -10,6 +10,8 @@ use App\Support\CurrentProject;
 use App\Support\Platform;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use App\Http\Controllers\FollowUps\FollowUpController;
+use App\Http\Controllers\Tasks\TaskController;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -52,6 +54,12 @@ class HandleInertiaRequests extends Middleware
             'admin' => fn (): ?array => $request->user()?->isSuperAdmin()
                 ? ['pendingPayments' => Payment::query()->where('status', PaymentStatus::Submitted)->count()]
                 : null,
+            'followUpsDue' => fn (): int => $request->user()?->company?->hasModule(Module::FollowUps)
+                ? FollowUpController::dueCount($request->user())
+                : 0,
+            'tasksDue' => fn (): int => $request->user()?->company?->hasModule(Module::Tasks)
+                ? TaskController::dueCount($request->user())
+                : 0,
             'signupsOpen' => fn (): bool => Platform::signupsOpen(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

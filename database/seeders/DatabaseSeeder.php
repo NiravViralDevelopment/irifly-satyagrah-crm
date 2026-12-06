@@ -48,6 +48,7 @@ class DatabaseSeeder extends Seeder
         $this->call(PropertySeeder::class, parameters: $sample);
         $this->call(InquirySeeder::class, parameters: $sample);
         $this->call(ProjectSeeder::class, parameters: ['company' => $company, 'owner' => $owner]);
+        $this->call(FollowUpSeeder::class, parameters: ['company' => $company, 'owner' => $owner]);
         $this->call(PlatformSeeder::class);
     }
 }

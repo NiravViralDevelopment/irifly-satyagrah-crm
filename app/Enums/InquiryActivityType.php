@@ -12,4 +12,6 @@ enum InquiryActivityType: string
     case StatusChanged = 'status_changed';
     case Assigned = 'assigned';
     case RequirementSaved = 'requirement_saved';
+    case FollowUpScheduled = 'follow_up_scheduled';
+    case FollowUpDone = 'follow_up_done';
 }
