@@ -14,6 +14,8 @@ use App\Models\Property;
 use App\Models\User;
 use App\Support\IndianInput;
 use App\Support\ProjectField;
+use App\Support\UnitNumbers;
+use Illuminate\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -38,6 +40,8 @@ class PropertyRequest extends FormRequest
 
         $this->merge([
             'name' => trim((string) $this->input('name')),
+            // Only when the form sends it, so a form without the field never clears a unit's number.
+            ...($this->has('unit_number') ? ['unit_number' => $this->filled('unit_number') ? trim((string) $this->input('unit_number')) : null] : []),
             'price' => IndianInput::rupees($this->input('price')),
             'deposit' => IndianInput::rupees($this->input('deposit')),
             'price_negotiable' => $this->boolean('price_negotiable'),
@@ -68,6 +72,29 @@ class PropertyRequest extends FormRequest
     }
 
     /**
+     * Two units in one project cannot share a number.
+     *
+     * @return list<callable>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $number = $this->input('unit_number');
+                $property = $this->route('property');
+                $projectId = $this->filled('project_id')
+                    ? (int) $this->input('project_id')
+                    : ($property instanceof Property && ! $this->has('project_id') ? $property->project_id : null);
+
+                if (filled($number) && ! $validator->errors()->has('unit_number')
+                    && UnitNumbers::taken($projectId, (string) $number, $property instanceof Property ? $property->id : null)) {
+                    $validator->errors()->add('unit_number', "Unit {$number} is already in this project.");
+                }
+            },
+        ];
+    }
+
+    /**
      * Shared with the CSV import.
      *
      * @return array<string, mixed>
@@ -76,6 +103,7 @@ class PropertyRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:150'],
+            'unit_number' => ['nullable', 'string', 'max:30'],
             'listing_type' => ['required', Rule::enum(ListingType::class)],
             'property_category' => ['required', Rule::enum(PropertyCategory::class)],
             'property_type' => ['required', Rule::enum(PropertyType::class)],

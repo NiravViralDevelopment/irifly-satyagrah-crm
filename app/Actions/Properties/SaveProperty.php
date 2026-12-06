@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 final class SaveProperty
 {
     public const FIELDS = [
-        'name', 'listing_type', 'property_category', 'property_type', 'price', 'price_negotiable', 'deposit',
+        'name', 'unit_number', 'listing_type', 'property_category', 'property_type', 'price', 'price_negotiable', 'deposit',
         'area', 'area_unit', 'bedrooms', 'bathrooms', 'furnishing', 'parking', 'floor', 'total_floors', 'facing',
         'possession', 'available_from', 'rera_number', 'project_name', 'locality', 'city', 'address', 'pincode',
         'description', 'owner_customer_id', 'project_id',

@@ -379,6 +379,7 @@ export default function ProjectsIndex({
                                                         key={m.id}
                                                         initials={m.initials}
                                                         name={m.name}
+                                                        avatar={m.avatar}
                                                     />
                                                 ))
                                         )}
@@ -476,7 +477,7 @@ export default function ProjectsIndex({
                     onOpenChange={(open) => !open && setAddingUnits(null)}
                     wide
                     title={`Add units to ${addingUnits.name}`}
-                    description="Numbers already in this project are skipped, so nothing is added twice."
+                    description={`New cards carry on from ${addingUnits.units.next}. Numbers you have changed are kept.`}
                     form={units.form(addingUnits.id)}
                     submitLabel="Add units"
                     formKey={addingUnits.id}
@@ -486,7 +487,6 @@ export default function ProjectsIndex({
                             options={options}
                             errors={errors}
                             project={addingUnits}
-                            nextStart={addingUnits.counts.listings + 1}
                         />
                     )}
                 </FormSheet>

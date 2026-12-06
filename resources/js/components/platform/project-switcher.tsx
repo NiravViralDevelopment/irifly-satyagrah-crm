@@ -14,6 +14,7 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from '@/components/ui/sidebar';
+import { cn } from '@/lib/utils';
 import {
     choose as chooseProject,
     index as projectsIndex,
@@ -58,9 +59,22 @@ export function ProjectSwitcher() {
                         >
                             <span
                                 aria-hidden="true"
-                                className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-tide-soft text-tide-ink"
+                                className={cn(
+                                    'inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md',
+                                    group.logo
+                                        ? 'border border-line bg-white p-0.5'
+                                        : 'bg-tide-soft text-tide-ink',
+                                )}
                             >
-                                <FolderKanban className="size-4" />
+                                {group.logo ? (
+                                    <img
+                                        src={group.logo}
+                                        alt=""
+                                        className="size-full object-contain"
+                                    />
+                                ) : (
+                                    <FolderKanban className="size-4" />
+                                )}
                             </span>
                             <span className="grid min-w-0 flex-1 text-left leading-tight">
                                 <span className="truncate text-xs text-ink-muted">

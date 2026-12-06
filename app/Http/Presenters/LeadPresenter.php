@@ -62,7 +62,7 @@ final class LeadPresenter
     }
 
     /**
-     * @return array{id: int, name: string, initials: string, role: string|null}
+     * @return array{id: int, name: string, initials: string, role: string|null, avatar: string|null}
      */
     public static function agent(User $user): array
     {
@@ -71,6 +71,7 @@ final class LeadPresenter
             'name' => $user->name,
             'initials' => $user->initials(),
             'role' => $user->role?->label(),
+            'avatar' => $user->avatar,
         ];
     }
 

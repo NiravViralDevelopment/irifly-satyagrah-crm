@@ -5,11 +5,17 @@ import { Link } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
+import { ImageUpload } from '@/components/image-upload';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useInitials } from '@/hooks/use-initials';
 import { edit } from '@/routes/profile';
+import {
+    destroy as removePhoto,
+    update as uploadPhoto,
+} from '@/routes/profile/photo';
 import type { Auth } from '@/types';
 /* @chisel-email-verification */
 import { send } from '@/routes/verification';
@@ -31,12 +37,35 @@ export default function Profile(
     /* @end-chisel-email-verification */
 ) {
     const { auth } = usePage<PageProps>().props;
+    const getInitials = useInitials();
 
     return (
         <>
             <Head title="Profile settings" />
 
             <h1 className="sr-only">Profile settings</h1>
+
+            <div className="space-y-6">
+                <Heading
+                    variant="small"
+                    title="Profile photo"
+                    description="Shown in the menu, on the team list and beside your work"
+                />
+                <ImageUpload
+                    current={auth.user.avatar}
+                    fallback={
+                        <span className="text-xl font-semibold text-ink">
+                            {getInitials(auth.user.name)}
+                        </span>
+                    }
+                    field="photo"
+                    uploadUrl={uploadPhoto().url}
+                    removeUrl={removePhoto().url}
+                    shape="circle"
+                    label="photo"
+                    hint="A clear photo of your face. JPG, PNG or WebP, up to 5 MB. It is cropped to a square."
+                />
+            </div>
 
             <div className="space-y-6">
                 <Heading

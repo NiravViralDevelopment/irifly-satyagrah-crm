@@ -36,6 +36,7 @@ final class PropertyPresenter
             'id' => $p->id,
             'reference' => $p->reference,
             'name' => $p->name,
+            'unitNumber' => $p->unit_number,
             'project' => ProjectNames::ref($p->project_id),
             'listingType' => [
                 'value' => $p->listing_type->value,
@@ -115,9 +116,11 @@ final class PropertyPresenter
         $title = match ($a->type) {
             PropertyActivityType::Created => 'Listing added',
             PropertyActivityType::Imported => 'Listing imported from a spreadsheet',
-            PropertyActivityType::Updated => isset($meta['renamed']['from'], $meta['renamed']['to'])
-                ? 'Renamed from '.$meta['renamed']['from'].' to '.$meta['renamed']['to']
-                : 'Details updated',
+            PropertyActivityType::Updated => match (true) {
+                isset($meta['renumbered']['to']) => 'Unit number changed from '.($meta['renumbered']['from'] ?? 'none').' to '.$meta['renumbered']['to'],
+                isset($meta['renamed']['from'], $meta['renamed']['to']) => 'Renamed from '.$meta['renamed']['from'].' to '.$meta['renamed']['to'],
+                default => 'Details updated',
+            },
             PropertyActivityType::StatusChanged => 'Marked as '.mb_strtolower(PropertyStatus::tryFrom($meta['to'] ?? '')?->label() ?? 'changed'),
             PropertyActivityType::PriceChanged => 'Price changed from '.self::inr((int) ($meta['from'] ?? 0)).' to '.self::inr((int) ($meta['to'] ?? 0)),
             PropertyActivityType::Assigned => isset($meta['to']) && $meta['to'] ? 'Listing agent: '.$meta['to'] : 'Listing agent removed',

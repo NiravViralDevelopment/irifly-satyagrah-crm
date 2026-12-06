@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Settings\GroupSettingsController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Settings\ProfilePhotoController;
 use App\Http\Controllers\Settings\SecurityController;
 /* @chisel-password-confirmation */
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -12,6 +14,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('settings/profile/photo', [ProfilePhotoController::class, 'update'])->middleware('throttle:20,1')->name('profile.photo.update');
+    Route::delete('settings/profile/photo', [ProfilePhotoController::class, 'destroy'])->name('profile.photo.destroy');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -28,6 +32,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+
+    Route::get('settings/group', [GroupSettingsController::class, 'edit'])->name('group.edit');
+    Route::post('settings/group/logo', [GroupSettingsController::class, 'updateLogo'])->middleware('throttle:20,1')->name('group.logo.update');
+    Route::delete('settings/group/logo', [GroupSettingsController::class, 'destroyLogo'])->name('group.logo.destroy');
 });
 
 /* @chisel-passkeys */

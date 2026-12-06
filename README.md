@@ -6,6 +6,14 @@ Stack: Laravel 13, Inertia v3, React 19, TypeScript, Tailwind CSS 4 and shadcn/u
 
 ## What this version contains
 
+**Changes in this version (m12):**
+
+- Project units are simpler: a new project asks what it sells and how many, nothing else. 50 houses make 50 cards numbered 1 to 50 (named House 1 to House 50). **Add units** carries on after the highest number.
+- Each unit has its own **unit number**, separate from its name. Change it with **Change** on the card, **Change number** on its page, or the Unit number field when editing: 12 becomes P2324, and a card still called "House 12" becomes "House P2324". No two units in a project can share a number. Search finds units by number, and "Unit number" sorting puts 2 before 10. Units created before this version keep their names as their numbers.
+- **Profile photos:** Settings, Profile, Upload photo. Shown in the menu, on the team list and beside each person's leads, tasks and follow-ups.
+- **Group logo:** Settings, Group (owners and admins). Shown at the top of the menu for everyone in the group.
+- The landing page leads with the Irifly logo and name.
+
 **Module 1, Dashboard (m11):**
 
 - The dashboard greets you and covers a period you choose: this month, last month, the last 30 days, this quarter or this financial year (April to March). The project chosen in the switcher limits everything on it.
@@ -140,7 +148,7 @@ These sample accounts are for your own computer only. On a real server, create p
 The project folder is `C:\Users\anshp\Projects\irifly-real-estate-crm`. Each version can add database tables; your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m11.zip" -DestinationPath "$HOME\Projects" -Force
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m12.zip" -DestinationPath "$HOME\Projects" -Force
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 npm install
 php artisan migrate
@@ -207,7 +215,7 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m11.zip" -DestinationPath "$HOME\Projects"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m12.zip" -DestinationPath "$HOME\Projects"
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install

@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property string $name
+ * @property string|null $logo_path
  * @property string $slug
  * @property string|null $phone
  * @property string|null $email
@@ -38,6 +39,12 @@ use Illuminate\Support\Carbon;
  */
 class Company extends Model
 {
+    /** The group's logo, or null. */
+    public function logoUrl(): ?string
+    {
+        return \App\Actions\StoreProfileImage::url($this->logo_path);
+    }
+
     /** @use HasFactory<CompanyFactory> */
     use HasFactory;
 

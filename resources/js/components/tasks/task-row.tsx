@@ -117,6 +117,7 @@ export function TaskRow({
                     <OwnerAvatar
                         initials={task.assignee.initials}
                         name={task.assignee.name}
+                        avatar={task.assignee.avatar}
                     />
                 )}
                 {(onEdit || onDelete || !done) && (

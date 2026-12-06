@@ -15,59 +15,42 @@ use App\Support\UnitNumbers;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Creates one listing card per unit of a project (B001, B002 ... or P101 ...),
- * all available, filed under the project. Numbers that already exist in the
- * project are skipped, so adding more units later never makes duplicates.
+ * Creates one available listing card per unit of a project, numbered 1, 2, 3
+ * ... after the numbers the project already has. Price, size and the number
+ * itself are then set on each card.
  */
 final class GenerateUnits
 {
     public function __construct(private SaveProperty $save) {}
 
     /**
-     * @param  array<string, mixed>  $spec  validated by UnitSpec
-     * @return array{created: int, skipped: int}
+     * @param  array{unit_type: string, unit_count: int}  $spec  validated by UnitSpec
+     * @return array{created: int, first: string, last: string}
      */
     public function handle(Project $project, array $spec, User $by): array
     {
         $type = PropertyType::from($spec['unit_type']);
-        $names = UnitNumbers::make([
-            'scheme' => $spec['unit_scheme'],
-            'prefix' => $spec['unit_prefix'] ?? null,
-            'start' => $spec['unit_start'] ?? 1,
-            'count' => $spec['unit_count'] ?? null,
-            'digits' => $spec['unit_digits'] ?? 1,
-            'floor_from' => $spec['floor_from'] ?? null,
-            'floor_to' => $spec['floor_to'] ?? null,
-            'per_floor' => $spec['per_floor'] ?? null,
-        ]);
 
-        return DB::transaction(function () use ($project, $spec, $by, $type, $names): array {
-            $project->forceFill([
-                'unit_type' => $type->value,
-                'unit_scheme' => $spec['unit_scheme'],
-                'unit_prefix' => $spec['unit_prefix'] ?? null,
-                'unit_digits' => $spec['unit_scheme'] === 'sequence' ? (int) ($spec['unit_digits'] ?? 1) : null,
-            ])->save();
+        return DB::transaction(function () use ($project, $spec, $by, $type): array {
+            $project->forceFill(['unit_type' => $type->value])->save();
 
-            $existing = Property::query()->where('project_id', $project->id)->whereIn('name', $names)->pluck('name')->all();
-            $created = 0;
+            $existing = Property::query()->where('project_id', $project->id)->whereNotNull('unit_number')
+                ->lockForUpdate()->pluck('unit_number')->all();
+            $numbers = UnitNumbers::next($existing, (int) $spec['unit_count']);
 
-            foreach ($names as $name) {
-                if (in_array($name, $existing, true)) {
-                    continue;
-                }
-
+            foreach ($numbers as $number) {
                 $this->save->create([
-                    'name' => $name,
-                    'listing_type' => $spec['listing_type'] ?? ListingType::Sell->value,
+                    'name' => UnitNumbers::defaultName($type->label(), $number),
+                    'unit_number' => $number,
+                    'listing_type' => ListingType::Sell->value,
                     'property_category' => $type->category()->value,
                     'property_type' => $type->value,
                     'status' => PropertyStatus::Available->value,
-                    'price' => (int) ($spec['unit_price'] ?? 0),
+                    'price' => 0,
                     'price_negotiable' => false,
-                    'area' => $spec['unit_area'] ?? null,
+                    'area' => null,
                     'area_unit' => AreaUnit::SqFt->value,
-                    'bedrooms' => $type->hasBedrooms() ? ($spec['unit_bedrooms'] ?? null) : null,
+                    'bedrooms' => null,
                     'project_id' => $project->id,
                     'project_name' => $project->name,
                     'locality' => $project->locality,
@@ -75,10 +58,9 @@ final class GenerateUnits
                     'address' => $project->address,
                     'rera_number' => $project->rera_number,
                 ], $by, PropertyActivityType::Created);
-                $created++;
             }
 
-            return ['created' => $created, 'skipped' => count($names) - $created];
+            return ['created' => count($numbers), 'first' => $numbers[0], 'last' => $numbers[count($numbers) - 1]];
         });
     }
 }

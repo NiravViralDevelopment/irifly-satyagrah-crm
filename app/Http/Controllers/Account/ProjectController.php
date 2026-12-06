@@ -84,17 +84,15 @@ class ProjectController extends Controller
         return back();
     }
 
-    /** Add a batch of numbered units to a project; numbers it already has are skipped. */
+    /** Add more unit cards to a project, numbered after the ones it has. */
     public function units(Request $request, Project $project, GenerateUnits $generate): RedirectResponse
     {
         abort_unless($request->user()->canManageTeam(), 403);
         $spec = UnitSpec::validate($request, required: true);
 
-        ['created' => $created, 'skipped' => $skipped] = $generate->handle($project, $spec, $request->user());
+        ['created' => $created, 'first' => $first, 'last' => $last] = $generate->handle($project, $spec, $request->user());
 
-        $this->toast($created === 0
-            ? 'Those unit numbers are already in this project.'
-            : "{$created} ".($created === 1 ? 'unit' : 'units')." added to {$project->name}".($skipped > 0 ? ", {$skipped} already there." : '.'));
+        $this->toast("{$created} ".($created === 1 ? "unit ({$first})" : "units ({$first} to {$last})")." added to {$project->name}.");
 
         return back();
     }

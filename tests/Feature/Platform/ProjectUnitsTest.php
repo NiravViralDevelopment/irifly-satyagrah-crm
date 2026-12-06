@@ -38,55 +38,86 @@ class ProjectUnitsTest extends TestCase
         return ['name' => 'Bhavya Bungalows', 'type' => 'villas', 'status' => 'under_construction', 'locality' => 'Shela', 'city' => 'Ahmedabad', ...$overrides];
     }
 
-    public function test_a_new_project_creates_its_numbered_units_in_properties(): void
+    public function test_fifty_houses_become_fifty_cards_numbered_1_to_50(): void
     {
         $this->actingAs($this->owner)->post(route('projects.store'), $this->project([
             'unit_type' => 'house',
-            'unit_scheme' => 'sequence',
-            'unit_prefix' => 'B',
-            'unit_start' => 1,
-            'unit_count' => 12,
-            'unit_digits' => 3,
-            'unit_price' => '85,00,000',
-            'unit_area' => 1800,
-            'unit_bedrooms' => 3,
+            'unit_count' => 50,
         ]))->assertSessionHasNoErrors();
 
         $project = Project::query()->where('name', 'Bhavya Bungalows')->firstOrFail();
         $units = Property::query()->where('project_id', $project->id)->orderBy('id')->get();
 
-        $this->assertCount(12, $units);
-        $this->assertSame('B001', $units->first()->name);
-        $this->assertSame('B012', $units->last()->name);
+        $this->assertCount(50, $units);
+        $this->assertSame(['1', '2', '3'], $units->take(3)->pluck('unit_number')->all());
+        $this->assertSame('50', $units->last()->unit_number);
+        $this->assertSame('House 1', $units->first()->name);
         $this->assertSame(PropertyType::House, $units->first()->property_type);
         $this->assertSame(PropertyCategory::Residential, $units->first()->property_category);
         $this->assertSame(PropertyStatus::Available, $units->first()->status);
-        $this->assertSame(8500000 * 100, $units->first()->price);
-        $this->assertSame(3, $units->first()->bedrooms);
+        $this->assertSame(0, $units->first()->price, 'Price is set on each card later.');
         $this->assertSame('Bhavya Bungalows', $units->first()->project_name);
         $this->assertSame('Shela', $units->first()->locality);
-        $this->assertSame(12, $project->fresh()->total_units);
-        $this->assertSame('B', $project->fresh()->unit_prefix);
+        $this->assertSame(50, $project->fresh()->total_units);
 
+        // Unit order is numeric: 1, 2 ... 10, not 1, 10, 11.
         $this->actingAs($this->owner)->get(route('properties.index', ['sort' => 'unit']))
-            ->assertInertia(fn (Assert $page) => $page->where('properties.data.0.name', 'B001')->where('properties.data.0.project.name', 'Bhavya Bungalows'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('properties.data.0.unitNumber', '1')
+                ->where('properties.data.9.unitNumber', '10')
+                ->where('properties.data.0.project.name', 'Bhavya Bungalows'));
     }
 
-    public function test_units_can_be_numbered_by_floor(): void
+    public function test_a_card_takes_the_builders_own_number(): void
     {
-        $this->actingAs($this->owner)->post(route('projects.store'), $this->project([
-            'name' => 'Palm Towers',
-            'unit_type' => 'flat',
-            'unit_scheme' => 'floor',
-            'unit_prefix' => 'P',
-            'floor_from' => 30,
-            'floor_to' => 31,
-            'per_floor' => 4,
-        ]))->assertSessionHasNoErrors();
+        $this->actingAs($this->owner)->post(route('projects.store'), $this->project(['unit_type' => 'house', 'unit_count' => 20]));
+        $project = Project::query()->firstOrFail();
+        $twelve = Property::query()->where('project_id', $project->id)->where('unit_number', '12')->sole();
 
-        $names = Property::query()->orderBy('id')->pluck('name')->all();
-        $this->assertSame(['P3001', 'P3002', 'P3003', 'P3004', 'P3101', 'P3102', 'P3103', 'P3104'], $names);
-        $this->assertSame(0, Property::query()->value('price'), 'Units without a price are saved as "price not set".');
+        $this->actingAs($this->owner)->patch(route('properties.number', $twelve), ['unit_number' => ' P2324 '])
+            ->assertSessionHasNoErrors();
+
+        $twelve->refresh();
+        $this->assertSame('P2324', $twelve->unit_number);
+        $this->assertSame('House P2324', $twelve->name, 'A card still named after its number follows the new number.');
+
+        $this->actingAs($this->owner)->get(route('properties.show', $twelve))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('property.unitNumber', 'P2324')
+                ->where('activities.0.title', 'Unit number changed from 12 to P2324'));
+
+        // Search finds it by its number.
+        $this->actingAs($this->owner)->get(route('properties.index', ['q' => 'P2324']))
+            ->assertInertia(fn (Assert $page) => $page->has('properties.data', 1));
+
+        // Another unit in the project cannot take the same number, in any case.
+        $thirteen = Property::query()->where('project_id', $project->id)->where('unit_number', '13')->sole();
+        $this->actingAs($this->owner)->patch(route('properties.number', $thirteen), ['unit_number' => 'p2324'])
+            ->assertSessionHasErrors('unit_number');
+        $this->actingAs($this->owner)->patch(route('properties.number', $thirteen), ['unit_number' => ''])
+            ->assertSessionHasErrors('unit_number');
+        $this->assertSame('13', $thirteen->fresh()->unit_number);
+
+        // A card renamed by hand keeps its name when its number changes.
+        $thirteen->forceFill(['name' => 'Corner bungalow'])->save();
+        $this->actingAs($this->owner)->patch(route('properties.number', $thirteen), ['unit_number' => 'C-1'])->assertSessionHasNoErrors();
+        $this->assertSame('Corner bungalow', $thirteen->fresh()->name);
+    }
+
+    public function test_the_edit_form_can_change_the_unit_number_too(): void
+    {
+        $this->actingAs($this->owner)->post(route('projects.store'), $this->project(['unit_type' => 'shop', 'unit_count' => 2]));
+        [$one, $two] = Property::query()->orderBy('id')->get()->all();
+
+        $form = fn (Property $p, string $number): array => [
+            'name' => $p->name, 'unit_number' => $number, 'listing_type' => 'sell', 'property_category' => 'commercial',
+            'property_type' => 'shop', 'price' => '45,00,000', 'area_unit' => 'sq_ft', 'locality' => 'Shela', 'project_id' => $p->project_id,
+        ];
+
+        $this->actingAs($this->owner)->put(route('properties.update', $two), $form($two, '1'))->assertSessionHasErrors('unit_number');
+        $this->actingAs($this->owner)->put(route('properties.update', $two), $form($two, 'S-12'))->assertSessionHasNoErrors();
+        $this->assertSame('S-12', $two->fresh()->unit_number);
+        $this->assertSame('1', $one->fresh()->unit_number);
     }
 
     public function test_a_project_can_be_added_without_units(): void
@@ -97,83 +128,44 @@ class ProjectUnitsTest extends TestCase
         $this->assertSame(0, Property::query()->count());
     }
 
-    public function test_more_units_can_be_added_later_without_duplicates(): void
+    public function test_more_units_carry_on_from_the_last_number(): void
     {
-        $this->actingAs($this->owner)->post(route('projects.store'), $this->project([
-            'unit_type' => 'shop', 'unit_scheme' => 'sequence', 'unit_prefix' => 'S-', 'unit_start' => 1, 'unit_count' => 3, 'unit_digits' => 2,
-        ]));
+        $this->actingAs($this->owner)->post(route('projects.store'), $this->project(['unit_type' => 'shop', 'unit_count' => 3]));
         $project = Project::query()->firstOrFail();
+        Property::query()->where('unit_number', '2')->update(['unit_number' => 'S-2']);
 
-        $this->actingAs($this->owner)->post(route('projects.units', $project), [
-            'unit_type' => 'shop', 'unit_scheme' => 'sequence', 'unit_prefix' => 'S-', 'unit_start' => 2, 'unit_count' => 4, 'unit_digits' => 2,
-        ])->assertSessionHasNoErrors();
+        $this->actingAs($this->owner)->post(route('projects.units', $project), ['unit_type' => 'shop', 'unit_count' => 2])
+            ->assertSessionHasNoErrors();
 
-        $this->assertSame(['S-01', 'S-02', 'S-03', 'S-04', 'S-05'], Property::query()->orderBy('id')->pluck('name')->all());
+        $this->assertSame(['1', 'S-2', '3', '4', '5'], Property::query()->orderBy('id')->pluck('unit_number')->all());
         $this->assertSame(PropertyCategory::Commercial, Property::query()->first()->property_category);
     }
 
     public function test_unit_details_are_checked(): void
     {
         $this->actingAs($this->owner)->post(route('projects.store'), $this->project([
-            'unit_type' => 'house', 'unit_scheme' => 'sequence', 'unit_count' => '',
+            'unit_type' => 'house', 'unit_count' => '',
         ]))->assertSessionHasErrors('unit_count');
-
         $this->actingAs($this->owner)->post(route('projects.store'), $this->project([
-            'unit_type' => 'flat', 'unit_scheme' => 'floor', 'floor_from' => 1, 'floor_to' => 200, 'per_floor' => 10,
-        ]))->assertSessionHasErrors('per_floor');
+            'unit_type' => 'house', 'unit_count' => 1001,
+        ]))->assertSessionHasErrors('unit_count');
 
         $this->assertSame(0, Project::query()->count());
 
         $agent = User::factory()->inCompany($this->group)->create();
         $project = Project::factory()->forCompany($this->group)->create();
         $this->actingAs($agent)->post(route('projects.units', $project), [
-            'unit_type' => 'house', 'unit_scheme' => 'sequence', 'unit_count' => 2,
+            'unit_type' => 'house', 'unit_count' => 2,
         ])->assertForbidden();
     }
 
-    public function test_fifty_houses_are_numbered_1_to_50_and_a_unit_can_take_the_builders_number(): void
+    public function test_an_agent_cannot_change_someone_elses_unit(): void
     {
-        $this->actingAs($this->owner)->post(route('projects.store'), $this->project([
-            'unit_type' => 'house',
-            'unit_scheme' => 'sequence',
-            'unit_prefix' => '',
-            'unit_start' => 1,
-            'unit_count' => 50,
-            'unit_digits' => 1,
-        ]))->assertSessionHasNoErrors();
-
-        $project = Project::query()->where('name', 'Bhavya Bungalows')->firstOrFail();
-        $names = Property::query()->where('project_id', $project->id)->orderBy('id')->pluck('name')->all();
-
-        $this->assertCount(50, $names);
-        $this->assertSame(['1', '2', '3'], array_slice($names, 0, 3));
-        $this->assertSame('50', end($names));
-
-        $twelve = Property::query()->where('project_id', $project->id)->where('name', '12')->sole();
-
-        $this->actingAs($this->owner)->patch(route('properties.rename', $twelve), ['name' => ' P2324 '])
-            ->assertSessionHasNoErrors();
-        $this->assertSame('P2324', $twelve->fresh()->name);
-
-        $this->actingAs($this->owner)->get(route('properties.show', $twelve))
-            ->assertInertia(fn (Assert $page) => $page->where('activities.0.title', 'Renamed from 12 to P2324'));
-
-        // Another unit in the same project cannot take the same number.
-        $thirteen = Property::query()->where('project_id', $project->id)->where('name', '13')->sole();
-        $this->actingAs($this->owner)->patch(route('properties.rename', $thirteen), ['name' => 'p2324'])
-            ->assertSessionHasErrors('name');
-        $this->assertSame('13', $thirteen->fresh()->name);
-
-        $this->actingAs($this->owner)->patch(route('properties.rename', $thirteen), ['name' => ''])
-            ->assertSessionHasErrors('name');
-    }
-
-    public function test_an_agent_cannot_rename_someone_elses_unit(): void
-    {
-        $property = Property::factory()->create(['company_id' => $this->group->id, 'name' => '7']);
+        $property = Property::factory()->create(['company_id' => $this->group->id, 'name' => 'House 7', 'unit_number' => '7']);
         $agent = User::factory()->inCompany($this->group)->create();
 
+        $this->actingAs($agent)->patch(route('properties.number', $property), ['unit_number' => 'P707'])->assertForbidden();
         $this->actingAs($agent)->patch(route('properties.rename', $property), ['name' => 'P707'])->assertForbidden();
-        $this->assertSame('7', $property->fresh()->name);
+        $this->assertSame('7', $property->fresh()->unit_number);
     }
 }

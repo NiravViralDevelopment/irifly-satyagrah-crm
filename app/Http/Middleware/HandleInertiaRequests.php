@@ -87,6 +87,7 @@ class HandleInertiaRequests extends Middleware
         return [
             'id' => $company->id,
             'name' => $company->name,
+            'logo' => $company->logoUrl(),
             'plan' => $company->plan ? ['code' => $company->plan->code, 'name' => $company->plan->name] : null,
             'modules' => array_map(fn (Module $m): string => $m->value, $company->modules()),
             'subscription' => $company->subscription()->toArray(),

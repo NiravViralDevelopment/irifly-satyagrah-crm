@@ -13,6 +13,8 @@ use App\Models\Company;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Project;
+use App\Support\UnitNumbers;
+use App\Models\Property;
 use App\Support\Platform;
 use App\Support\Upi;
 use Illuminate\Support\Carbon;
@@ -127,9 +129,11 @@ final class PlatformPresenter
             'units' => [
                 'type' => $project->unit_type,
                 'typeLabel' => PropertyType::tryFrom((string) $project->unit_type)?->label(),
-                'scheme' => $project->unit_scheme,
-                'prefix' => $project->unit_prefix,
-                'digits' => $project->unit_digits,
+                // The number the next new card gets.
+                'next' => UnitNumbers::next(
+                    Property::query()->where('project_id', $project->id)->whereNotNull('unit_number')->pluck('unit_number')->all(),
+                    1,
+                )[0],
             ],
             'status' => ['value' => $project->status->value, 'label' => $project->status->label(), 'tone' => $project->status->tone()],
             'locality' => $project->locality,
@@ -146,7 +150,7 @@ final class PlatformPresenter
                 'inquiries' => (int) ($project->inquiries_count ?? 0),
             ],
             'members' => $project->relationLoaded('members')
-                ? $project->members->map(fn ($u): array => ['id' => $u->id, 'name' => $u->name, 'initials' => $u->initials()])->all()
+                ? $project->members->map(fn ($u): array => ['id' => $u->id, 'name' => $u->name, 'initials' => $u->initials(), 'avatar' => $u->avatar])->all()
                 : [],
         ];
     }

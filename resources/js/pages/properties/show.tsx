@@ -109,6 +109,7 @@ export default function PropertyShow({
     const [editOpen, setEditOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [renameOpen, setRenameOpen] = useState(false);
+    const isUnit = Boolean(p.project || p.unitNumber);
     const [, copy] = useClipboard();
 
     const details: { label: string; value: ReactNode }[] = [
@@ -195,25 +196,41 @@ export default function PropertyShow({
                     </Link>
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="min-w-0">
+                            {isUnit && (
+                                <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                    <p className="flex items-baseline gap-2">
+                                        <span className="text-sm text-ink-muted">
+                                            Unit
+                                        </span>
+                                        <span className="text-[28px] leading-8 font-semibold tracking-tight text-ink tabular-nums">
+                                            {p.unitNumber ?? 'No number yet'}
+                                        </span>
+                                    </p>
+                                    {can.update && (
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => setRenameOpen(true)}
+                                        >
+                                            <PencilLine />
+                                            {p.unitNumber
+                                                ? 'Change number'
+                                                : 'Add a number'}
+                                        </Button>
+                                    )}
+                                </div>
+                            )}
                             <div className="flex flex-wrap items-center gap-3">
                                 <h1 className="text-xl leading-7 font-semibold tracking-[-0.005em] text-ink">
                                     {p.name}
                                 </h1>
-                                {can.update && (
+                                {can.update && !isUnit && (
                                     <Button
                                         variant="ghost"
                                         size="icon"
                                         className="size-7"
-                                        aria-label={
-                                            p.project
-                                                ? 'Change unit number'
-                                                : 'Rename listing'
-                                        }
-                                        title={
-                                            p.project
-                                                ? 'Change unit number'
-                                                : 'Rename listing'
-                                        }
+                                        aria-label="Rename listing"
+                                        title="Rename listing"
                                         onClick={() => setRenameOpen(true)}
                                     >
                                         <PencilLine />
@@ -568,6 +585,7 @@ function MatchRow({
                     <OwnerAvatar
                         initials={customer.assignee.initials}
                         name={customer.assignee.name}
+                        avatar={customer.assignee.avatar}
                     />
                 )}
                 <Button size="sm" variant="outline" asChild>

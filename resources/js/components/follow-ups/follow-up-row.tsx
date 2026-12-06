@@ -154,6 +154,7 @@ export function FollowUpRow({
                     <OwnerAvatar
                         initials={followUp.assignee.initials}
                         name={followUp.assignee.name}
+                        avatar={followUp.assignee.avatar}
                     />
                 )}
                 {pending && mobile && (

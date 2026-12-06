@@ -578,6 +578,7 @@ function AssignPanel({ lead, team }: { lead: LeadDetail; team: Agent[] }) {
                 <OwnerAvatar
                     initials={lead.assignee.initials}
                     name={lead.assignee.name}
+                    avatar={lead.assignee.avatar}
                 />
             )}
             <SelectInput
