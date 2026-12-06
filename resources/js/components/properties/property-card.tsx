@@ -53,6 +53,16 @@ export function PropertyCard({
                         loading="lazy"
                         className="size-full object-cover"
                     />
+                ) : p.unitNumber ? (
+                    <div className="flex size-full flex-col items-center justify-center gap-0.5 text-ink-muted">
+                        <span className="text-[11px] font-medium">
+                            {p.propertyType.label}
+                        </span>
+                        <span className="max-w-full truncate px-3 text-4xl leading-tight font-semibold tracking-tight text-ink tabular-nums">
+                            {p.unitNumber}
+                        </span>
+                        <span className="text-[11px]">No photos yet</span>
+                    </div>
                 ) : (
                     <div className="flex size-full flex-col items-center justify-center gap-1.5 text-ink-muted">
                         <Building2
@@ -97,6 +107,28 @@ export function PropertyCard({
                         {p.status.label}
                     </StatusBadge>
                 </div>
+                {p.unitNumber && (
+                    <div className="flex items-center gap-1">
+                        <span className="rounded-sm bg-ink/[0.06] px-1.5 py-0.5 text-xs font-semibold text-ink tabular-nums">
+                            Unit {p.unitNumber}
+                        </span>
+                        {onRename && (
+                            <button
+                                type="button"
+                                onClick={onRename}
+                                aria-label={`Change the number of unit ${p.unitNumber}`}
+                                title="Change unit number"
+                                className="relative z-10 inline-flex h-6 shrink-0 items-center gap-1 rounded-sm px-1.5 text-xs font-medium text-tide-ink hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus"
+                            >
+                                <PencilLine
+                                    className="size-3.5"
+                                    aria-hidden="true"
+                                />
+                                Change
+                            </button>
+                        )}
+                    </div>
+                )}
                 <div className="flex items-center gap-1">
                     <h3 className="min-w-0 truncate text-sm font-medium text-ink">
                         <Link
@@ -106,12 +138,18 @@ export function PropertyCard({
                             {p.name}
                         </Link>
                     </h3>
-                    {onRename && (
+                    {onRename && !p.unitNumber && (
                         <button
                             type="button"
                             onClick={onRename}
-                            aria-label={`Change the number of ${p.name}`}
-                            title={p.project ? 'Change unit number' : 'Rename'}
+                            aria-label={
+                                p.project
+                                    ? `Give ${p.name} a unit number`
+                                    : `Rename ${p.name}`
+                            }
+                            title={
+                                p.project ? 'Give it a unit number' : 'Rename'
+                            }
                             className="relative z-10 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-surface-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
                         >
                             <PencilLine
@@ -134,6 +172,7 @@ export function PropertyCard({
                             <OwnerAvatar
                                 initials={p.assignee.initials}
                                 name={p.assignee.name}
+                                avatar={p.assignee.avatar}
                             />
                         )}
                     </div>

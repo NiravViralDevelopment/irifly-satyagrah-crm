@@ -454,6 +454,7 @@ function BoardCard({
                     <OwnerAvatar
                         initials={lead.assignee.initials}
                         name={lead.assignee.name}
+                        avatar={lead.assignee.avatar}
                     />
                 ) : (
                     <span className="text-xs text-ink-muted">Unassigned</span>

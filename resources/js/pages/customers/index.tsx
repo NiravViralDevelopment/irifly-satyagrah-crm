@@ -148,6 +148,7 @@ const columns: Column<Customer>[] = [
                 <OwnerAvatar
                     initials={c.assignee.initials}
                     name={c.assignee.name}
+                    avatar={c.assignee.avatar}
                 />
             ) : (
                 <span className="text-[13px] text-ink-muted">Unassigned</span>

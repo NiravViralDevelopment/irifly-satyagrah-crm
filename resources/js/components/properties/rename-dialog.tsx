@@ -1,39 +1,74 @@
 import { FormDialog } from '@/components/platform/form-sheet';
-import { Field } from '@/design-system';
 import { Input } from '@/components/ui/input';
-import { rename } from '@/routes/properties';
+import { Field } from '@/design-system';
+import { number as changeNumber, rename } from '@/routes/properties';
 import type { Property } from '@/types/crm';
 
 /**
- * Change a unit's number or a listing's name, e.g. the default 12 to the
- * builder's own P2324. Two units in one project cannot share a number.
+ * A unit in a project: change its number, from the default 12 to the
+ * builder's own P2324 (two units in a project cannot share one). Any other
+ * listing: change its name.
  */
 export function RenameDialog({
     property,
     onOpenChange,
 }: {
-    property: Pick<Property, 'id' | 'name' | 'project'>;
+    property: Pick<Property, 'id' | 'name' | 'project' | 'unitNumber'>;
     onOpenChange: (open: boolean) => void;
 }) {
-    const inProject = Boolean(property.project);
+    const unit = Boolean(property.project || property.unitNumber);
+
+    if (unit) {
+        return (
+            <FormDialog
+                open
+                onOpenChange={onOpenChange}
+                title={
+                    property.unitNumber
+                        ? `Change the number of unit ${property.unitNumber}`
+                        : 'Give this unit a number'
+                }
+                description={`Use the number the builder uses, such as P2324. No other unit${property.project ? ` in ${property.project.name}` : ''} can have it.`}
+                form={changeNumber.form(property.id)}
+                submitLabel="Save number"
+                formKey={property.id}
+            >
+                {({ errors }) => (
+                    <Field
+                        label="Unit number"
+                        htmlFor="unit-number"
+                        error={errors.unit_number}
+                    >
+                        <Input
+                            id="unit-number"
+                            name="unit_number"
+                            required
+                            maxLength={30}
+                            defaultValue={property.unitNumber ?? ''}
+                            autoFocus
+                            onFocus={(e) => e.currentTarget.select()}
+                            autoComplete="off"
+                            className="text-base font-medium tabular-nums"
+                        />
+                    </Field>
+                )}
+            </FormDialog>
+        );
+    }
 
     return (
         <FormDialog
             open
             onOpenChange={onOpenChange}
-            title={inProject ? 'Change unit number' : 'Rename listing'}
-            description={
-                inProject
-                    ? `Use the number the builder uses, such as P2324. It must be unique in ${property.project?.name}.`
-                    : 'The name shown on the card and in matches.'
-            }
+            title="Rename listing"
+            description="The name shown on the card and in matches."
             form={rename.form(property.id)}
             submitLabel="Save"
             formKey={property.id}
         >
             {({ errors }) => (
                 <Field
-                    label={inProject ? 'Unit number' : 'Listing name'}
+                    label="Listing name"
                     htmlFor="rename-name"
                     error={errors.name}
                 >

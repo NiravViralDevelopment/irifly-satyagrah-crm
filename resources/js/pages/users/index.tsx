@@ -99,9 +99,17 @@ export default function UsersIndex({
                 <div className="flex items-center gap-3">
                     <span
                         aria-hidden="true"
-                        className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-semibold text-ink"
+                        className="inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-sunken text-xs font-semibold text-ink"
                     >
-                        {u.initials}
+                        {u.avatar ? (
+                            <img
+                                src={u.avatar}
+                                alt=""
+                                className="size-full object-cover"
+                            />
+                        ) : (
+                            u.initials
+                        )}
                     </span>
                     <div className="min-w-0">
                         <span className="font-medium text-ink">

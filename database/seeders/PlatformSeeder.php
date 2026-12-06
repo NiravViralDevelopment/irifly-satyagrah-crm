@@ -77,14 +77,15 @@ class PlatformSeeder extends Seeder
 
                 // Bhavya Villa gets its 12 villas as cards, a few already booked or sold.
                 if ($projectName === 'Bhavya Villa') {
-                    $units->handle($project, [
-                        'unit_type' => 'villa', 'unit_scheme' => 'sequence', 'unit_prefix' => 'B',
-                        'unit_start' => 1, 'unit_count' => 12, 'unit_digits' => 3,
-                        'unit_price' => 1_45_00_000 * 100, 'unit_area' => 2400, 'unit_bedrooms' => 4,
-                    ], $owner);
+                    $units->handle($project, ['unit_type' => 'villa', 'unit_count' => 12], $owner);
 
-                    Property::withoutGlobalScopes()->where('project_id', $project->id)->whereIn('name', ['B002', 'B005'])->update(['status' => PropertyStatus::Booked->value]);
-                    Property::withoutGlobalScopes()->where('project_id', $project->id)->whereIn('name', ['B001', 'B008'])->update(['status' => PropertyStatus::Sold->value]);
+                    $villas = fn () => Property::withoutGlobalScopes()->where('project_id', $project->id);
+                    $villas()->update(['price' => 1_45_00_000 * 100, 'area' => 2400, 'area_sq_ft' => 2400, 'bedrooms' => 4]);
+                    // Two villas carry the builder's own numbers, as an example.
+                    $villas()->where('unit_number', '1')->update(['unit_number' => 'B-101', 'name' => 'Villa B-101']);
+                    $villas()->where('unit_number', '2')->update(['unit_number' => 'B-102', 'name' => 'Villa B-102']);
+                    $villas()->whereIn('unit_number', ['B-102', '5'])->update(['status' => PropertyStatus::Booked->value]);
+                    $villas()->whereIn('unit_number', ['B-101', '8'])->update(['status' => PropertyStatus::Sold->value]);
                 }
             }
         }

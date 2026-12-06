@@ -8,26 +8,26 @@ use PHPUnit\Framework\TestCase;
 
 class UnitNumbersTest extends TestCase
 {
-    public function test_a_sequence_with_a_prefix_and_padding(): void
+    public function test_a_new_project_is_numbered_from_1(): void
     {
-        $this->assertSame(['B001', 'B002', 'B003'], UnitNumbers::make(['scheme' => 'sequence', 'prefix' => 'B', 'start' => 1, 'count' => 3, 'digits' => 3]));
-        $this->assertSame(['9', '10', '11'], UnitNumbers::make(['scheme' => 'sequence', 'prefix' => '', 'start' => 9, 'count' => 3, 'digits' => 1]));
-        $this->assertSame(['P3101', 'P3102'], UnitNumbers::make(['scheme' => 'sequence', 'prefix' => 'P', 'start' => 3101, 'count' => 2, 'digits' => 4]));
+        $this->assertSame(['1', '2', '3'], UnitNumbers::next([], 3));
     }
 
-    public function test_numbers_by_floor(): void
+    public function test_more_units_carry_on_after_the_highest_plain_number(): void
     {
-        $names = UnitNumbers::make(['scheme' => 'floor', 'prefix' => 'P', 'floor_from' => 1, 'floor_to' => 31, 'per_floor' => 4]);
+        // 2 was renamed to P2324, so new cards carry on from 3 and never reuse a number.
+        $this->assertSame(['4', '5'], UnitNumbers::next(['1', 'P2324', '3'], 2));
+        $this->assertSame(['1', '2'], UnitNumbers::next(['B-101', 'B-102'], 2));
+    }
 
-        $this->assertCount(124, $names);
-        $this->assertSame(['P101', 'P102', 'P103', 'P104', 'P201'], array_slice($names, 0, 5));
-        $this->assertSame('P3103', $names[122]);
-        $this->assertSame('G01', UnitNumbers::make(['scheme' => 'floor', 'prefix' => 'G', 'floor_from' => 0, 'floor_to' => 0, 'per_floor' => 1])[0]);
+    public function test_the_default_name_follows_the_type(): void
+    {
+        $this->assertSame('House 12', UnitNumbers::defaultName('House', '12'));
     }
 
     public function test_too_many_units_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        UnitNumbers::make(['scheme' => 'sequence', 'count' => UnitNumbers::MAX + 1]);
+        UnitNumbers::next([], UnitNumbers::MAX + 1);
     }
 }

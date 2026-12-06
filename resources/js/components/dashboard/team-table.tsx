@@ -71,6 +71,7 @@ export function TeamTable({
                                         <OwnerAvatar
                                             initials={m.initials}
                                             name={m.name}
+                                            avatar={m.avatar}
                                         />
                                         <span className="text-ink">
                                             {m.name}

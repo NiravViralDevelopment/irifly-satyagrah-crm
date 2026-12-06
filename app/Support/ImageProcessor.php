@@ -59,6 +59,45 @@ final class ImageProcessor
         }
     }
 
+    /**
+     * A small picture for a profile photo (square, cropped to the middle) or a
+     * logo (whole, longer edge at most $edge). Null when GD cannot read it.
+     *
+     * @return array{data: string, extension: string}|null
+     */
+    public static function small(string $path, int $edge, bool $square): ?array
+    {
+        if (! function_exists('imagecreatefromstring')) {
+            return null;
+        }
+
+        try {
+            $bytes = @file_get_contents($path);
+            $source = $bytes === false ? false : @imagecreatefromstring($bytes);
+
+            if (! $source instanceof GdImage) {
+                return null;
+            }
+
+            $source = self::orient($source, $path);
+
+            if ($square) {
+                $w = imagesx($source);
+                $h = imagesy($source);
+                $side = min($w, $h);
+                $crop = imagecrop($source, ['x' => intdiv($w - $side, 2), 'y' => intdiv($h - $side, 2), 'width' => $side, 'height' => $side]);
+                $source = $crop instanceof GdImage ? $crop : $source;
+            }
+
+            return [
+                'data' => self::encode(self::fit($source, $edge)),
+                'extension' => function_exists('imagewebp') ? 'webp' : 'jpg',
+            ];
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
     /** Scale down so the longer edge is at most $edge pixels; never scale up. Transparent areas become white. */
     private static function fit(GdImage $image, int $edge): GdImage
     {

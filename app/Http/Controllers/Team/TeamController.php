@@ -46,6 +46,7 @@ class TeamController extends Controller
                 'email' => $u->email,
                 'phone' => $u->phone,
                 'initials' => $u->initials(),
+                'avatar' => $u->avatar,
                 'role' => $u->role ? ['value' => $u->role->value, 'label' => $u->role->label()] : null,
                 'isActive' => (bool) $u->is_active,
                 'isYou' => $u->is($actor),

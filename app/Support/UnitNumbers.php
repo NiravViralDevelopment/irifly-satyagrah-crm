@@ -5,55 +5,57 @@ namespace App\Support;
 use InvalidArgumentException;
 
 /**
- * Unit numbers for a project, as builders write them:
- *  - in a sequence: prefix B, start 1, 3 digits -> B001, B002, B003
- *  - by floor: prefix P, floors 1 to 31, 4 a floor -> P101, P102 ... P3104
- *    (the ground floor, 0, leaves the floor out: prefix G gives G01, G02)
- * Mirrors resources/js/lib/units.ts so the preview matches what is created.
+ * Unit numbers for a project's new cards: 1, 2, 3 ... carrying on after the
+ * highest plain number already in the project, and skipping numbers in use.
+ * Each card's number can then be changed to the builder's own, such as P2324.
  */
 final class UnitNumbers
 {
     public const MAX = 1000;
 
     /**
-     * @param  array{scheme: string, prefix?: string|null, start?: int|null, count?: int|null, digits?: int|null, floor_from?: int|null, floor_to?: int|null, per_floor?: int|null}  $spec
+     * @param  list<string>  $existing  numbers already in the project
      * @return list<string>
      */
-    public static function make(array $spec): array
+    public static function next(array $existing, int $count): array
     {
-        $prefix = trim((string) ($spec['prefix'] ?? ''));
-
-        if ($spec['scheme'] === 'floor') {
-            $from = (int) ($spec['floor_from'] ?? 1);
-            $to = (int) ($spec['floor_to'] ?? $from);
-            $perFloor = (int) ($spec['per_floor'] ?? 1);
-
-            if ($to < $from || $perFloor < 1 || ($to - $from + 1) * $perFloor > self::MAX) {
-                throw new InvalidArgumentException('Too many units, or the floors are the wrong way round.');
-            }
-
-            $names = [];
-
-            for ($floor = $from; $floor <= $to; $floor++) {
-                for ($unit = 1; $unit <= $perFloor; $unit++) {
-                    $names[] = $prefix.($floor === 0 ? '' : $floor).str_pad((string) $unit, 2, '0', STR_PAD_LEFT);
-                }
-            }
-
-            return $names;
-        }
-
-        $start = (int) ($spec['start'] ?? 1);
-        $count = (int) ($spec['count'] ?? 0);
-        $digits = (int) ($spec['digits'] ?? 1);
-
         if ($count < 1 || $count > self::MAX) {
             throw new InvalidArgumentException('Add between 1 and '.self::MAX.' units at a time.');
         }
 
-        return array_map(
-            fn (int $n): string => $prefix.str_pad((string) $n, max(1, $digits), '0', STR_PAD_LEFT),
-            range($start, $start + $count - 1),
-        );
+        $taken = array_flip(array_map(fn (string $n): string => mb_strtolower(trim($n)), $existing));
+        $plain = array_filter($existing, fn (string $n): bool => ctype_digit(trim($n)));
+        $n = $plain === [] ? 1 : max(array_map('intval', $plain)) + 1;
+        $numbers = [];
+
+        while (count($numbers) < $count) {
+            if (! isset($taken[(string) $n])) {
+                $numbers[] = (string) $n;
+            }
+
+            $n++;
+        }
+
+        return $numbers;
+    }
+
+    /** Whether another listing in the project already has this number (case ignored). */
+    public static function taken(?int $projectId, string $number, ?int $exceptId = null): bool
+    {
+        if ($projectId === null) {
+            return false;
+        }
+
+        return \App\Models\Property::query()
+            ->where('project_id', $projectId)
+            ->when($exceptId !== null, fn ($q) => $q->whereKeyNot($exceptId))
+            ->whereRaw('lower(unit_number) = ?', [mb_strtolower(trim($number))])
+            ->exists();
+    }
+
+    /** The name a new unit card gets: "House 12". */
+    public static function defaultName(string $typeLabel, string $number): string
+    {
+        return "{$typeLabel} {$number}";
     }
 }

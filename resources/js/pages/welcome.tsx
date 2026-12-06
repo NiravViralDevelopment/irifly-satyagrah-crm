@@ -118,7 +118,7 @@ export default function Welcome({
 
     return (
         <>
-            <Head title="CRM for builders and brokers">
+            <Head title="Real estate CRM for builders and brokers">
                 <meta
                     name="description"
                     content="Irifly is the real estate CRM for Indian builders, developers and brokers: every enquiry, follow-up and unit of every project in one place."
@@ -142,11 +142,15 @@ export default function Welcome({
                     }
                 >
                     <header className="relative z-10 mx-auto flex h-20 w-full max-w-content items-center justify-between gap-4 px-6 lg:px-8">
-                        <Link href="/" className="flex items-center gap-2.5">
-                            <span className="flex size-9 items-center justify-center rounded-md bg-white">
-                                <AppLogoIcon className="size-7" />
+                        <Link
+                            href="/"
+                            className="flex items-center gap-3"
+                            aria-label={`${name}, home`}
+                        >
+                            <span className="flex size-10 items-center justify-center rounded-lg bg-white shadow-[0_0_0_3px_rgba(18,196,161,0.25)]">
+                                <AppLogoIcon className="size-8" />
                             </span>
-                            <span className="text-lg font-semibold tracking-tight">
+                            <span className="text-xl font-semibold tracking-[-0.02em]">
                                 {name}
                             </span>
                         </Link>
@@ -195,14 +199,25 @@ export default function Welcome({
 
                     <div className="relative mx-auto grid w-full max-w-content items-center gap-10 px-6 pt-6 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:gap-6 lg:px-8 lg:pt-10 lg:pb-20">
                         <div className="max-w-xl">
-                            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-sm text-white/85">
-                                <Building2
-                                    className="size-4 text-shoal"
-                                    aria-hidden="true"
-                                />
-                                The CRM for builders, developers and brokers
-                            </p>
-                            <h1 className="mt-6 text-[2.75rem] leading-[1.02] font-semibold tracking-[-0.025em] sm:text-6xl lg:text-[4.25rem]">
+                            <div className="flex items-center gap-4 sm:gap-5">
+                                <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-white shadow-[0_0_0_6px_rgba(18,196,161,0.2),0_16px_48px_rgba(18,196,161,0.28)] sm:size-[5.5rem]">
+                                    <AppLogoIcon className="size-12 sm:size-[4.25rem]" />
+                                </span>
+                                <div>
+                                    <p className="text-[2.75rem] leading-none font-semibold tracking-[-0.035em] sm:text-[3.75rem]">
+                                        {name}
+                                    </p>
+                                    <p className="mt-2 flex items-center gap-1.5 text-sm text-white/80 sm:text-base">
+                                        <Building2
+                                            className="size-4 shrink-0 text-shoal"
+                                            aria-hidden="true"
+                                        />
+                                        Real estate CRM for builders, developers
+                                        and brokers
+                                    </p>
+                                </div>
+                            </div>
+                            <h1 className="mt-9 text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.025em] text-white/95 sm:text-5xl lg:text-[3.25rem]">
                                 Sell every unit.
                                 <br />
                                 Miss no buyer.

@@ -77,16 +77,23 @@ export function PageHeader({
 export function OwnerAvatar({
     initials,
     name,
+    avatar,
 }: {
     initials: string;
     name: string;
+    /** Profile photo URL; initials when there is none. */
+    avatar?: string | null;
 }) {
     return (
         <span
             title={name}
-            className="inline-flex size-6 items-center justify-center rounded-full bg-surface-sunken text-[11px] font-semibold text-ink"
+            className="inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-sunken text-[11px] font-semibold text-ink"
         >
-            <span aria-hidden="true">{initials}</span>
+            {avatar ? (
+                <img src={avatar} alt="" className="size-full object-cover" />
+            ) : (
+                <span aria-hidden="true">{initials}</span>
+            )}
             <span className="sr-only">{name}</span>
         </span>
     );

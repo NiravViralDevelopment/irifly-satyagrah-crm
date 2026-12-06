@@ -141,6 +141,7 @@ const columns: Column<Inquiry>[] = [
                 <OwnerAvatar
                     initials={i.assignee.initials}
                     name={i.assignee.name}
+                    avatar={i.assignee.avatar}
                 />
             ) : (
                 <span className="text-[13px] text-ink-muted">Unassigned</span>

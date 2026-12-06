@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $project_id
  * @property string $reference
  * @property string $name
+ * @property string|null $unit_number  the unit's number in its project, e.g. 12 or P2324
  * @property ListingType $listing_type
  * @property PropertyCategory $property_category
  * @property PropertyType $property_type
@@ -217,6 +218,7 @@ class Property extends Model
             $query->where(function (Builder $q) use ($term): void {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $term).'%';
                 $q->where('name', 'like', $like)
+                    ->orWhere('unit_number', 'like', $like)
                     ->orWhere('reference', 'like', $like)
                     ->orWhere('project_name', 'like', $like)
                     ->orWhere('locality', 'like', $like)
@@ -258,7 +260,8 @@ class Property extends Model
             'price_low' => $query->orderBy('price')->latest('id'),
             'price_high' => $query->orderByDesc('price')->latest('id'),
             // Unit numbers in order: B2 before B10.
-            'unit' => $query->orderByRaw('length(name)')->orderBy('name')->orderBy('id'),
+            'unit' => $query->orderByRaw('unit_number is null')->orderByRaw('length(unit_number)')->orderBy('unit_number')
+                ->orderByRaw('length(name)')->orderBy('name')->orderBy('id'),
             'area' => $query->orderByRaw('area_sq_ft is null')->orderByDesc('area_sq_ft')->latest('id'),
             default => $query->latest()->latest('id'),
         };

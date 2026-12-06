@@ -21,6 +21,7 @@ use App\Http\Controllers\Properties\PropertyController;
 use App\Http\Controllers\Properties\PropertyCsvController;
 use App\Http\Controllers\Properties\PropertyImageController;
 use App\Http\Controllers\Properties\PropertyNameController;
+use App\Http\Controllers\Properties\PropertyNumberController;
 use App\Http\Controllers\Properties\PropertyStatusController;
 use App\Http\Controllers\Leads\LeadActivityController;
 use App\Http\Controllers\Leads\LeadAssignmentController;
@@ -112,6 +113,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::resource('properties', PropertyController::class)->except(['create', 'edit'])->where(['property' => '[0-9]+']);
             Route::patch('properties/{property}/status', PropertyStatusController::class)->whereNumber('property')->name('properties.status');
             Route::patch('properties/{property}/name', PropertyNameController::class)->whereNumber('property')->name('properties.rename');
+            Route::patch('properties/{property}/number', PropertyNumberController::class)->whereNumber('property')->name('properties.number');
             Route::post('properties/{property}/activities', PropertyActivityController::class)->whereNumber('property')->name('properties.activities.store');
             Route::scopeBindings()->group(function (): void {
                 Route::post('properties/{property}/images', [PropertyImageController::class, 'store'])

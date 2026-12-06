@@ -138,9 +138,8 @@ export type Project = {
     units: {
         type: string | null;
         typeLabel: string | null;
-        scheme: 'sequence' | 'floor' | null;
-        prefix: string | null;
-        digits: number | null;
+        /** The number the next new unit card gets. */
+        next: string;
     };
     status: Option & { tone: Tone };
     locality: string | null;
@@ -156,7 +155,12 @@ export type Project = {
         leads: number;
         inquiries: number;
     };
-    members: { id: number; name: string; initials: string }[];
+    members: {
+        id: number;
+        name: string;
+        initials: string;
+        avatar?: string | null;
+    }[];
 };
 
 export type AuditEntry = {
@@ -197,6 +201,8 @@ export type ReceiptProps = {
 export type SharedGroup = {
     id: number;
     name: string;
+    /** The group's logo URL, or null. */
+    logo: string | null;
     plan: { code: string; name: string } | null;
     modules: ModuleValue[];
     subscription: SubscriptionState;

@@ -141,6 +141,28 @@ export function PropertyFormSheet({
                                     />
                                 </Field>
                                 <Field
+                                    label="Unit number"
+                                    htmlFor="property-unit-number"
+                                    error={errors.unit_number}
+                                    hint="Its number in the project, such as 12 or P2324."
+                                    optional
+                                >
+                                    <Input
+                                        id="property-unit-number"
+                                        name="unit_number"
+                                        maxLength={30}
+                                        autoComplete="off"
+                                        defaultValue={
+                                            property?.unitNumber ?? ''
+                                        }
+                                        aria-invalid={
+                                            errors.unit_number
+                                                ? true
+                                                : undefined
+                                        }
+                                    />
+                                </Field>
+                                <Field
                                     label="Offered"
                                     htmlFor="property-listing"
                                     error={errors.listing_type}

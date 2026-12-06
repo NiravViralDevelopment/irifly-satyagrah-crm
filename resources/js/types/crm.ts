@@ -27,6 +27,8 @@ export type Agent = {
     name: string;
     initials: string;
     role: string | null;
+    /** Profile photo URL, or null. */
+    avatar?: string | null;
 };
 
 export type Lead = {
@@ -204,6 +206,7 @@ export type TeamMember = {
     email: string;
     phone: string | null;
     initials: string;
+    avatar?: string | null;
     role: Option | null;
     isActive: boolean;
     isYou: boolean;
@@ -349,6 +352,8 @@ export type Property = {
     id: number;
     reference: string;
     name: string;
+    /** The unit's number in its project, e.g. "12" or "P2324". */
+    unitNumber: string | null;
     project: { id: number; name: string } | null;
     listingType: {
         value: 'sell' | 'rent' | 'lease';

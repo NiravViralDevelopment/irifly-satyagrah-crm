@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Actions\StoreProfileImage;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -32,12 +34,14 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int|null $company_id
  * @property UserRole|null $role
  * @property string|null $phone
+ * @property string|null $avatar_path
+ * @property-read string|null $avatar  the profile photo's URL
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'avatar_path'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @var array<string, mixed> Per-request lookups, not saved. */
@@ -45,6 +49,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /** The profile photo's URL travels with the user to every page (Inertia's auth.user.avatar). */
+    protected $appends = ['avatar'];
+
+    /** @return Attribute<string|null, never> */
+    protected function avatar(): Attribute
+    {
+        return Attribute::get(fn (): ?string => StoreProfileImage::url($this->avatar_path));
+    }
 
     /** Matches the column default, so new models are active before they are reloaded. */
     protected $attributes = [
