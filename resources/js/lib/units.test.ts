@@ -44,4 +44,16 @@ describe('unit numbers', () => {
         expect(previewUnits(spec)).toBe('P101, P102, P103 … P3104');
         expect(unitCount({ ...spec, floorTo: 0 })).toBe(0);
     });
+
+    it('leaves the floor out on the ground floor', () => {
+        const ground = {
+            scheme: 'floor',
+            prefix: 'G',
+            floorFrom: 0,
+            floorTo: 1,
+            perFloor: 2,
+        } as const;
+
+        expect(previewUnits(ground, 4)).toBe('G01, G02, G101, G102');
+    });
 });

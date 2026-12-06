@@ -231,28 +231,28 @@ Commit `composer.lock` and `package-lock.json`. They are created by the first in
 
 ## Where things live
 
-| Path                                       | What                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------ |
-| `resources/css/app.css`                    | Irifly tokens (light and dark) and their mapping to shadcn/ui variables  |
-| `app/Http/Controllers/Leads/`              | Lead pages, status, assignment, follow-ups, notes, bulk actions, CSV     |
-| `app/Actions/Leads/`                       | Lead business rules: save, change status, assign, import                 |
-| `app/Policies/LeadPolicy.php`              | Who may see and change which leads                                       |
-| `app/Models/Concerns/BelongsToCompany.php` | Keeps every query inside the user's group                                |
-| `app/Models/Concerns/BelongsToProject.php` | Project filter and per-person project limits                             |
-| `app/Http/Controllers/Admin/`              | Platform console: groups, payments, plans, settings, admins, audit log   |
-| `app/Http/Controllers/Account/`            | A group's Subscription and Projects pages                                |
-| `app/Actions/Platform/`                    | Create group, request, submit, verify and apply payments                 |
-| `app/Support/Subscription.php`             | Awaiting payment, active, grace, expired: who may use the CRM            |
-| `app/Http/Middleware/RequireModule.php`    | Locks modules outside the group's plan                                   |
-| `tests/Feature/Platform/`                  | Tests for the console, subscriptions and projects                        |
-| `resources/js/pages/admin/`                | Platform console pages                                                   |
-| `tests/Feature/Leads/`                     | Automated tests for Lead Management                                      |
-| `resources/js/pages/leads/`                | Leads list and lead page                                                 |
-| `resources/js/lib/format.ts`               | Indian money, date and phone formatting                                  |
-| `resources/js/components/ui/`              | shadcn/ui primitives (restyled in step F2)                               |
-| `resources/js/layouts/`                    | App, auth and settings layouts (rebuilt in step F3)                      |
-| `resources/js/pages/`                      | Inertia pages                                                            |
-| `public/images/irifly-mark.png`            | The logo                                                                 |
+| Path                                       | What                                                                    |
+| ------------------------------------------ | ----------------------------------------------------------------------- |
+| `resources/css/app.css`                    | Irifly tokens (light and dark) and their mapping to shadcn/ui variables |
+| `app/Http/Controllers/Leads/`              | Lead pages, status, assignment, follow-ups, notes, bulk actions, CSV    |
+| `app/Actions/Leads/`                       | Lead business rules: save, change status, assign, import                |
+| `app/Policies/LeadPolicy.php`              | Who may see and change which leads                                      |
+| `app/Models/Concerns/BelongsToCompany.php` | Keeps every query inside the user's group                               |
+| `app/Models/Concerns/BelongsToProject.php` | Project filter and per-person project limits                            |
+| `app/Http/Controllers/Admin/`              | Platform console: groups, payments, plans, settings, admins, audit log  |
+| `app/Http/Controllers/Account/`            | A group's Subscription and Projects pages                               |
+| `app/Actions/Platform/`                    | Create group, request, submit, verify and apply payments                |
+| `app/Support/Subscription.php`             | Awaiting payment, active, grace, expired: who may use the CRM           |
+| `app/Http/Middleware/RequireModule.php`    | Locks modules outside the group's plan                                  |
+| `tests/Feature/Platform/`                  | Tests for the console, subscriptions and projects                       |
+| `resources/js/pages/admin/`                | Platform console pages                                                  |
+| `tests/Feature/Leads/`                     | Automated tests for Lead Management                                     |
+| `resources/js/pages/leads/`                | Leads list and lead page                                                |
+| `resources/js/lib/format.ts`               | Indian money, date and phone formatting                                 |
+| `resources/js/components/ui/`              | shadcn/ui primitives (restyled in step F2)                              |
+| `resources/js/layouts/`                    | App, auth and settings layouts (rebuilt in step F3)                     |
+| `resources/js/pages/`                      | Inertia pages                                                           |
+| `public/images/irifly-mark.png`            | The logo                                                                |
 
 ## Design rules
 

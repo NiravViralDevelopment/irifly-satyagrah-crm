@@ -315,9 +315,11 @@ class LeadManagementTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->get(route('leads.index'))->assertOk();
+        // The new group has no paid plan yet, so the owner is sent to Subscription to pay.
+        $this->actingAs($user)->get(route('leads.index'))->assertRedirect(route('subscription.index'));
 
         $this->assertNotNull($user->fresh()->company_id);
         $this->assertSame(UserRole::Owner, $user->fresh()->role);
+        $this->assertSame(\App\Enums\GroupStatus::Pending, $user->fresh()->company->status);
     }
 }

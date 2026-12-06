@@ -8,6 +8,7 @@ use InvalidArgumentException;
  * Unit numbers for a project, as builders write them:
  *  - in a sequence: prefix B, start 1, 3 digits -> B001, B002, B003
  *  - by floor: prefix P, floors 1 to 31, 4 a floor -> P101, P102 ... P3104
+ *    (the ground floor, 0, leaves the floor out: prefix G gives G01, G02)
  * Mirrors resources/js/lib/units.ts so the preview matches what is created.
  */
 final class UnitNumbers
@@ -35,7 +36,7 @@ final class UnitNumbers
 
             for ($floor = $from; $floor <= $to; $floor++) {
                 for ($unit = 1; $unit <= $perFloor; $unit++) {
-                    $names[] = $prefix.$floor.str_pad((string) $unit, 2, '0', STR_PAD_LEFT);
+                    $names[] = $prefix.($floor === 0 ? '' : $floor).str_pad((string) $unit, 2, '0', STR_PAD_LEFT);
                 }
             }
 

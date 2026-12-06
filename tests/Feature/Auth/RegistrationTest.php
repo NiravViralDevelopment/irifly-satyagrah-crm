@@ -54,7 +54,8 @@ class RegistrationTest extends TestCase
         $this->assertSame('Patel Properties', $user->company->name);
         $this->assertSame(\App\Enums\UserRole::Owner, $user->role);
 
-        // No free trial: the new owner pays before using the CRM.
+        // No free trial: once the email is verified, the new owner pays before using the CRM.
+        $user->markEmailAsVerified();
         $this->assertSame(\App\Enums\GroupStatus::Pending, $user->company->status);
         $this->actingAs($user)->get(route('leads.index'))->assertRedirect(route('subscription.index'));
         $this->actingAs($user)->get(route('subscription.index'))->assertOk();

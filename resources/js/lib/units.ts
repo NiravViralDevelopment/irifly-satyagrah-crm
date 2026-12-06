@@ -3,6 +3,7 @@
  * app/Support/UnitNumbers.php so the preview shows exactly what is created.
  *  - in a sequence: prefix B, start 1, 3 digits gives B001, B002, B003
  *  - by floor: prefix P, floors 1 to 31, 4 a floor gives P101 ... P3104
+ *    (the ground floor, 0, leaves the floor out: prefix G gives G01, G02)
  */
 export const MAX_UNITS = 1000;
 
@@ -44,7 +45,7 @@ export function unitAt(spec: UnitSpec, index: number): string {
         const floor = spec.floorFrom + Math.floor(index / spec.perFloor);
         const unit = (index % spec.perFloor) + 1;
 
-        return `${prefix}${floor}${pad(unit, 2)}`;
+        return `${prefix}${floor === 0 ? '' : floor}${pad(unit, 2)}`;
     }
 
     return `${prefix}${pad(spec.start + index, spec.digits)}`;
