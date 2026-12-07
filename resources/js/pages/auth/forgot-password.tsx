@@ -1,4 +1,3 @@
-// Components
 import { Form, Head } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import InputError from '@/components/input-error';
@@ -7,8 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { login } from '@/routes';
-import { email } from '@/routes/password';
+import { send } from '@/routes/password/code';
 
+/** Step one of a forgotten password: ask where to send the code. */
 export default function ForgotPassword({ status }: { status?: string }) {
     return (
         <>
@@ -21,7 +21,12 @@ export default function ForgotPassword({ status }: { status?: string }) {
             )}
 
             <div className="space-y-6">
-                <Form {...email.form()}>
+                <p className="text-sm text-muted-foreground">
+                    Type the email you sign in with. We will send you a
+                    six-digit code to set a new password.
+                </p>
+
+                <Form {...send.form()}>
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
@@ -30,7 +35,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     id="email"
                                     type="email"
                                     name="email"
-                                    autoComplete="off"
+                                    autoComplete="username"
                                     autoFocus
                                     placeholder="email@example.com"
                                 />
@@ -47,7 +52,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     {processing && (
                                         <LoaderCircle className="h-4 w-4 animate-spin" />
                                     )}
-                                    Email password reset link
+                                    Send the code
                                 </Button>
                             </div>
                         </>
@@ -62,8 +67,3 @@ export default function ForgotPassword({ status }: { status?: string }) {
         </>
     );
 }
-
-ForgotPassword.layout = {
-    title: 'Forgot password',
-    description: 'Enter your email to receive a password reset link',
-};

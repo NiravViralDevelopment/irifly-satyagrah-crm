@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\StoreProfileImage;
 use App\Enums\BillingCycle;
 use App\Enums\GroupStatus;
 use App\Enums\Module;
@@ -42,7 +43,7 @@ class Company extends Model
     /** The group's logo, or null. */
     public function logoUrl(): ?string
     {
-        return \App\Actions\StoreProfileImage::url($this->logo_path);
+        return StoreProfileImage::url($this->logo_path);
     }
 
     /** @use HasFactory<CompanyFactory> */

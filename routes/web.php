@@ -1,37 +1,5 @@
 <?php
 
-use App\Http\Controllers\Customers\CustomerActivityController;
-use App\Http\Controllers\Customers\CustomerAssignmentController;
-use App\Http\Controllers\Customers\CustomerBulkController;
-use App\Http\Controllers\Customers\CustomerController;
-use App\Http\Controllers\Customers\CustomerCsvController;
-use App\Http\Controllers\Customers\CustomerRequirementController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FollowUps\FollowUpController;
-use App\Http\Controllers\Tasks\TaskController;
-use App\Http\Controllers\Inquiries\InquiryActivityController;
-use App\Http\Controllers\Inquiries\InquiryBulkController;
-use App\Http\Controllers\Inquiries\InquiryController;
-use App\Http\Controllers\Inquiries\InquiryCsvController;
-use App\Http\Controllers\Inquiries\InquiryRequirementController;
-use App\Http\Controllers\Inquiries\InquiryStatusController;
-use App\Http\Controllers\Properties\PropertyActivityController;
-use App\Http\Controllers\Properties\PropertyBulkController;
-use App\Http\Controllers\Properties\PropertyController;
-use App\Http\Controllers\Properties\PropertyCsvController;
-use App\Http\Controllers\Properties\PropertyImageController;
-use App\Http\Controllers\Properties\PropertyNameController;
-use App\Http\Controllers\Properties\PropertyNumberController;
-use App\Http\Controllers\Properties\PropertyStatusController;
-use App\Http\Controllers\Leads\LeadActivityController;
-use App\Http\Controllers\Leads\LeadAssignmentController;
-use App\Http\Controllers\Leads\LeadBulkController;
-use App\Http\Controllers\Leads\LeadController;
-use App\Http\Controllers\Leads\LeadConversionController;
-use App\Http\Controllers\Leads\LeadCsvController;
-use App\Http\Controllers\Leads\LeadFollowUpController;
-use App\Http\Controllers\Leads\LeadBoardController;
-use App\Http\Controllers\Leads\LeadStatusController;
 use App\Http\Controllers\Account\ProjectController;
 use App\Http\Controllers\Account\SubscriptionController;
 use App\Http\Controllers\Admin\AdminDashboardController;
@@ -44,14 +12,59 @@ use App\Http\Controllers\Admin\GroupPeopleController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Auth\PasswordCodeController;
 use App\Http\Controllers\ComingSoonController;
-use App\Http\Controllers\WelcomeController;
+use App\Http\Controllers\Customers\CustomerActivityController;
+use App\Http\Controllers\Customers\CustomerAssignmentController;
+use App\Http\Controllers\Customers\CustomerBulkController;
+use App\Http\Controllers\Customers\CustomerController;
+use App\Http\Controllers\Customers\CustomerCsvController;
+use App\Http\Controllers\Customers\CustomerRequirementController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FollowUps\FollowUpController;
+use App\Http\Controllers\Inquiries\InquiryActivityController;
+use App\Http\Controllers\Inquiries\InquiryBulkController;
+use App\Http\Controllers\Inquiries\InquiryController;
+use App\Http\Controllers\Inquiries\InquiryCsvController;
+use App\Http\Controllers\Inquiries\InquiryRequirementController;
+use App\Http\Controllers\Inquiries\InquiryStatusController;
+use App\Http\Controllers\Leads\LeadActivityController;
+use App\Http\Controllers\Leads\LeadAssignmentController;
+use App\Http\Controllers\Leads\LeadBoardController;
+use App\Http\Controllers\Leads\LeadBulkController;
+use App\Http\Controllers\Leads\LeadController;
+use App\Http\Controllers\Leads\LeadConversionController;
+use App\Http\Controllers\Leads\LeadCsvController;
+use App\Http\Controllers\Leads\LeadFollowUpController;
+use App\Http\Controllers\Leads\LeadStatusController;
+use App\Http\Controllers\Properties\PropertyActivityController;
+use App\Http\Controllers\Properties\PropertyBulkController;
+use App\Http\Controllers\Properties\PropertyController;
+use App\Http\Controllers\Properties\PropertyCsvController;
+use App\Http\Controllers\Properties\PropertyImageController;
+use App\Http\Controllers\Properties\PropertyNameController;
+use App\Http\Controllers\Properties\PropertyNumberController;
+use App\Http\Controllers\Properties\PropertyStatusController;
+use App\Http\Controllers\Tasks\TaskController;
 use App\Http\Controllers\Team\TeamController;
+use App\Http\Controllers\WelcomeController;
 use App\Http\Middleware\EnsureUserHasCompany;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [WelcomeController::class, 'show'])->name('home');
 Route::post('/demo', [WelcomeController::class, 'demo'])->middleware('throttle:5,1')->name('demo.store');
+
+/*
+| Forgotten password, by a six-digit code sent to the person's email.
+| Fortify's own link routes stay in place as a fallback.
+*/
+Route::middleware('guest')->group(function (): void {
+    Route::post('forgot-password/code', [PasswordCodeController::class, 'send'])
+        ->middleware('throttle:5,10')->name('password.code.send');
+    Route::get('forgot-password/code', [PasswordCodeController::class, 'form'])->name('password.code.form');
+    Route::post('forgot-password/reset', [PasswordCodeController::class, 'reset'])
+        ->middleware('throttle:10,10')->name('password.code.reset');
+});
 
 /*
 | Group (tenant) area. Everyone here belongs to a group; platform admins are sent to /admin.

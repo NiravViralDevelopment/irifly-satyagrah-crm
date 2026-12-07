@@ -2,18 +2,18 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Projects\GenerateUnits;
+use App\Enums\CustomerType;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
+use App\Enums\PropertyStatus;
+use App\Enums\PropertyType;
 use App\Models\Company;
+use App\Models\Customer;
+use App\Models\FollowUp;
 use App\Models\Inquiry;
 use App\Models\Lead;
 use App\Models\Project;
-use App\Actions\Projects\GenerateUnits;
-use App\Enums\CustomerType;
-use App\Enums\PropertyStatus;
-use App\Enums\PropertyType;
-use App\Models\Customer;
-use App\Models\FollowUp;
 use App\Models\Property;
 use App\Models\Task;
 use App\Models\User;

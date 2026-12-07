@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Middleware\EnsureSubscriptionActive;
+use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequireModule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,9 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->alias([
-            'super-admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
-            'subscription' => \App\Http\Middleware\EnsureSubscriptionActive::class,
-            'module' => \App\Http\Middleware\RequireModule::class,
+            'super-admin' => EnsureSuperAdmin::class,
+            'subscription' => EnsureSubscriptionActive::class,
+            'module' => RequireModule::class,
         ]);
 
         $middleware->web(append: [

@@ -26,8 +26,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $project_id
  * @property CustomerType $type
  * @property string $name
- * @property string $mobile  E.164
- * @property string|null $alternate_mobile  E.164
+ * @property string $mobile E.164
+ * @property string|null $alternate_mobile E.164
  * @property string|null $email
  * @property PreferredContact $preferred_contact
  * @property string|null $address

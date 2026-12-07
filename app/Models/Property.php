@@ -31,14 +31,14 @@ use Illuminate\Support\Carbon;
  * @property int|null $project_id
  * @property string $reference
  * @property string $name
- * @property string|null $unit_number  the unit's number in its project, e.g. 12 or P2324
+ * @property string|null $unit_number the unit's number in its project, e.g. 12 or P2324
  * @property ListingType $listing_type
  * @property PropertyCategory $property_category
  * @property PropertyType $property_type
  * @property PropertyStatus $status
- * @property int $price  paise; per month for rent and lease
+ * @property int $price paise; per month for rent and lease
  * @property bool $price_negotiable
- * @property int|null $deposit  paise
+ * @property int|null $deposit paise
  * @property string|null $area
  * @property AreaUnit $area_unit
  * @property int|null $area_sq_ft

@@ -2,6 +2,10 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\GroupStatus;
+use App\Enums\UserRole;
+use App\Models\User;
+use App\Support\Platform;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -17,7 +21,7 @@ class RegistrationTest extends TestCase
         $this->skipUnlessFortifyHas(Features::registration());
 
         // Self sign-up is off unless Irifly switches it on in the console.
-        \App\Support\Platform::set(['allow_signups' => 1]);
+        Platform::set(['allow_signups' => 1]);
     }
 
     public function test_registration_screen_can_be_rendered()
@@ -50,13 +54,13 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        $user = \App\Models\User::query()->where('email', 'asha@example.com')->sole();
+        $user = User::query()->where('email', 'asha@example.com')->sole();
         $this->assertSame('Patel Properties', $user->company->name);
-        $this->assertSame(\App\Enums\UserRole::Owner, $user->role);
+        $this->assertSame(UserRole::Owner, $user->role);
 
         // No free trial: once the email is verified, the new owner pays before using the CRM.
         $user->markEmailAsVerified();
-        $this->assertSame(\App\Enums\GroupStatus::Pending, $user->company->status);
+        $this->assertSame(GroupStatus::Pending, $user->company->status);
         $this->actingAs($user)->get(route('leads.index'))->assertRedirect(route('subscription.index'));
         $this->actingAs($user)->get(route('subscription.index'))->assertOk();
     }

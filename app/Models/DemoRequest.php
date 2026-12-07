@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property string $name
- * @property string $mobile  E.164, +91XXXXXXXXXX
+ * @property string $mobile E.164, +91XXXXXXXXXX
  * @property string|null $email
  * @property string|null $business
  * @property string|null $city

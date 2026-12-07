@@ -6,13 +6,12 @@ use App\Enums\ActivityType;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use App\Enums\PropertyCategory;
-use App\Models\Lead;
 use App\Models\User;
+use App\Support\CurrentProject;
 use App\Support\IndianInput;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use SplFileObject;
-use App\Support\CurrentProject;
 
 /**
  * Reads a CSV of leads (the template from LeadCsvController::COLUMNS), skips

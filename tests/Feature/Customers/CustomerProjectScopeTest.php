@@ -25,7 +25,6 @@ class CustomerProjectScopeTest extends TestCase
         Customer::factory()->create(['company_id' => $company->id, 'name' => 'In A'])->forceFill(['project_id' => $a->id])->save();
         Customer::factory()->create(['company_id' => $company->id, 'name' => 'In B'])->forceFill(['project_id' => $b->id])->save();
 
-
         $this->actingAs($owner)->get(route('customers.index'))
             ->assertInertia(fn (Assert $page) => $page->where('customers.meta.total', 2));
 

@@ -8,12 +8,12 @@ use App\Http\Presenters\LeadPresenter;
 use App\Http\Presenters\PropertyPresenter;
 use App\Models\Lead;
 use App\Support\CurrentCompany;
+use App\Support\CurrentProject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Support\CurrentProject;
 
 /**
  * The pipeline as a board: one column per status. Cards are dragged between

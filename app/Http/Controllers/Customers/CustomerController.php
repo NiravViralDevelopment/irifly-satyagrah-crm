@@ -9,9 +9,11 @@ use App\Enums\LeadSource;
 use App\Enums\RequirementStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\CustomerPresenter;
+use App\Http\Presenters\FollowUpPresenter;
 use App\Http\Presenters\InquiryPresenter;
 use App\Http\Presenters\LeadPresenter;
 use App\Http\Presenters\PropertyPresenter;
+use App\Http\Presenters\TaskPresenter;
 use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
 use App\Models\CustomerActivity;
@@ -27,8 +29,6 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Http\Presenters\FollowUpPresenter;
-use App\Http\Presenters\TaskPresenter;
 
 /**
  * Customer management (module 3): buyer, seller, investor, tenant and landlord profiles.

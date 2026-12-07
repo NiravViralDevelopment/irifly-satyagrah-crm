@@ -325,3 +325,14 @@ The Irifly design system is the source of truth for colour, type, spacing and co
 
 - `ProjectSeeder` now generates one unit card per unit of each sample project (Skyline Heights 88 flats, Lakeview Towers 120 flats, Palm Grove 24 villas), priced and sized, with two renumbered to a builder's own scheme (A-101, A-102) and four already sold or booked to sample buyers.
 - It skips a project that already has units, so re-running it adds nothing.
+
+## m20 — Forgotten password by email code
+
+- `/forgot-password` now sends a six-digit code instead of a link. The code is hashed, lives 15 minutes, survives five wrong guesses, and asking again replaces it.
+- New page `auth/reset-password-code` takes the code and the new password, then signs the person in.
+- The answer never says whether an email has an account, so the page cannot be used to find accounts. Inactive accounts get nothing.
+- Throttled: 5 code requests and 10 reset attempts per 10 minutes per IP.
+- Table `password_codes` (migration `2026_12_07_150000`). Fortify's reset-link routes stay as a fallback.
+- Needs working SMTP in `.env`. With `MAIL_MAILER=log` the code only lands in `storage/logs/laravel.log`.
+
+Changing someone's password as a super admin was already there: Admin, Groups, open the group, the people table, row menu, "Set a new password".

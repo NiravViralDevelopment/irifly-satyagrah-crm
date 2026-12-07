@@ -2,14 +2,14 @@
 
 namespace App\Actions\Fortify;
 
+use App\Actions\Platform\StartGroup;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\UserRole;
-use App\Actions\Platform\StartGroup;
 use App\Models\User;
+use App\Support\Platform;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use App\Support\Platform;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 

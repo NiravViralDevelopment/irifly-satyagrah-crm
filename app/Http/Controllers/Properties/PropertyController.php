@@ -13,6 +13,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Presenters\InquiryPresenter;
 use App\Http\Presenters\LeadPresenter;
 use App\Http\Presenters\PropertyPresenter;
+use App\Http\Presenters\TaskPresenter;
 use App\Http\Requests\PropertyRequest;
 use App\Models\Customer;
 use App\Models\Inquiry;
@@ -21,6 +22,7 @@ use App\Models\Property;
 use App\Models\PropertyActivity;
 use App\Models\PropertyImage;
 use App\Models\User;
+use App\Support\CurrentProject;
 use App\Support\IndianInput;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,8 +31,6 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Support\CurrentProject;
-use App\Http\Presenters\TaskPresenter;
 
 /**
  * Property management (module 4): listings for sale, rent and lease.

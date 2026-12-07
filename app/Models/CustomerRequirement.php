@@ -23,10 +23,10 @@ use Illuminate\Support\Carbon;
  * @property PropertyCategory|null $property_category
  * @property PropertyType|null $property_type
  * @property int|null $bedrooms
- * @property int|null $budget_from  paise
- * @property int|null $budget_to  paise
- * @property int|null $area_from  sq ft
- * @property int|null $area_to  sq ft
+ * @property int|null $budget_from paise
+ * @property int|null $budget_to paise
+ * @property int|null $area_from sq ft
+ * @property int|null $area_to sq ft
  * @property string|null $locations
  * @property RequirementTimeline|null $timeline
  * @property bool|null $loan_required

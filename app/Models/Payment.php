@@ -21,8 +21,8 @@ use Illuminate\Support\Carbon;
  * @property string $plan_name
  * @property BillingCycle $billing_cycle
  * @property int $months
- * @property int $amount  paise
- * @property int $total  paise, the same as the amount
+ * @property int $amount paise
+ * @property int $total paise, the same as the amount
  * @property PaymentMethod $method
  * @property PaymentStatus $status
  * @property string|null $transaction_reference

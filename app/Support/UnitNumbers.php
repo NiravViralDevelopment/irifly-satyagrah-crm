@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Property;
 use InvalidArgumentException;
 
 /**
@@ -46,7 +47,7 @@ final class UnitNumbers
             return false;
         }
 
-        return \App\Models\Property::query()
+        return Property::query()
             ->where('project_id', $projectId)
             ->when($exceptId !== null, fn ($q) => $q->whereKeyNot($exceptId))
             ->whereRaw('lower(unit_number) = ?', [mb_strtolower(trim($number))])

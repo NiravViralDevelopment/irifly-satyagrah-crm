@@ -10,8 +10,8 @@ use App\Enums\PropertyType;
 use App\Enums\RequirementIntent;
 use App\Models\Inquiry;
 use App\Models\InquiryActivity;
-use Carbon\CarbonInterface;
 use App\Support\ProjectNames;
+use Carbon\CarbonInterface;
 
 /**
  * Shapes inquiries for the React pages (resources/js/types/crm.ts).
