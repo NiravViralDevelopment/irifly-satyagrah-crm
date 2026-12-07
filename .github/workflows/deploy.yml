@@ -1,0 +1,76 @@
+name: deploy
+
+# Builds the front end and ships it to the live site on every push to main.
+# Needs three repository secrets: SSH_KEY, SSH_HOST, SSH_USER.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install PHP packages
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      # The build generates typed routes, so artisan has to boot. No database is touched.
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Build the front end
+        run: |
+          npm ci
+          npm run build
+
+      - name: Open an SSH connection to the server
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p 65002 -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Upload the built front end
+        run: |
+          rsync -az --delete \
+            -e "ssh -p 65002 -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
+            public/build/ \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/irifly/public/build/"
+
+      - name: Pull the code and run migrations
+        run: |
+          ssh -p 65002 -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" 'bash ~/deploy.sh'
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
