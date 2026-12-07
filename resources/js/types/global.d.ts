@@ -17,6 +17,8 @@ declare module '@inertiajs/core' {
             projectScope: SharedProjects;
             admin: { pendingPayments: number; newDemos: number } | null;
             signupsOpen: boolean;
+            /** A photo for the sign-in pages, when one is in public/images. */
+            loginImage: string | null;
             followUpsDue: number;
             tasksDue: number;
             sidebarOpen: boolean;

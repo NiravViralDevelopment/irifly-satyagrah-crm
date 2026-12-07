@@ -66,6 +66,8 @@ class HandleInertiaRequests extends Middleware
                 ? TaskController::dueCount($request->user())
                 : 0,
             'signupsOpen' => fn (): bool => Platform::signupsOpen(),
+            // Drop a licensed photo at public/images/login-hero.jpg to show it beside the sign-in form.
+            'loginImage' => fn (): ?string => $request->user() === null && is_file(public_path('images/login-hero.jpg')) ? '/images/login-hero.jpg' : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

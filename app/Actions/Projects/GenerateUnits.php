@@ -53,7 +53,8 @@ final class GenerateUnits
                     'bedrooms' => null,
                     'project_id' => $project->id,
                     'project_name' => $project->name,
-                    'locality' => $project->locality,
+                    // A listing needs a locality and a project's is optional: fall back to its city, then its name.
+                    'locality' => $project->locality ?: ($project->city ?: $project->name),
                     'city' => $project->city,
                     'address' => $project->address,
                     'rera_number' => $project->rera_number,

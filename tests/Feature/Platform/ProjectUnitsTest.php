@@ -120,6 +120,22 @@ class ProjectUnitsTest extends TestCase
         $this->assertSame('1', $one->fresh()->unit_number);
     }
 
+    public function test_units_are_created_for_a_project_without_a_locality(): void
+    {
+        $this->actingAs($this->owner)->post(route('projects.store'), $this->project([
+            'locality' => '', 'city' => '', 'unit_type' => 'house', 'unit_count' => 3,
+        ]))->assertSessionHasNoErrors();
+
+        $units = Property::query()->orderBy('id')->get();
+        $this->assertCount(3, $units);
+        $this->assertSame('Bhavya Bungalows', $units->first()->locality);
+
+        Project::query()->firstOrFail()->update(['city' => 'Ahmedabad']);
+        $this->actingAs($this->owner)->post(route('projects.units', Project::query()->firstOrFail()), ['unit_type' => 'house', 'unit_count' => 1])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('Ahmedabad', Property::query()->latest('id')->first()->locality);
+    }
+
     public function test_a_project_can_be_added_without_units(): void
     {
         $this->actingAs($this->owner)->post(route('projects.store'), $this->project())->assertSessionHasNoErrors();

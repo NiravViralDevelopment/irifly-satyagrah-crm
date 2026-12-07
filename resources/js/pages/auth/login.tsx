@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -22,6 +22,8 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword }: Props) {
+    const { signupsOpen } = usePage().props;
+
     return (
         <>
             <Head title="Log in" />
@@ -88,7 +90,8 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-4 w-full"
+                                size="lg"
+                                className="mt-2 w-full"
                                 tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"
@@ -99,12 +102,21 @@ export default function Login({ status, canResetPassword }: Props) {
                         </div>
 
                         {/* @chisel-registration */}
-                        <div className="text-center text-sm text-muted-foreground">
-                            Don't have an account?{' '}
-                            <TextLink href={register()} tabIndex={5}>
-                                Sign up
-                            </TextLink>
-                        </div>
+                        {signupsOpen ? (
+                            <div className="text-center text-sm text-muted-foreground">
+                                Don't have an account?{' '}
+                                <TextLink href={register()} tabIndex={5}>
+                                    Sign up
+                                </TextLink>
+                            </div>
+                        ) : (
+                            <p className="text-center text-sm text-muted-foreground">
+                                New to Irifly?{' '}
+                                <TextLink href="/#demo" tabIndex={5}>
+                                    Book a demo
+                                </TextLink>
+                            </p>
+                        )}
                         {/* @end-chisel-registration */}
                     </>
                 )}
@@ -120,6 +132,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
+    title: 'Welcome back',
+    description: 'Sign in to your Irifly account.',
 };
