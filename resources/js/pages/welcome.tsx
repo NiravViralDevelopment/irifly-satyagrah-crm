@@ -608,6 +608,28 @@ export default function Welcome({
                         </nav>
                     </div>
                 </footer>
+
+                {contact.phone && (
+                    <a
+                        href={`${whatsappLink(contact.phone)}?text=${encodeURIComponent('Hi, I would like to know more about Irifly.')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Chat with us on WhatsApp"
+                        className="group fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-full bg-[#25D366] p-3.5 text-white shadow-lg shadow-black/25 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128C7E] sm:right-6 sm:bottom-6 sm:py-3 sm:pr-5 sm:pl-3.5"
+                    >
+                        <svg
+                            viewBox="0 0 32 32"
+                            className="size-7 shrink-0"
+                            fill="currentColor"
+                            aria-hidden="true"
+                        >
+                            <path d="M16.04 3C9.4 3 4 8.38 4 15.01c0 2.12.55 4.18 1.6 6L4 29l8.2-1.58a12 12 0 0 0 3.84.62C22.68 28.04 28 22.66 28 16.03 28 9.4 22.68 3 16.04 3Zm0 22.03c-1.2 0-2.38-.2-3.5-.6l-.5-.18-4.86.94.98-4.7-.2-.5a9.9 9.9 0 0 1-1.58-5.4c0-5.5 4.5-9.98 10.02-9.98 5.5 0 9.98 4.48 9.98 9.98 0 5.5-4.5 10.44-9.98 10.44Zm5.5-7.5c-.3-.16-1.78-.88-2.06-.98-.28-.1-.48-.16-.68.16-.2.3-.78.98-.96 1.18-.18.2-.36.22-.66.08-.3-.16-1.28-.48-2.44-1.5-.9-.8-1.5-1.8-1.68-2.1-.18-.3-.02-.46.14-.62.14-.14.3-.36.46-.54.16-.18.2-.3.3-.5.1-.2.06-.38-.02-.54-.08-.16-.68-1.64-.94-2.24-.24-.58-.5-.5-.68-.5h-.58c-.2 0-.54.08-.82.38-.28.3-1.06 1.04-1.06 2.54 0 1.5 1.1 2.96 1.24 3.16.16.2 2.16 3.3 5.24 4.62.74.32 1.3.5 1.76.64.74.24 1.4.2 1.94.12.6-.08 1.78-.72 2.04-1.42.24-.7.24-1.3.18-1.42-.08-.12-.28-.2-.58-.36Z" />
+                        </svg>
+                        <span className="hidden text-sm font-semibold sm:inline">
+                            Chat on WhatsApp
+                        </span>
+                    </a>
+                )}
             </div>
         </>
     );
