@@ -33,7 +33,7 @@ class InquiryRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $blank = fn (string $key) => $this->filled($key) ? $this->input($key) : null;
-        $timezone = $this->user()?->company?->timezone ?? 'Asia/Kolkata';
+        $timezone = $this->user()?->company->timezone ?? 'Asia/Kolkata';
 
         $this->merge([
             'name' => trim((string) $this->input('name')),

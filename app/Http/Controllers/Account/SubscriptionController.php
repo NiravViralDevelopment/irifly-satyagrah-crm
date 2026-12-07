@@ -69,7 +69,7 @@ class SubscriptionController extends Controller
             'billing_cycle' => ['required', Rule::enum(BillingCycle::class)],
         ]);
 
-        $plan = Plan::query()->findOrFail($data['plan_id']);
+        $plan = Plan::query()->findOrFail((int) $data['plan_id']);
         $cycle = BillingCycle::from($data['billing_cycle']);
 
         if ($plan->priceFor($cycle) === null) {

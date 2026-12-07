@@ -30,7 +30,7 @@ final class UnitNumbers
         $numbers = [];
 
         while (count($numbers) < $count) {
-            if (! isset($taken[(string) $n])) {
+            if (! array_key_exists((string) $n, $taken)) {
                 $numbers[] = (string) $n;
             }
 

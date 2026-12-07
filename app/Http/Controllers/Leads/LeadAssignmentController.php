@@ -27,7 +27,7 @@ class LeadAssignmentController extends Controller
             ],
         ], ['assigned_to.exists' => 'Choose an active member of your team.']);
 
-        $assignee = isset($data['assigned_to']) ? User::query()->teammatesOf($user)->findOrFail($data['assigned_to']) : null;
+        $assignee = isset($data['assigned_to']) ? User::query()->teammatesOf($user)->findOrFail((int) $data['assigned_to']) : null;
         $assign->handle($lead, $assignee, $user);
 
         $this->toast($assignee ? "Assigned to {$assignee->name}." : 'Lead unassigned.');

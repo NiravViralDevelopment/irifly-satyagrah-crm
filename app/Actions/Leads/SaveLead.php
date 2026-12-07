@@ -93,7 +93,7 @@ final class SaveLead
             }
 
             if (array_key_exists('assigned_to', $data) && $by->canManageLeads()) {
-                $assignee = $data['assigned_to'] ? User::query()->teammatesOf($by)->find($data['assigned_to']) : null;
+                $assignee = $data['assigned_to'] ? User::query()->teammatesOf($by)->find((int) $data['assigned_to']) : null;
                 $this->assign->handle($lead, $assignee, $by);
             }
 
@@ -116,7 +116,7 @@ final class SaveLead
 
         // A listing chosen without a description: describe the lead's interest with the listing.
         if (! empty($attributes['property_id']) && empty($attributes['interested_property'])) {
-            $property = Property::query()->find($attributes['property_id']);
+            $property = Property::query()->find((int) $attributes['property_id']);
 
             if ($property !== null) {
                 $attributes['interested_property'] = $property->name;

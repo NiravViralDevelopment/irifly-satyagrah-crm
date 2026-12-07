@@ -78,7 +78,7 @@ final class SaveProperty
             $assignTo = isset($data['assigned_to']) ? (int) $data['assigned_to'] : null;
 
             if (array_key_exists('assigned_to', $data) && $by->canManageLeads() && $property->assigned_to !== $assignTo) {
-                $assignee = $assignTo ? User::query()->teammatesOf($by)->find($assignTo) : null;
+                $assignee = $assignTo ? User::query()->teammatesOf($by)->find((int) $assignTo) : null;
                 $property->forceFill(['assigned_to' => $assignee?->id])->save();
                 $property->log(PropertyActivityType::Assigned, $by, null, ['to' => $assignee?->name, 'to_id' => $assignee?->id]);
             }

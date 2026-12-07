@@ -18,7 +18,7 @@ class SampleProjectsSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = (string) env('SAMPLE_OWNER_EMAIL', 'test@example.com');
+        $email = (string) (getenv('SAMPLE_OWNER_EMAIL') ?: 'test@example.com');
         $owner = User::where('email', $email)->first();
 
         if ($owner === null || $owner->company === null) {

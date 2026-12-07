@@ -30,7 +30,7 @@ final class CreateGroup
     public function handle(array $data, User $by): array
     {
         return DB::transaction(function () use ($data, $by): array {
-            $plan = Plan::query()->findOrFail($data['plan_id']);
+            $plan = Plan::query()->findOrFail((int) $data['plan_id']);
             $cycle = BillingCycle::from($data['billing_cycle']);
             $start = CarbonImmutable::parse($data['starts_on'] ?? now())->startOfDay();
             $periodEnd = $start->addMonthsNoOverflow($cycle->months() * (int) ($data['periods'] ?? 1))->endOfDay();

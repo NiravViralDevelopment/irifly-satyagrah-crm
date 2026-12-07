@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * What platform admins did, and important changes to a group's account. Append-only.
@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * @property string $summary
  * @property array<string, mixed>|null $meta
  * @property string|null $ip
- * @property Carbon $created_at
+ * @property CarbonInterface $created_at
  */
 class AuditLog extends Model
 {

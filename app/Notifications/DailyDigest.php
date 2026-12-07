@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\FollowUp;
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
@@ -39,13 +40,13 @@ class DailyDigest extends Notification
 
         $mail = (new MailMessage)
             ->subject($this->subjectLine($total - $overdue, $overdue))
-            ->greeting("Good morning {$notifiable->name},");
+            ->greeting('Good morning '.($notifiable instanceof User ? $notifiable->name : 'there').',');
 
         if ($this->followUps->isNotEmpty()) {
             $mail->line('**Follow-ups**');
 
             foreach ($this->followUps->take(self::LIST_LIMIT) as $f) {
-                $who = $f->subject()?->name ?? 'Someone';
+                $who = $f->subject()->name ?? 'Someone';
                 $mail->line("{$this->when($f->due_at, true, $startOfToday)}: {$f->type->label()} {$who}".($f->notes ? ", {$f->notes}" : ''));
             }
 

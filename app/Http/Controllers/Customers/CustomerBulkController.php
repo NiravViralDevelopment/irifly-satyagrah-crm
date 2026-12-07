@@ -47,7 +47,7 @@ class CustomerBulkController extends Controller
 
         DB::transaction(function () use ($customers, $data, $user, $assign, $save, $projectId): void {
             $assignee = ($data['action'] === 'assign' && ! empty($data['assigned_to']))
-                ? User::query()->teammatesOf($user)->findOrFail($data['assigned_to'])
+                ? User::query()->teammatesOf($user)->findOrFail((int) $data['assigned_to'])
                 : null;
 
             foreach ($customers as $customer) {
@@ -56,6 +56,7 @@ class CustomerBulkController extends Controller
                     'type' => $save->update($customer, ['type' => $data['type']], $user),
                     'project' => $customer->forceFill(['project_id' => $projectId])->save(),
                     'delete' => $customer->delete(),
+                    default => null,
                 };
             }
         });
@@ -66,8 +67,9 @@ class CustomerBulkController extends Controller
         $this->toast(match ($data['action']) {
             'assign' => "{$n} {$noun} reassigned.",
             'type' => 'Type changed to '.CustomerType::from($data['type'])->label()." for {$n} {$noun}.",
-            'project' => "{$n} {$noun} moved to ".($projectId ? Project::query()->find($projectId)?->name : 'the whole group').'.',
+            'project' => "{$n} {$noun} moved to ".($projectId ? Project::query()->find((int) $projectId)?->name : 'the whole group').'.',
             'delete' => "{$n} {$noun} deleted.",
+            default => "{$n} {$noun} updated.",
         });
 
         return back();

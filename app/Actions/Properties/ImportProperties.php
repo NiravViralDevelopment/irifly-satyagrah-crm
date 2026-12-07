@@ -92,12 +92,12 @@ final class ImportProperties
 
             $data = [
                 'name' => $text('name'),
-                'listing_type' => $listing?->value ?? $text('listing_type'),
-                'property_category' => PropertyCategory::fromLoose($text('property_category'))?->value
+                'listing_type' => $listing->value ?? $text('listing_type'),
+                'property_category' => PropertyCategory::fromLoose($text('property_category'))->value
                     ?? $text('property_category')
                     ?? self::categoryFor($type, $listing),
-                'property_type' => $type?->value ?? $text('property_type'),
-                'status' => PropertyStatus::fromLoose($text('status'))?->value ?? PropertyStatus::Available->value,
+                'property_type' => $type->value ?? $text('property_type'),
+                'status' => PropertyStatus::fromLoose($text('status'))->value ?? PropertyStatus::Available->value,
                 'price' => IndianInput::rupees($text('price')),
                 'price_negotiable' => in_array(strtolower((string) $text('price_negotiable')), ['yes', 'y', '1', 'true'], true),
                 'deposit' => IndianInput::rupees($text('deposit')),
@@ -105,12 +105,12 @@ final class ImportProperties
                 'area_unit' => (AreaUnit::fromLoose($text('area_unit')) ?? AreaUnit::SqFt)->value,
                 'bedrooms' => $int('bedrooms'),
                 'bathrooms' => $int('bathrooms'),
-                'furnishing' => Furnishing::fromLoose($text('furnishing'))?->value ?? $text('furnishing'),
+                'furnishing' => Furnishing::fromLoose($text('furnishing'))->value ?? $text('furnishing'),
                 'parking' => $int('parking'),
                 'floor' => $int('floor'),
                 'total_floors' => $int('total_floors'),
-                'facing' => Facing::fromLoose($text('facing'))?->value ?? $text('facing'),
-                'possession' => Possession::fromLoose($text('possession'))?->value ?? $text('possession'),
+                'facing' => Facing::fromLoose($text('facing'))->value ?? $text('facing'),
+                'possession' => Possession::fromLoose($text('possession'))->value ?? $text('possession'),
                 'available_from' => self::date($text('available_from')),
                 'rera_number' => $text('rera_number') !== null ? strtoupper((string) $text('rera_number')) : null,
                 'project_name' => $text('project_name'),
@@ -175,7 +175,7 @@ final class ImportProperties
             $data['deposit'] = $data['deposit'] === null ? null : (int) $data['deposit'] * 100;
 
             // Rows imported while a project is chosen in the switcher join that project.
-            $data['project_id'] ??= CurrentProject::id();
+            $data['project_id'] = CurrentProject::id();
             $this->save->create($data, $by, PropertyActivityType::Imported);
             $imported++;
         }

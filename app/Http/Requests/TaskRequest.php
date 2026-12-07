@@ -7,6 +7,7 @@ use App\Enums\TaskStatus;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\ProjectField;
+use Carbon\CarbonInterface;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -95,7 +96,11 @@ class TaskRequest extends FormRequest
         ];
     }
 
-    /** The deadline in UTC, and whether a time was given. */
+    /**
+     * The deadline in UTC, and whether a time was given.
+     *
+     * @return array{due_at: CarbonInterface|null, has_time: bool}
+     */
     public function deadline(): array
     {
         $date = $this->validated('due_date');
@@ -104,7 +109,7 @@ class TaskRequest extends FormRequest
             return ['due_at' => null, 'has_time' => false];
         }
 
-        $timezone = $this->user()?->company?->timezone ?? 'Asia/Kolkata';
+        $timezone = $this->user()?->company->timezone ?? 'Asia/Kolkata';
         $time = $this->validated('due_time');
         $local = $time === null
             ? Carbon::createFromFormat('Y-m-d', $date, $timezone)->endOfDay()->startOfMinute()

@@ -81,7 +81,7 @@ final class PropertyMatcher
             ->latest()
             ->limit(self::CANDIDATES)
             ->get()
-            ->map(fn (CustomerRequirement $r): ?array => ($reasons = self::fits($property, $r)) === null
+            ->map(fn (CustomerRequirement $r): ?array => ($reasons = self::fits($property, $r)) === null || $r->customer === null
                 ? null
                 : ['requirement' => $r, 'customer' => $r->customer, 'reasons' => $reasons])
             ->filter()

@@ -44,6 +44,11 @@ class CustomerCsvController extends Controller
 
         return response()->streamDownload(function () use ($query, $timezone): void {
             $out = fopen('php://output', 'w');
+
+            if ($out === false) {
+                return;
+            }
+
             fwrite($out, "\xEF\xBB\xBF"); // so Excel reads ₹ and Hindi correctly
             fputcsv($out, [...self::COLUMNS, 'created_at'], escape: '');
 
@@ -94,6 +99,11 @@ class CustomerCsvController extends Controller
 
         return response()->streamDownload(function (): void {
             $out = fopen('php://output', 'w');
+
+            if ($out === false) {
+                return;
+            }
+
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, self::COLUMNS, escape: '');
             fputcsv($out, [

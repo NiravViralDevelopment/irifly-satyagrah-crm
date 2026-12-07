@@ -97,9 +97,10 @@ class FollowUpController extends Controller
     {
         $data = $request->validated();
         $subject = match ($data['subject_type']) {
-            'lead' => Lead::query()->find($data['subject_id']),
-            'customer' => Customer::query()->find($data['subject_id']),
-            'inquiry' => Inquiry::query()->find($data['subject_id']),
+            'lead' => Lead::query()->find((int) $data['subject_id']),
+            'customer' => Customer::query()->find((int) $data['subject_id']),
+            'inquiry' => Inquiry::query()->find((int) $data['subject_id']),
+            default => null,
         };
 
         if ($subject === null || ! $request->user()->can('update', $subject)) {

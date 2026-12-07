@@ -80,6 +80,7 @@ class GroupPeopleController extends Controller
             'activate' => $user->forceFill(['is_active' => true])->save(),
             'deactivate' => $user->forceFill(['is_active' => false])->save(),
             'role' => $user->forceFill(['role' => UserRole::from($data['role'])])->save(),
+            default => null,
         };
 
         $what = match ($data['action']) {
@@ -87,6 +88,7 @@ class GroupPeopleController extends Controller
             'activate' => 'turned on',
             'deactivate' => 'turned off',
             'role' => 'role set to '.UserRole::from($data['role'])->label(),
+            default => 'changed',
         };
 
         Audit::log('group.user_changed', "{$user->name} in {$group->name}: {$what}", $group, ['user_id' => $user->id]);

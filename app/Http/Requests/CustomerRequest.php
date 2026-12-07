@@ -104,13 +104,14 @@ class CustomerRequest extends FormRequest
                 }
 
                 $customer = $this->route('customer');
+                $customerId = $customer instanceof Customer ? $customer->getKey() : null;
 
                 $existing = Customer::query()
                     ->withoutGlobalScopes()
                     ->where('company_id', $this->user()->company_id)
                     ->where('mobile', '+91'.$this->input('mobile'))
                     ->whereNull('deleted_at')
-                    ->when($customer instanceof Customer, fn ($q) => $q->whereKeyNot($customer->id))
+                    ->when($customerId !== null, fn ($q) => $q->whereKeyNot($customerId))
                     ->first(['id', 'name']);
 
                 if ($existing) {

@@ -47,6 +47,7 @@ class PropertyBulkController extends Controller
                     'assign' => $save->update($property, ['assigned_to' => $data['assigned_to'] ?? null], $user),
                     'status' => $change->handle($property, PropertyStatus::from($data['status']), $user),
                     'delete' => $property->delete(),
+                    default => null,
                 };
             }
         });
@@ -58,6 +59,7 @@ class PropertyBulkController extends Controller
             'assign' => "{$n} {$noun} reassigned.",
             'status' => "{$n} {$noun} marked as ".mb_strtolower(PropertyStatus::from($data['status'])->label()).'.',
             'delete' => "{$n} {$noun} deleted.",
+            default => "{$n} {$noun} updated.",
         });
 
         return back();

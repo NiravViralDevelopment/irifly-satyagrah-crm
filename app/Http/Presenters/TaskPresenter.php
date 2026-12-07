@@ -82,6 +82,6 @@ final class TaskPresenter
                 })->all()
             : [];
 
-        return ['enabled' => $enabled, 'items' => $items, 'options' => self::options()];
+        return ['enabled' => $enabled, 'items' => array_values($items), 'options' => self::options()];
     }
 }

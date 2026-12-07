@@ -33,7 +33,7 @@ class PropertyStatusController extends Controller
         ]);
 
         $status = PropertyStatus::from($data['status']);
-        $customer = $status->needsCustomer() ? Customer::query()->visibleTo($user)->find($data['customer_id']) : null;
+        $customer = $status->needsCustomer() ? Customer::query()->visibleTo($user)->find((int) $data['customer_id']) : null;
 
         if ($status->needsCustomer() && $customer === null) {
             return back()->withErrors(['customer_id' => 'Choose a customer you can see.']);

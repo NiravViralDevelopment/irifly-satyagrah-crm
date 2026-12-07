@@ -156,7 +156,7 @@ class PropertyController extends Controller
      */
     public static function customerChoices(User $user, Property $property): array
     {
-        return Customer::query()
+        return array_values(Customer::query()
             ->visibleTo($user)
             ->where(function ($q) use ($property): void {
                 // Only this listing's project (or the group-wide ones for a listing in no project).
@@ -170,7 +170,7 @@ class PropertyController extends Controller
             ->limit(500)
             ->get(['id', 'name', 'mobile', 'type'])
             ->map(fn (Customer $c): array => ['value' => (string) $c->id, 'label' => "{$c->name}, {$c->mobile} ({$c->type->label()})"])
-            ->all();
+            ->all());
     }
 
     /**
@@ -180,7 +180,7 @@ class PropertyController extends Controller
      */
     public static function ownerChoices(User $user): array
     {
-        return Customer::query()
+        return array_values(Customer::query()
             ->visibleTo($user)
             ->inProject(CurrentProject::id())
             ->orderByRaw("case when type in ('seller', 'landlord') then 0 else 1 end")
@@ -188,7 +188,7 @@ class PropertyController extends Controller
             ->limit(500)
             ->get(['id', 'name', 'mobile', 'type'])
             ->map(fn (Customer $c): array => ['value' => (string) $c->id, 'label' => "{$c->name} ({$c->type->label()})"])
-            ->all();
+            ->all());
     }
 
     /**

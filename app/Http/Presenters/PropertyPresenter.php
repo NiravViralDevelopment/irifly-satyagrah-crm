@@ -137,7 +137,7 @@ final class PropertyPresenter
             PropertyActivityType::StatusChanged => 'Marked as '.mb_strtolower(PropertyStatus::tryFrom($meta['to'] ?? '')?->label() ?? 'changed').(isset($meta['customer']) ? ': '.$meta['customer'] : ''),
             PropertyActivityType::PriceChanged => 'Price changed from '.self::inr((int) ($meta['from'] ?? 0)).' to '.self::inr((int) ($meta['to'] ?? 0)),
             PropertyActivityType::Assigned => isset($meta['to']) && $meta['to'] ? 'Listing agent: '.$meta['to'] : 'Listing agent removed',
-            PropertyActivityType::PhotosAdded => ($meta['count'] ?? 1) === 1 ? '1 photo added' : ($meta['count'] ?? 0).' photos added',
+            PropertyActivityType::PhotosAdded => ((int) $meta['count']) === 1 ? '1 photo added' : $meta['count'].' photos added',
             PropertyActivityType::PhotoRemoved => 'Photo removed',
             PropertyActivityType::Note => 'Note',
         };
@@ -148,7 +148,7 @@ final class PropertyPresenter
             'title' => $title,
             'body' => $a->body,
             'at' => $a->created_at->toIso8601String(),
-            'by' => $a->user?->name ?? 'Irifly',
+            'by' => $a->user->name ?? 'Irifly',
         ];
     }
 
@@ -182,14 +182,14 @@ final class PropertyPresenter
      */
     public static function choices(): array
     {
-        return Property::query()
+        return array_values(Property::query()
             ->when(Auth::user(), fn ($q, User $user) => $q->visibleTo($user))
             ->where('status', PropertyStatus::Available)
             ->orderBy('name')
             ->limit(500)
             ->get(['id', 'reference', 'name', 'locality'])
             ->map(fn (Property $p): array => ['value' => (string) $p->id, 'label' => "{$p->name}, {$p->locality} ({$p->reference})"])
-            ->all();
+            ->all());
     }
 
     /**

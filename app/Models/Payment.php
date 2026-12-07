@@ -5,9 +5,9 @@ namespace App\Models;
 use App\Enums\BillingCycle;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * A subscription payment from a group to Irifly. Not scoped to the signed-in
@@ -27,16 +27,16 @@ use Illuminate\Support\Carbon;
  * @property PaymentStatus $status
  * @property string|null $transaction_reference
  * @property string|null $proof_path
- * @property Carbon|null $period_start
- * @property Carbon|null $period_end
- * @property Carbon|null $paid_at
+ * @property CarbonInterface|null $period_start
+ * @property CarbonInterface|null $period_end
+ * @property CarbonInterface|null $paid_at
  * @property int|null $requested_by
- * @property Carbon|null $submitted_at
+ * @property CarbonInterface|null $submitted_at
  * @property int|null $verified_by
- * @property Carbon|null $verified_at
+ * @property CarbonInterface|null $verified_at
  * @property string|null $rejection_reason
  * @property string|null $notes
- * @property Carbon $created_at
+ * @property CarbonInterface $created_at
  */
 class Payment extends Model
 {

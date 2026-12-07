@@ -34,8 +34,8 @@ final class GenerateUnits
         return DB::transaction(function () use ($project, $spec, $by, $type): array {
             $project->forceFill(['unit_type' => $type->value])->save();
 
-            $existing = Property::query()->where('project_id', $project->id)->whereNotNull('unit_number')
-                ->lockForUpdate()->pluck('unit_number')->all();
+            $existing = array_values(array_map(strval(...), Property::query()->where('project_id', $project->id)
+                ->whereNotNull('unit_number')->lockForUpdate()->pluck('unit_number')->all()));
             $numbers = UnitNumbers::next($existing, (int) $spec['unit_count']);
 
             foreach ($numbers as $number) {

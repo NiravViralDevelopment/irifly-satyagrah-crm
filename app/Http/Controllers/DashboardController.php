@@ -157,7 +157,7 @@ class DashboardController extends Controller
      * Listings marked sold or booked in the range: one row per listing, its latest such change.
      *
      * @param  list<PropertyStatus>  $statuses
-     * @param  array{0: CarbonImmutable, 1: CarbonImmutable}  $range
+     * @param  array<int, CarbonImmutable>  $range  the start and end of the period
      * @return Collection<int, array{id: int, to: string, price: int}>
      */
     private function unitsMarked(callable $properties, array $statuses, array $range): Collection
@@ -191,11 +191,11 @@ class DashboardController extends Controller
             ->where('assigned_to', $user->id)->where('status', FollowUpStatus::Pending);
 
         return [
-            'items' => $mine()->with(['lead', 'customer', 'inquiry', 'assignee'])
+            'items' => array_values($mine()->with(['lead', 'customer', 'inquiry', 'assignee'])
                 ->where('due_at', '<=', $endOfToday)->orderBy('due_at')->limit(6)->get()
-                ->map(fn (FollowUp $f): array => FollowUpPresenter::summary($f))->all(),
-            'overdue' => $mine()->where('due_at', '<', $startOfToday)->count(),
-            'today' => $mine()->whereBetween('due_at', [$startOfToday, $endOfToday])->count(),
+                ->map(fn (FollowUp $f): array => FollowUpPresenter::summary($f))->all()),
+            'overdue' => (int) $mine()->where('due_at', '<', $startOfToday)->count(),
+            'today' => (int) $mine()->whereBetween('due_at', [$startOfToday, $endOfToday])->count(),
         ];
     }
 
@@ -208,11 +208,11 @@ class DashboardController extends Controller
             ->where('assigned_to', $user->id)->where('status', '!=', TaskStatus::Done->value);
 
         return [
-            'items' => $mine()->with('assignee')->whereNotNull('due_at')->where('due_at', '<=', $endOfToday)
+            'items' => array_values($mine()->with('assignee')->whereNotNull('due_at')->where('due_at', '<=', $endOfToday)
                 ->inWorkOrder()->limit(6)->get()
-                ->map(fn (Task $t): array => TaskPresenter::summary($t))->all(),
-            'overdue' => $mine()->whereNotNull('due_at')->where('due_at', '<', $startOfToday)->count(),
-            'today' => $mine()->whereBetween('due_at', [$startOfToday, $endOfToday])->count(),
+                ->map(fn (Task $t): array => TaskPresenter::summary($t))->all()),
+            'overdue' => (int) $mine()->whereNotNull('due_at')->where('due_at', '<', $startOfToday)->count(),
+            'today' => (int) $mine()->whereBetween('due_at', [$startOfToday, $endOfToday])->count(),
         ];
     }
 
@@ -326,12 +326,17 @@ class DashboardController extends Controller
             ->groupBy('source')
             ->orderByDesc('total')
             ->get()
-            ->map(fn (object $row): array => [
-                'value' => (string) $row->source,
-                'label' => LeadSource::tryFrom((string) $row->source)?->label() ?? (string) $row->source,
-                'leads' => (int) $row->total,
-                'converted' => (int) $row->won,
-            ])->all();
+            ->map(function (object $row): array {
+                /** @var object{source: string|null, total: int|string, won: int|string} $row */
+                $source = (string) $row->source;
+
+                return [
+                    'value' => $source,
+                    'label' => LeadSource::tryFrom($source)?->label() ?? $source,
+                    'leads' => (int) $row->total,
+                    'converted' => (int) $row->won,
+                ];
+            })->all();
     }
 
     /**
@@ -343,7 +348,8 @@ class DashboardController extends Controller
     private function team(User $user, callable $leads, callable $followUps, array $range, CarbonImmutable $startOfToday, bool $hasFollowUps): array
     {
         $by = fn (Builder $q, string $column): Collection => $q->toBase()->whereNotNull($column)
-            ->selectRaw("{$column} as person, count(*) as n")->groupBy($column)->pluck('n', 'person');
+            ->selectRaw($column === 'completed_by' ? 'completed_by as person, count(*) as n' : 'assigned_to as person, count(*) as n')
+            ->groupBy($column)->pluck('n', 'person');
 
         $open = $by($leads()->whereNotIn('status', [LeadStatus::Converted, LeadStatus::Lost]), 'assigned_to');
         $new = $by($leads()->whereBetween('created_at', $range), 'assigned_to');
@@ -351,7 +357,7 @@ class DashboardController extends Controller
         $done = $hasFollowUps ? $by($followUps()->where('status', FollowUpStatus::Done)->whereBetween('completed_at', $range), 'completed_by') : collect();
         $late = $hasFollowUps ? $by($followUps()->where('status', FollowUpStatus::Pending)->where('due_at', '<', $startOfToday), 'assigned_to') : collect();
 
-        return User::query()->where('company_id', $user->company_id)->where('is_active', true)->orderBy('name')->get()
+        return array_values(User::query()->where('company_id', $user->company_id)->where('is_active', true)->orderBy('name')->get()
             ->map(fn (User $u): array => [
                 ...LeadPresenter::agent($u),
                 'isYou' => $u->id === $user->id,
@@ -362,7 +368,7 @@ class DashboardController extends Controller
                 'overdue' => (int) ($late[$u->id] ?? 0),
             ])
             ->sortByDesc(fn (array $r): int => $r['converted'] * 10000 + $r['openLeads'])
-            ->values()->all();
+            ->values()->all());
     }
 
     /**
@@ -404,6 +410,6 @@ class DashboardController extends Controller
             );
         }
 
-        return $items->sortByDesc('at')->take(10)->values()->all();
+        return array_values($items->sortByDesc('at')->take(10)->values()->all());
     }
 }

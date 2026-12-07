@@ -87,7 +87,7 @@ final class StorePropertyImages
     /** Move a photo one place earlier (-1) or later (+1). */
     public static function move(PropertyImage $image, int $step): void
     {
-        $ids = $image->property->images()->pluck('id')->all();
+        $ids = array_values(array_map(intval(...), $image->property->images()->pluck('id')->all()));
         $index = array_search($image->id, $ids, true);
 
         if ($index !== false) {

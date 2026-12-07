@@ -86,7 +86,7 @@ final class LeadPresenter
             'title' => self::activityTitle($activity),
             'body' => $activity->body,
             'at' => $activity->created_at->toIso8601String(),
-            'by' => $activity->user?->name ?? 'Irifly',
+            'by' => $activity->user->name ?? 'Irifly',
         ];
     }
 
@@ -109,13 +109,13 @@ final class LeadPresenter
      */
     public static function team(User $user): array
     {
-        return User::query()
+        return array_values(User::query()
             ->teammatesOf($user)
             ->orderByRaw('role = ?', [UserRole::Agent->value])
             ->orderBy('name')
             ->get()
             ->map(fn (User $u): array => self::agent($u))
-            ->all();
+            ->all());
     }
 
     private static function activityTitle(LeadActivity $a): string

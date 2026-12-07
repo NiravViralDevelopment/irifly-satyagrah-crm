@@ -39,7 +39,7 @@ final class RecordInquiry
     {
         return DB::transaction(function () use ($data, $by, $how): array {
             $companyId = (int) $by->company_id;
-            $property = empty($data['property_id']) ? null : Property::query()->where('company_id', $companyId)->find($data['property_id']);
+            $property = empty($data['property_id']) ? null : Property::query()->where('company_id', $companyId)->find((int) $data['property_id']);
 
             $customer = Customer::query()->where('company_id', $companyId)->where('mobile', $data['mobile'])->first();
             $lead = Lead::query()->where('company_id', $companyId)->where('mobile', $data['mobile'])->latest()->first();
@@ -72,7 +72,7 @@ final class RecordInquiry
             $inquiry->fill(array_intersect_key($data, array_flip(self::FIELDS)));
             $inquiry->received_at = isset($data['received_at']) ? Carbon::parse($data['received_at']) : now();
             $inquiry->status = InquiryStatus::tryFrom((string) ($data['status'] ?? '')) ?? InquiryStatus::New;
-            $inquiry->assigned_to = $this->assignee($data, $by, $customer?->assigned_to ?? $lead?->assigned_to);
+            $inquiry->assigned_to = $this->assignee($data, $by, $customer->assigned_to ?? $lead?->assigned_to);
             $inquiry->forceFill([
                 'reference' => References::next(Inquiry::class, $companyId, 'INQ'),
                 'lead_id' => $lead?->id,

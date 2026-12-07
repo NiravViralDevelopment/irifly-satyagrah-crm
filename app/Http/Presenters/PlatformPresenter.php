@@ -131,7 +131,7 @@ final class PlatformPresenter
                 'typeLabel' => PropertyType::tryFrom((string) $project->unit_type)?->label(),
                 // The number the next new card gets.
                 'next' => UnitNumbers::next(
-                    Property::query()->where('project_id', $project->id)->whereNotNull('unit_number')->pluck('unit_number')->all(),
+                    array_values(array_map(strval(...), Property::query()->where('project_id', $project->id)->whereNotNull('unit_number')->pluck('unit_number')->all())),
                     1,
                 )[0],
             ],
@@ -164,7 +164,7 @@ final class PlatformPresenter
             'id' => $log->id,
             'action' => $log->action,
             'summary' => $log->summary,
-            'by' => $log->user?->name ?? 'Irifly',
+            'by' => $log->user->name ?? 'Irifly',
             'group' => $log->company ? ['id' => $log->company->id, 'name' => $log->company->name] : null,
             'ip' => $log->ip,
             'at' => $log->created_at->toIso8601String(),

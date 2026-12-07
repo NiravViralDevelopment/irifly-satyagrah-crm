@@ -33,7 +33,8 @@ class PropertyImageController extends Controller
             'photos.*.dimensions' => 'Photos can be at most 8000 pixels wide or tall.',
         ]);
 
-        $saved = $store->handle($property, $request->file('photos'), $request->user());
+        $photos = $request->file('photos');
+        $saved = $store->handle($property, array_values(is_array($photos) ? $photos : array_filter([$photos])), $request->user());
 
         $this->toast($saved === 1 ? 'Photo added.' : "{$saved} photos added.");
 
@@ -52,6 +53,7 @@ class PropertyImageController extends Controller
             'cover' => StorePropertyImages::makeCover($image),
             'earlier' => StorePropertyImages::move($image, -1),
             'later' => StorePropertyImages::move($image, 1),
+            default => null,
         };
 
         if ($data['action'] === 'cover') {

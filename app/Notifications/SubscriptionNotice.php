@@ -52,9 +52,9 @@ class SubscriptionNotice extends Notification
     {
         $subscription = $this->company->subscription();
         $ends = $subscription->endsAt?->setTimezone($this->company->timezone)->format('d M Y');
-        $plan = $this->company->plan?->name ?? 'your';
+        $plan = $this->company->plan->name ?? 'your';
         $support = Platform::get('support_email');
-        $mail = (new MailMessage)->greeting("Hello {$notifiable->name},");
+        $mail = (new MailMessage)->greeting('Hello '.($notifiable instanceof User ? $notifiable->name : 'there').',');
 
         $mail = match ($this->kind) {
             self::PAYMENT_VERIFIED => $mail

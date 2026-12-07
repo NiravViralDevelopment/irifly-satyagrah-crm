@@ -97,13 +97,14 @@ class LeadRequest extends FormRequest
                 }
 
                 $lead = $this->route('lead');
+                $leadId = $lead instanceof Lead ? $lead->getKey() : null;
 
                 $exists = Lead::query()
                     ->withoutGlobalScopes()
                     ->where('company_id', $this->user()->company_id)
                     ->where('mobile', '+91'.$this->input('mobile'))
                     ->whereNull('deleted_at')
-                    ->when($lead instanceof Lead, fn ($q) => $q->whereKeyNot($lead->id))
+                    ->when($leadId !== null, fn ($q) => $q->whereKeyNot($leadId))
                     ->exists();
 
                 if ($exists) {
@@ -157,6 +158,6 @@ class LeadRequest extends FormRequest
 
     private function timezone(): string
     {
-        return $this->user()?->company?->timezone ?? 'Asia/Kolkata';
+        return $this->user()?->company->timezone ?? 'Asia/Kolkata';
     }
 }

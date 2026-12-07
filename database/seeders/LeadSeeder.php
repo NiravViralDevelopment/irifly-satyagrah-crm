@@ -92,8 +92,8 @@ class LeadSeeder extends Seeder
             }
 
             if ($status !== LeadStatus::New) {
-                $lead->activities()->create(['company_id' => $company->id, 'user_id' => $agent?->id ?? $owner->id, 'type' => ActivityType::Call, 'body' => 'Spoke for 5 minutes. Shared project details and price range.', 'created_at' => $created->copy()->addDay()]);
-                $lead->activities()->create(['company_id' => $company->id, 'user_id' => $agent?->id ?? $owner->id, 'type' => ActivityType::StatusChanged, 'meta' => ['from' => 'new', 'to' => $status->value], 'body' => $status === LeadStatus::Lost ? 'Bought a resale flat elsewhere' : null, 'created_at' => $created->copy()->addDays(2)]);
+                $lead->activities()->create(['company_id' => $company->id, 'user_id' => $agent->id ?? $owner->id, 'type' => ActivityType::Call, 'body' => 'Spoke for 5 minutes. Shared project details and price range.', 'created_at' => $created->copy()->addDay()]);
+                $lead->activities()->create(['company_id' => $company->id, 'user_id' => $agent->id ?? $owner->id, 'type' => ActivityType::StatusChanged, 'meta' => ['from' => 'new', 'to' => $status->value], 'body' => $status === LeadStatus::Lost ? 'Bought a resale flat elsewhere' : null, 'created_at' => $created->copy()->addDays(2)]);
             }
         }
     }

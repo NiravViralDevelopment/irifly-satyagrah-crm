@@ -30,6 +30,6 @@ final class CurrentCompany
 
     public static function timezone(): string
     {
-        return Auth::user()?->company?->timezone ?? 'Asia/Kolkata';
+        return Auth::user()?->company->timezone ?? 'Asia/Kolkata';
     }
 }

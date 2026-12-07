@@ -4,9 +4,9 @@ namespace App\Models;
 
 use App\Enums\CustomerActivityType;
 use App\Models\Concerns\BelongsToCompany;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * One entry in a customer's timeline. Append-only.
@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property CustomerActivityType $type
  * @property string|null $body
  * @property array<string, mixed>|null $meta
- * @property Carbon $created_at
+ * @property CarbonInterface $created_at
  */
 class CustomerActivity extends Model
 {

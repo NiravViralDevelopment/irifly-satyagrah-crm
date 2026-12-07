@@ -47,7 +47,7 @@ final class ChangeLeadStatus
             ActivityType::StatusChanged,
             $by,
             $status === LeadStatus::Lost ? $lostReason : null,
-            ['from' => $from?->value, 'to' => $status->value],
+            ['from' => $from->value, 'to' => $status->value],
         );
 
         if ($status === LeadStatus::Converted && $lead->customer_id === null) {

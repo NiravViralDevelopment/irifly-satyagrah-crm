@@ -8,6 +8,7 @@ use App\Enums\LeadStatus;
 use App\Enums\PropertyCategory;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\BelongsToProject;
+use Carbon\CarbonInterface;
 use Database\Factories\LeadFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -35,13 +35,13 @@ use Illuminate\Support\Carbon;
  * @property LeadStatus $status
  * @property int|null $assigned_to
  * @property int|null $created_by
- * @property Carbon|null $next_follow_up_at
+ * @property CarbonInterface|null $next_follow_up_at
  * @property string|null $notes
  * @property string|null $lost_reason
- * @property Carbon|null $converted_at
- * @property Carbon|null $last_contacted_at
- * @property Carbon $created_at
- * @property Carbon $updated_at
+ * @property CarbonInterface|null $converted_at
+ * @property CarbonInterface|null $last_contacted_at
+ * @property CarbonInterface $created_at
+ * @property CarbonInterface $updated_at
  */
 class Lead extends Model
 {

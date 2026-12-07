@@ -44,7 +44,7 @@ final class ImportInquiries
         $errors = [];
         $seen = [];
         $line = 0;
-        $timezone = $by->company?->timezone ?? 'Asia/Kolkata';
+        $timezone = $by->company->timezone ?? 'Asia/Kolkata';
         $team = User::query()->teammatesOf($by)->get()->keyBy(fn (User $u): string => strtolower($u->email));
 
         foreach ($file as $row) {
@@ -88,14 +88,14 @@ final class ImportInquiries
                 'received_at' => $text('received_at') !== null ? IndianInput::localDateTime((string) $text('received_at'), $timezone) : null,
                 'message' => $text('message'),
                 'property_id' => $property?->id,
-                'intent' => RequirementIntent::fromLoose($text('intent'))?->value ?? $text('intent'),
-                'property_category' => PropertyCategory::fromLoose($text('property_category'))?->value ?? $text('property_category'),
-                'property_type' => PropertyType::fromLoose($text('property_type'))?->value ?? $text('property_type'),
+                'intent' => RequirementIntent::fromLoose($text('intent'))->value ?? $text('intent'),
+                'property_category' => PropertyCategory::fromLoose($text('property_category'))->value ?? $text('property_category'),
+                'property_type' => PropertyType::fromLoose($text('property_type'))->value ?? $text('property_type'),
                 'bedrooms' => ((int) preg_replace('/\D/', '', (string) $text('bedrooms'))) ?: null,
                 'budget_from' => IndianInput::rupees($text('budget_from')),
                 'budget_to' => IndianInput::rupees($text('budget_to')),
                 'locations' => $text('locations'),
-                'status' => InquiryStatus::fromLoose($text('status'))?->value ?? InquiryStatus::New->value,
+                'status' => InquiryStatus::fromLoose($text('status'))->value ?? InquiryStatus::New->value,
                 'assigned_to' => null,
             ];
 

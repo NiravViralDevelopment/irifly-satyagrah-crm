@@ -25,7 +25,7 @@ class FollowUpRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $timezone = $this->user()?->company?->timezone ?? 'Asia/Kolkata';
+        $timezone = $this->user()?->company->timezone ?? 'Asia/Kolkata';
 
         $this->merge([
             'due_at' => $this->filled('due_at') ? IndianInput::localDateTime((string) $this->input('due_at'), $timezone) : null,

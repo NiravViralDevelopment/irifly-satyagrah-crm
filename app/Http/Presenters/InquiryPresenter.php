@@ -11,7 +11,6 @@ use App\Enums\RequirementIntent;
 use App\Models\Inquiry;
 use App\Models\InquiryActivity;
 use App\Support\ProjectNames;
-use Carbon\CarbonInterface;
 
 /**
  * Shapes inquiries for the React pages (resources/js/types/crm.ts).
@@ -97,7 +96,7 @@ final class InquiryPresenter
             'title' => $title,
             'body' => $a->body,
             'at' => $a->created_at->toIso8601String(),
-            'by' => $a->user?->name ?? 'Irifly',
+            'by' => $a->user->name ?? 'Irifly',
         ];
     }
 
@@ -127,7 +126,7 @@ final class InquiryPresenter
 
         foreach ($inquiries as $inquiry) {
             // The app uses immutable dates (AppServiceProvider), so check the shared interface.
-            if ($inquiry->responded_at instanceof CarbonInterface && $inquiry->received_at instanceof CarbonInterface) {
+            if ($inquiry->responded_at !== null) {
                 $total += max(0, (int) $inquiry->received_at->diffInSeconds($inquiry->responded_at, true));
                 $count++;
             }

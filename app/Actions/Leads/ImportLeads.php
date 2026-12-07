@@ -37,7 +37,7 @@ final class ImportLeads
         $errors = [];
         $seen = [];
         $line = 0;
-        $timezone = $by->company?->timezone ?? 'Asia/Kolkata';
+        $timezone = $by->company->timezone ?? 'Asia/Kolkata';
         $team = User::query()->teammatesOf($by)->get()->keyBy(fn (User $u): string => strtolower($u->email));
 
         foreach ($file as $row) {
@@ -73,9 +73,9 @@ final class ImportLeads
                 'budget_from' => IndianInput::rupees($values['budget_from'] ?? null),
                 'budget_to' => IndianInput::rupees($values['budget_to'] ?? null),
                 'preferred_location' => ($values['preferred_location'] ?? '') ?: null,
-                'property_category' => PropertyCategory::fromLoose($values['property_category'] ?? null)?->value ?? (($values['property_category'] ?? '') ?: null),
-                'source' => LeadSource::fromLoose($values['source'] ?? null)?->value ?? LeadSource::Other->value,
-                'status' => LeadStatus::fromLoose($values['status'] ?? null)?->value ?? LeadStatus::New->value,
+                'property_category' => PropertyCategory::fromLoose($values['property_category'] ?? null)->value ?? (($values['property_category'] ?? '') ?: null),
+                'source' => LeadSource::fromLoose($values['source'] ?? null)->value ?? LeadSource::Other->value,
+                'status' => LeadStatus::fromLoose($values['status'] ?? null)->value ?? LeadStatus::New->value,
                 'notes' => ($values['notes'] ?? '') ?: null,
                 'next_follow_up_at' => ($values['next_follow_up'] ?? '') !== ''
                     ? IndianInput::localDateTime((string) $values['next_follow_up'], $timezone)
@@ -137,7 +137,7 @@ final class ImportLeads
             $data['budget_to'] = $data['budget_to'] === null ? null : (int) $data['budget_to'] * 100;
 
             // Rows imported while a project is chosen in the switcher join that project.
-            $data['project_id'] ??= CurrentProject::id();
+            $data['project_id'] = CurrentProject::id();
             $this->save->create($data, $by, ActivityType::Imported);
             $imported++;
         }

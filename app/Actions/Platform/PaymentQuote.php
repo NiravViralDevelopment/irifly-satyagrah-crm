@@ -49,9 +49,13 @@ final class PaymentQuote
         return $reference;
     }
 
-    /** Runs $work in a transaction; kept here so payment numbering always runs inside one. */
+    /**
+     * Runs $work in a transaction; kept here so payment numbering always runs inside one.
+     *
+     * @param  callable(): mixed  $work
+     */
     public static function transaction(callable $work): mixed
     {
-        return DB::transaction($work);
+        return DB::transaction(static fn (): mixed => $work());
     }
 }

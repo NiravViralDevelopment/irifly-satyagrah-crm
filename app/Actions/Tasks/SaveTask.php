@@ -93,7 +93,11 @@ final class SaveTask
         return $task;
     }
 
-    /** Link the task to a lead, customer or listing this person can see, and file it under that project. */
+    /**
+     * Link the task to a lead, customer or listing this person can see, and file it under that project.
+     *
+     * @param  array<string, mixed>  $data
+     */
     private function relate(Task $task, array $data, User $by): void
     {
         $task->lead_id = $task->customer_id = $task->property_id = null;
@@ -103,9 +107,9 @@ final class SaveTask
 
         if ($type !== null && $id !== null) {
             $record = match ($type) {
-                'lead' => Lead::query()->find($id),
-                'customer' => Customer::query()->find($id),
-                'property' => Property::query()->find($id),
+                'lead' => Lead::query()->find((int) $id),
+                'customer' => Customer::query()->find((int) $id),
+                'property' => Property::query()->find((int) $id),
                 default => null,
             };
 
@@ -121,7 +125,7 @@ final class SaveTask
         }
 
         // A task about a lead or listing in a project belongs to that project unless one was chosen.
-        $task->project_id ??= $task->lead?->project_id ?? $task->property?->project_id;
+        $task->project_id ??= $task->lead->project_id ?? $task->property?->project_id;
     }
 
     private function assignee(User $by, mixed $requested): int

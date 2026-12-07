@@ -53,9 +53,7 @@ final class ImageProcessor
         } catch (Throwable) {
             return null;
         } finally {
-            if ($previousLimit !== false) {
-                ini_set('memory_limit', $previousLimit);
-            }
+            ini_set('memory_limit', $previousLimit);
         }
     }
 
@@ -146,7 +144,7 @@ final class ImageProcessor
     {
         $current = ini_get('memory_limit');
 
-        if ($current === false || $current === '-1') {
+        if ($current === '-1') {
             return;
         }
 

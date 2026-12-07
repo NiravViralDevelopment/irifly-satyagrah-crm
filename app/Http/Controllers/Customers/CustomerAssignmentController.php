@@ -27,7 +27,7 @@ class CustomerAssignmentController extends Controller
             ],
         ], ['assigned_to.exists' => 'Choose an active member of your team.']);
 
-        $assignee = isset($data['assigned_to']) ? User::query()->teammatesOf($user)->findOrFail($data['assigned_to']) : null;
+        $assignee = isset($data['assigned_to']) ? User::query()->teammatesOf($user)->findOrFail((int) $data['assigned_to']) : null;
         $assign->handle($customer, $assignee, $user);
 
         $this->toast($assignee ? "Assigned to {$assignee->name}." : 'Customer unassigned.');

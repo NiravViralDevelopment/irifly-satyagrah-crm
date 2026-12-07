@@ -34,6 +34,11 @@ class InquiryCsvController extends Controller
 
         return response()->streamDownload(function () use ($query, $timezone): void {
             $out = fopen('php://output', 'w');
+
+            if ($out === false) {
+                return;
+            }
+
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['reference', ...self::COLUMNS, 'first_reply_at', 'closed_at'], escape: '');
 
@@ -76,6 +81,11 @@ class InquiryCsvController extends Controller
 
         return response()->streamDownload(function (): void {
             $out = fopen('php://output', 'w');
+
+            if ($out === false) {
+                return;
+            }
+
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, self::COLUMNS, escape: '');
             fputcsv($out, [

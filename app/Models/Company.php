@@ -7,12 +7,12 @@ use App\Enums\BillingCycle;
 use App\Enums\GroupStatus;
 use App\Enums\Module;
 use App\Support\Subscription;
+use Carbon\CarbonInterface;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
 /**
  * A group: one client of the Irifly platform (a tenant), such as "Bhavya Group".
@@ -29,14 +29,14 @@ use Illuminate\Support\Carbon;
  * @property BillingCycle $billing_cycle
  * @property GroupStatus $status
  * @property string $timezone
- * @property Carbon|null $current_period_ends_at
+ * @property CarbonInterface|null $current_period_ends_at
  * @property int $extra_users
  * @property array<string, bool>|null $module_overrides
  * @property string|null $contact_name
  * @property string|null $address
  * @property string|null $status_reason
  * @property string|null $admin_notes
- * @property Carbon $created_at
+ * @property CarbonInterface $created_at
  */
 class Company extends Model
 {
@@ -141,7 +141,7 @@ class Company extends Model
     /** Active users allowed: the plan's limit plus extra users the super admin added. */
     public function userLimit(): int
     {
-        return ($this->plan?->user_limit ?? 5) + $this->extra_users;
+        return ($this->plan->user_limit ?? 5) + $this->extra_users;
     }
 
     /** Projects allowed, or null for no limit. */

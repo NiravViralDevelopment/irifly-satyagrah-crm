@@ -40,7 +40,7 @@ class LeadBulkController extends Controller
 
         DB::transaction(function () use ($leads, $data, $user, $assign, $change): void {
             $assignee = ($data['action'] === 'assign' && ! empty($data['assigned_to']))
-                ? User::query()->teammatesOf($user)->findOrFail($data['assigned_to'])
+                ? User::query()->teammatesOf($user)->findOrFail((int) $data['assigned_to'])
                 : null;
 
             foreach ($leads as $lead) {
@@ -48,6 +48,7 @@ class LeadBulkController extends Controller
                     'assign' => $assign->handle($lead, $assignee, $user),
                     'status' => $change->handle($lead, LeadStatus::from($data['status']), $user, $data['lost_reason'] ?? null),
                     'delete' => $lead->delete(),
+                    default => null,
                 };
             }
         });
@@ -59,6 +60,7 @@ class LeadBulkController extends Controller
             'assign' => "{$n} {$noun} reassigned.",
             'status' => "{$n} {$noun} moved to ".LeadStatus::from($data['status'])->label().'.',
             'delete' => "{$n} {$noun} deleted.",
+            default => "{$n} {$noun} updated.",
         });
 
         return back();

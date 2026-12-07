@@ -336,3 +336,17 @@ The Irifly design system is the source of truth for colour, type, spacing and co
 - Needs working SMTP in `.env`. With `MAIL_MAILER=log` the code only lands in `storage/logs/laravel.log`.
 
 Changing someone's password as a super admin was already there: Admin, Groups, open the group, the people table, row menu, "Set a new password".
+
+## m21 — Static analysis
+
+PHPStan (level 7) had 193 errors, almost all pre-existing. Fixed in groups:
+
+- `?->` before `??` dropped where the access is a property (`??` already handles null). Method calls keep their `?->`, because a call on null is a fatal error that `??` does not suppress.
+- `find($mixed)` widened to `Model|Collection`; every such lookup now casts its id to `int`.
+- Models moved from `Illuminate\Support\Carbon` to `Carbon\CarbonInterface`, matching the app's immutable dates.
+- `match` over a validated value gained a `default` arm; unknown values do nothing rather than falling through.
+- CSV downloads check `fopen` before writing.
+- Methods promising `list<...>` now return one, via `array_values`.
+- Assorted type hints: `$meta`, `relate()`, `TaskRequest::deadline()`, `User::$last_login_at`, raw dashboard rows.
+
+Delete `routes/demo.php` if your copy still has it. It refers to a class that no longer exists, and nothing loads it.

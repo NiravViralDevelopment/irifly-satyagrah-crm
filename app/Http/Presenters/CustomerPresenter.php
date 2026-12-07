@@ -103,7 +103,7 @@ final class CustomerPresenter
             'title' => self::activityTitle($a),
             'body' => $a->body,
             'at' => $a->created_at->toIso8601String(),
-            'by' => $a->user?->name ?? 'Irifly',
+            'by' => $a->user->name ?? 'Irifly',
         ];
     }
 

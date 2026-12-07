@@ -51,7 +51,7 @@ class WelcomeController extends Controller
             'plans' => Plan::query()->where('is_active', true)->where('is_public', true)->orderBy('sort_order')->get()
                 ->map(function (Plan $plan): array {
                     $modules = array_values(array_filter(array_map(fn (string $v): ?Module => Module::tryFrom($v), $plan->modules ?? [])));
-                    $name = fn (Module $m): string => self::NAMES[$m->value] ?? $m->label();
+                    $name = fn (Module $m): string => self::NAMES[$m->value];
 
                     return [
                         'code' => $plan->code,

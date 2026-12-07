@@ -49,14 +49,14 @@ class TeamController extends Controller
                 'role' => $u->role ? ['value' => $u->role->value, 'label' => $u->role->label()] : null,
                 'isActive' => (bool) $u->is_active,
                 'isYou' => $u->is($actor),
-                'openLeads' => (int) $u->open_leads,
+                'openLeads' => (int) $u->getAttribute('open_leads'),
                 'createdAt' => $u->created_at?->toIso8601String(),
                 'canUpdate' => $actor->can('update', $u),
             ])->all(),
             'seats' => [
                 'used' => $users->where('is_active', true)->count(),
                 'limit' => $company->userLimit(),
-                'plan' => $company->plan?->name ?? 'current',
+                'plan' => $company->plan->name ?? 'current',
             ],
             'roles' => array_map(
                 fn (UserRole $r): array => ['value' => $r->value, 'label' => $r->label()],
@@ -160,7 +160,7 @@ class TeamController extends Controller
             return back();
         }
 
-        $handOver = isset($data['hand_over_to']) ? User::find($data['hand_over_to']) : null;
+        $handOver = isset($data['hand_over_to']) ? User::find((int) $data['hand_over_to']) : null;
         $moved = $deactivate->handle($user, $handOver, $actor);
 
         $leads = $moved === 1 ? '1 open lead' : "{$moved} open leads";
@@ -175,6 +175,6 @@ class TeamController extends Controller
 
     private function planName(Company $company): string
     {
-        return $company->plan?->name ?? 'current';
+        return $company->plan->name ?? 'current';
     }
 }

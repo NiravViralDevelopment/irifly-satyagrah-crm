@@ -32,7 +32,7 @@ final class ChangePropertyStatus
         $property->save();
 
         $property->log(PropertyActivityType::StatusChanged, $by, $note, [
-            'from' => $from?->value,
+            'from' => $from->value,
             'to' => $status->value,
             'customer_id' => $customer?->id,
             'customer' => $customer?->name,

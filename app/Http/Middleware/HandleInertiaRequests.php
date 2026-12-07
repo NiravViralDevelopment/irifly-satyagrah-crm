@@ -113,8 +113,8 @@ class HandleInertiaRequests extends Middleware
         $current = CurrentProject::get();
 
         return [
-            'list' => Project::query()->accessibleTo($user)->orderBy('name')->get(['id', 'name'])
-                ->map(fn (Project $p): array => ['id' => $p->id, 'name' => $p->name])->all(),
+            'list' => array_values(Project::query()->accessibleTo($user)->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Project $p): array => ['id' => $p->id, 'name' => $p->name])->all()),
             'current' => $current ? ['id' => $current->id, 'name' => $current->name] : null,
         ];
     }

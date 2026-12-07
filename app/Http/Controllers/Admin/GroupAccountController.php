@@ -38,7 +38,7 @@ class GroupAccountController extends Controller
             'note' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $plan = Plan::query()->findOrFail($data['plan_id']);
+        $plan = Plan::query()->findOrFail((int) $data['plan_id']);
         $ends = CarbonImmutable::parse($data['ends_on'])->endOfDay();
         $before = [
             'plan' => $group->plan?->name,
@@ -80,6 +80,7 @@ class GroupAccountController extends Controller
                 'status' => $group->current_period_ends_at !== null ? GroupStatus::Active : GroupStatus::Pending,
                 'status_reason' => null,
             ],
+            default => [],
         })->save();
 
         $label = ['suspend' => 'suspended', 'cancel' => 'cancelled', 'reactivate' => 'reactivated'][$data['action']];
@@ -134,7 +135,7 @@ class GroupAccountController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
         ], ['amount.required' => 'Enter the amount received.']);
 
-        $plan = Plan::query()->findOrFail($data['plan_id']);
+        $plan = Plan::query()->findOrFail((int) $data['plan_id']);
         $cycle = BillingCycle::from($data['billing_cycle']);
 
         $payment = PaymentQuote::transaction(fn (): Payment => Payment::query()->create([

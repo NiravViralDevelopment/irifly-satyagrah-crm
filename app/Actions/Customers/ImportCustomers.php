@@ -110,13 +110,13 @@ final class ImportCustomers
             if ($hasRequirement) {
                 $requirement = [
                     'intent' => (RequirementIntent::fromLoose($text('intent')) ?? $type->defaultIntent())->value,
-                    'property_category' => PropertyCategory::fromLoose($text('property_category'))?->value ?? $text('property_category'),
-                    'property_type' => PropertyType::fromLoose($text('property_type'))?->value ?? $text('property_type'),
+                    'property_category' => PropertyCategory::fromLoose($text('property_category'))->value ?? $text('property_category'),
+                    'property_type' => PropertyType::fromLoose($text('property_type'))->value ?? $text('property_type'),
                     'bedrooms' => ((int) preg_replace('/\D/', '', (string) $text('bedrooms'))) ?: null,
                     'budget_from' => IndianInput::rupees($text('budget_from')),
                     'budget_to' => IndianInput::rupees($text('budget_to')),
                     'locations' => $text('locations'),
-                    'timeline' => RequirementTimeline::fromLoose($text('timeline'))?->value ?? $text('timeline'),
+                    'timeline' => RequirementTimeline::fromLoose($text('timeline'))->value ?? $text('timeline'),
                 ];
             }
 

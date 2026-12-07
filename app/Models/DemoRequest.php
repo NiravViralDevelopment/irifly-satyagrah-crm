@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * Someone on the landing page asked for a demo. Belongs to no group: only
@@ -19,9 +19,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $team_size
  * @property string|null $message
  * @property string|null $ip
- * @property Carbon|null $contacted_at
+ * @property CarbonInterface|null $contacted_at
  * @property int|null $contacted_by
- * @property Carbon $created_at
+ * @property CarbonInterface $created_at
  */
 class DemoRequest extends Model
 {

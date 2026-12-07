@@ -10,6 +10,7 @@ use App\Enums\PropertyType;
 use App\Enums\RequirementIntent;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\BelongsToProject;
+use Carbon\CarbonInterface;
 use Database\Factories\InquiryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +18,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Carbon;
 
 /**
  * One request from someone: about a listing, or what they are looking for.
@@ -30,7 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string $mobile E.164
  * @property string|null $email
  * @property LeadSource $channel
- * @property Carbon $received_at
+ * @property CarbonInterface $received_at
  * @property string|null $message
  * @property int|null $property_id
  * @property int|null $lead_id
@@ -43,12 +43,12 @@ use Illuminate\Support\Carbon;
  * @property int|null $budget_to paise
  * @property string|null $locations
  * @property InquiryStatus $status
- * @property Carbon|null $responded_at
- * @property Carbon|null $closed_at
+ * @property CarbonInterface|null $responded_at
+ * @property CarbonInterface|null $closed_at
  * @property int|null $assigned_to
  * @property int|null $created_by
- * @property Carbon $created_at
- * @property Carbon $updated_at
+ * @property CarbonInterface $created_at
+ * @property CarbonInterface $updated_at
  */
 class Inquiry extends Model
 {

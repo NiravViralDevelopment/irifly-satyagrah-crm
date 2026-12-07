@@ -42,6 +42,7 @@ class InquiryBulkController extends Controller
                     'assign' => $save->update($inquiry, ['assigned_to' => $data['assigned_to'] ?? null], $user),
                     'status' => $change->handle($inquiry, InquiryStatus::from($data['status']), $user),
                     'delete' => $inquiry->delete(),
+                    default => null,
                 };
             }
         });
@@ -53,6 +54,7 @@ class InquiryBulkController extends Controller
             'assign' => "{$n} {$noun} reassigned.",
             'status' => "{$n} {$noun} marked as ".mb_strtolower(InquiryStatus::from($data['status'])->label()).'.',
             'delete' => "{$n} {$noun} deleted.",
+            default => "{$n} {$noun} updated.",
         });
 
         return back();

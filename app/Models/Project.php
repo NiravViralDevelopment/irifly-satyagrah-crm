@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
 use App\Models\Concerns\BelongsToCompany;
+use Carbon\CarbonInterface;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +14,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Carbon;
 
 /**
  * A project or site inside a group, such as "Bhavya Villa".
@@ -29,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $address
  * @property string|null $rera_number
  * @property int|null $total_units
- * @property Carbon|null $possession_date
+ * @property CarbonInterface|null $possession_date
  * @property string|null $description
  * @property int|null $created_by
  */

@@ -7,6 +7,7 @@ use App\Models\Payment;
 use App\Models\User;
 use App\Notifications\SubscriptionNotice;
 use App\Support\Audit;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use InvalidArgumentException;
 
@@ -33,7 +34,7 @@ final class ReviewPayment
 
         $path = $proof?->storeAs(
             "payments/{$payment->company_id}",
-            $payment->reference.'-'.now()->format('YmdHis').'.'.($proof->guessExtension() ?? 'jpg'),
+            $payment->reference.'-'.now()->format('YmdHis').'.'.($proof?->guessExtension() ?? 'jpg'),
             ['disk' => 'local'],
         );
 
@@ -57,7 +58,7 @@ final class ReviewPayment
         }
 
         if ($paidOn !== null) {
-            $payment->paid_at = $paidOn;
+            $payment->paid_at = CarbonImmutable::parse($paidOn);
         }
 
         return $this->apply->handle($payment, $by);

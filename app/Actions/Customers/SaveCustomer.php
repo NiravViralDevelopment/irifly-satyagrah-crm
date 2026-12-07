@@ -30,6 +30,7 @@ final class SaveCustomer
     /**
      * @param  array<string, mixed>  $data  validated (mobiles in E.164)
      * @param  array<string, mixed>|null  $requirement  an optional first requirement (budgets in paise)
+     * @param  array<string, mixed>  $meta  extra detail for the activity entry
      */
     public function create(
         array $data,
@@ -131,7 +132,7 @@ final class SaveCustomer
             }
 
             if (array_key_exists('assigned_to', $data) && $by->canManageLeads()) {
-                $assignee = $data['assigned_to'] ? User::query()->teammatesOf($by)->find($data['assigned_to']) : null;
+                $assignee = $data['assigned_to'] ? User::query()->teammatesOf($by)->find((int) $data['assigned_to']) : null;
                 $this->assign->handle($customer, $assignee, $by);
             }
 
