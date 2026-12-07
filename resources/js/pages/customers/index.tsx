@@ -1,5 +1,13 @@
-import { Head, router } from '@inertiajs/react';
-import { Contact, Download, Plus, Search, Upload, X } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import {
+    Contact,
+    Download,
+    Pencil,
+    Plus,
+    Search,
+    Upload,
+    X,
+} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import {
@@ -153,6 +161,22 @@ const columns: Column<Customer>[] = [
             ) : (
                 <span className="text-[13px] text-ink-muted">Unassigned</span>
             ),
+    },
+    {
+        key: 'edit',
+        header: 'Actions',
+        className: 'w-px whitespace-nowrap text-right',
+        cell: (c) => (
+            <Link
+                href={`${customerShow(c.id).url}?edit=requirement`}
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`Edit requirement of ${c.name}`}
+                className="hover:bg-surface-muted inline-flex h-control-sm items-center gap-1.5 rounded-md border border-line px-2.5 text-[13px] font-medium text-ink"
+            >
+                <Pencil className="size-3.5" />
+                Edit
+            </Link>
+        ),
     },
 ];
 

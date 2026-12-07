@@ -22,7 +22,7 @@ import {
     UserRoundCheck,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityComposer } from '@/components/activity/activity-composer';
 import { ActivityTimeline } from '@/components/activity/activity-timeline';
 import { DetailList } from '@/components/activity/detail-list';
@@ -127,6 +127,31 @@ export default function CustomerShow({
     const [requirementOpen, setRequirementOpen] = useState(false);
     const [editing, setEditing] = useState<Requirement | null>(null);
     const [removing, setRemoving] = useState<Requirement | null>(null);
+
+    // Arriving from the list's Edit button: open the requirement (or add one) straight away.
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const edit = params.get('edit');
+
+        if (!edit || !can.update) {
+            return;
+        }
+
+        if (edit === 'requirement') {
+            const first = requirements.find((r) => r.status.value === 'active');
+
+            if (first) {
+                setEditing(first);
+            } else {
+                setRequirementOpen(true);
+            }
+        } else if (edit === 'customer') {
+            setEditOpen(true);
+        }
+
+        window.history.replaceState(null, '', window.location.pathname);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const whatsapp = `https://wa.me/${customer.mobile.replace(/\D/g, '')}`;
     const open = requirements.filter((r) => r.status.value === 'active');
