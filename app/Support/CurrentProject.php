@@ -30,11 +30,15 @@ final class CurrentProject
             return null;
         }
 
+        // Wrapped in an array: the container treats a null instance as "not bound",
+        // which broke every page when the saved project was deleted or no longer accessible.
         if (! app()->bound('irifly.current-project')) {
-            app()->instance('irifly.current-project', Project::query()->accessibleTo($user)->find((int) $id));
+            app()->instance('irifly.current-project', [
+                'project' => Project::query()->accessibleTo($user)->find((int) $id),
+            ]);
         }
 
-        return app('irifly.current-project');
+        return app('irifly.current-project')['project'];
     }
 
     public static function set(?int $projectId): void
