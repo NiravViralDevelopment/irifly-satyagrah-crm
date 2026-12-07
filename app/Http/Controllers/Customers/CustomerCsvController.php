@@ -9,6 +9,7 @@ use App\Models\Customer;
 use App\Models\CustomerRequirement;
 use App\Support\CurrentCompany;
 use Illuminate\Http\RedirectResponse;
+use App\Support\CurrentProject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
@@ -34,6 +35,7 @@ class CustomerCsvController extends Controller
 
         $query = Customer::query()
             ->visibleTo($user)
+            ->inProject(CurrentProject::id())
             ->filter(Arr::except($filters, ['sort']))
             ->with(['assignee', 'requirements' => fn ($q) => $q->where('status', RequirementStatus::Active)->latest()->latest('id')])
             ->sorted($filters['sort'] ?? null);

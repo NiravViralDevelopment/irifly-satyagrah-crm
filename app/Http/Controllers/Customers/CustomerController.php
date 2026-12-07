@@ -19,6 +19,7 @@ use App\Models\CustomerRequirement;
 use App\Models\Inquiry;
 use App\Models\Lead;
 use App\Models\Property;
+use App\Support\CurrentProject;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -42,7 +43,7 @@ class CustomerController extends Controller
         $user = $request->user();
         $filters = self::validatedFilters($request);
 
-        $base = Customer::query()->visibleTo($user)->filter(Arr::except($filters, ['type', 'sort']));
+        $base = Customer::query()->visibleTo($user)->inProject(CurrentProject::id())->filter(Arr::except($filters, ['type', 'sort']));
 
         $counts = (clone $base)->toBase()
             ->selectRaw('type, count(*) as total')
@@ -61,7 +62,7 @@ class CustomerController extends Controller
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
-        $cities = Customer::query()->visibleTo($user)
+        $cities = Customer::query()->visibleTo($user)->inProject(CurrentProject::id())
             ->whereNotNull('city')->where('city', '!=', '')
             ->distinct()->orderBy('city')->limit(100)->pluck('city')->all();
 

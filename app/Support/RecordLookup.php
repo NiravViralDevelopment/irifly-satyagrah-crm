@@ -40,7 +40,7 @@ final class RecordLookup
         $results = [];
 
         if (in_array('customer', $kinds, true)) {
-            Customer::query()->visibleTo($user)->where($byNameOrMobile)->latest('id')->limit($limit)->get()
+            Customer::query()->visibleTo($user)->inProject(CurrentProject::id())->where($byNameOrMobile)->latest('id')->limit($limit)->get()
                 ->each(function (Customer $c) use (&$results): void {
                     $results[] = self::describe($c);
                 });

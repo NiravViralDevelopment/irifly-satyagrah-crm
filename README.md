@@ -294,3 +294,11 @@ Commit `composer.lock` and `package-lock.json`. They are created by the first in
 ## Design rules
 
 The Irifly design system is the source of truth for colour, type, spacing and components. In short: `tide` blue is the only action colour; `shoal` teal means realised value only (paid, won, booked); the teal-to-blue "wing sweep" gradient fills progress toward money and nothing else; sentence case everywhere; amounts in lakhs and crores with tabular figures.
+
+## m15 — Customers follow the project
+
+- `customers.project_id` (migration `2026_12_07_060000`): existing customers take the project of their latest lead; the rest stay group-wide.
+- Customers list, city filter, CSV export, global search and the listing-owner picker now filter by the project chosen in the switcher.
+- New customers (added, imported, or converted from a lead) get the current project, or the lead's project.
+- Toasts appear at the top of the screen.
+- Fix: a saved project that no longer exists no longer crashes every page.

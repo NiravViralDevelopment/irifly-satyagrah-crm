@@ -9,6 +9,7 @@ use App\Enums\LeadStatus;
 use App\Models\Customer;
 use App\Models\Lead;
 use App\Models\User;
+use App\Support\CurrentProject;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -40,6 +41,8 @@ final class SaveCustomer
         return DB::transaction(function () use ($data, $by, $how, $requirement, $meta): Customer {
             $customer = new Customer;
             $customer->company_id = $by->company_id;
+            // The project chosen in the switcher, unless the data (a converted lead) names one.
+            $customer->project_id = $data['project_id'] ?? CurrentProject::id();
             $customer->created_by = $by->id;
             $customer->fill(array_intersect_key($data, array_flip(self::FIELDS)));
             $customer->type ??= CustomerType::Buyer;
@@ -95,6 +98,7 @@ final class SaveCustomer
         $lead->created_by = $by->id;
         $lead->forceFill([
             'customer_id' => $customer->id,
+            'project_id' => $customer->project_id,
             'name' => $customer->name,
             'mobile' => $customer->mobile,
             'email' => $customer->email,

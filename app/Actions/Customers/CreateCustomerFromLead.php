@@ -46,6 +46,7 @@ final class CreateCustomerFromLead
                 $customer = $this->save->create(
                     [
                         'type' => $type,
+                        'project_id' => $lead->project_id,
                         'name' => $lead->name,
                         'mobile' => $lead->mobile,
                         'email' => $lead->email,

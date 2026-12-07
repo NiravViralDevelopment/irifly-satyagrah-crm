@@ -156,6 +156,7 @@ class PropertyController extends Controller
     {
         return Customer::query()
             ->visibleTo($user)
+            ->inProject(CurrentProject::id())
             ->orderByRaw("case when type in ('seller', 'landlord') then 0 else 1 end")
             ->orderBy('name')
             ->limit(500)

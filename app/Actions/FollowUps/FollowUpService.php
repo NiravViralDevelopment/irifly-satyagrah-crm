@@ -47,7 +47,7 @@ final class FollowUpService
             ]);
             $followUp->forceFill([
                 'company_id' => $subject->company_id,
-                'project_id' => $subject instanceof Customer ? CurrentProject::id() : $subject->project_id,
+                'project_id' => $subject->project_id ?? ($subject instanceof Customer ? CurrentProject::id() : null),
                 'lead_id' => $subject instanceof Lead ? $subject->id : null,
                 'customer_id' => $subject instanceof Customer ? $subject->id : null,
                 'inquiry_id' => $subject instanceof Inquiry ? $subject->id : null,
