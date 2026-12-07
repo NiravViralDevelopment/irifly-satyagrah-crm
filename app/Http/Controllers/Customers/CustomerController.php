@@ -127,6 +127,8 @@ class CustomerController extends Controller
             'matches' => (object) $matches->all(),
             'properties' => $customer->properties()->with('cover')->latest()->limit(20)->get()
                 ->map(fn (Property $p): array => PropertyPresenter::summary($p))->all(),
+            'deals' => $customer->deals()->with(['cover', 'dealCustomer'])->latest('deal_at')->limit(20)->get()
+                ->map(fn (Property $p): array => PropertyPresenter::summary($p))->all(),
             'requirements' => $requirements->map(fn (CustomerRequirement $r): array => CustomerPresenter::requirement($r))->all(),
             'activities' => $customer->activities()->with('user')->limit(100)->get()
                 ->map(fn (CustomerActivity $a): array => CustomerPresenter::activity($a))->all(),

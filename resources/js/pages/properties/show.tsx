@@ -74,6 +74,8 @@ type Props = {
     tasks: RecordTasks;
     team: Agent[];
     owners: Option[];
+    /** Customers who can take this listing. */
+    customers: Option[];
     options: PropertyOptions;
     maxPhotos: number;
     can: { update: boolean; delete: boolean; assign: boolean };
@@ -101,6 +103,7 @@ export default function PropertyShow({
     tasks,
     team,
     owners,
+    customers,
     options,
     maxPhotos,
     can,
@@ -161,6 +164,20 @@ export default function PropertyShow({
                     {p.owner.name}
                     <span className="text-ink-muted">
                         , {p.owner.type.toLowerCase()}
+                    </span>
+                </Link>
+            ),
+        },
+        {
+            label: p.dealCustomer?.label ?? 'Customer',
+            value: p.dealCustomer && (
+                <Link
+                    href={customerShow(p.dealCustomer.id)}
+                    className="text-tide-ink hover:underline"
+                >
+                    {p.dealCustomer.name}
+                    <span className="text-ink-muted">
+                        , {p.dealCustomer.type.toLowerCase()}
                     </span>
                 </Link>
             ),
@@ -382,7 +399,11 @@ export default function PropertyShow({
                                     : ''}
                             </p>
                             {can.update && (
-                                <StatusControl property={p} options={options} />
+                                <StatusControl
+                                    property={p}
+                                    options={options}
+                                    customers={customers}
+                                />
                             )}
                         </Panel>
                         <RecordTasksPanel
@@ -473,16 +494,36 @@ export default function PropertyShow({
     );
 }
 
+const DEAL_STATUSES = ['booked', 'sold', 'rented'];
+
 function StatusControl({
     property,
     options,
+    customers,
 }: {
     property: PropertyDetail;
     options: PropertyOptions;
+    customers: Option[];
 }) {
     const [value, setValue] = useState<string>(property.status.value);
+    const [customer, setCustomer] = useState<string>(
+        property.dealCustomer ? String(property.dealCustomer.id) : '',
+    );
     const [note, setNote] = useState('');
     const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const needsCustomer = DEAL_STATUSES.includes(value);
+    const unchanged =
+        value === property.status.value &&
+        (!needsCustomer ||
+            customer === String(property.dealCustomer?.id ?? ''));
+    const customerLabel =
+        value === 'booked'
+            ? 'Booked by'
+            : value === 'rented'
+              ? 'Rented to'
+              : 'Sold to';
 
     return (
         <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
@@ -498,6 +539,37 @@ function StatusControl({
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
             />
+            {needsCustomer && (
+                <>
+                    <label
+                        htmlFor="property-deal-customer"
+                        className="text-xs font-medium text-ink-muted"
+                    >
+                        {customerLabel}
+                    </label>
+                    <SelectInput
+                        id="property-deal-customer"
+                        options={customers}
+                        placeholder="Choose a customer…"
+                        value={customer}
+                        onChange={(e) => {
+                            setCustomer(e.target.value);
+                            setError(null);
+                        }}
+                    />
+                    {customers.length === 0 && (
+                        <p className="text-[13px] text-ink-muted">
+                            No customers yet. Add the customer first, then come
+                            back here.
+                        </p>
+                    )}
+                    {error && (
+                        <p role="alert" className="text-[13px] text-coral-ink">
+                            {error}
+                        </p>
+                    )}
+                </>
+            )}
             {value !== property.status.value && (
                 <Input
                     aria-label="Note about the change"
@@ -513,15 +585,31 @@ function StatusControl({
             )}
             <Button
                 variant="outline"
-                disabled={busy || value === property.status.value}
+                disabled={busy || unchanged}
                 onClick={() => {
+                    if (needsCustomer && !customer) {
+                        setError('Choose the customer for this listing.');
+
+                        return;
+                    }
+
                     setBusy(true);
                     router.patch(
                         propertyStatus(property.id).url,
-                        { status: value, note: note || null },
+                        {
+                            status: value,
+                            note: note || null,
+                            customer_id: needsCustomer
+                                ? Number(customer)
+                                : null,
+                        },
                         {
                             preserveScroll: true,
                             onSuccess: () => setNote(''),
+                            onError: (errs) =>
+                                setError(
+                                    errs.customer_id ?? errs.status ?? null,
+                                ),
                             onFinish: () => setBusy(false),
                         },
                     );

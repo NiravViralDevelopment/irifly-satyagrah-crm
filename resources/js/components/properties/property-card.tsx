@@ -107,6 +107,11 @@ export function PropertyCard({
                         {p.status.label}
                     </StatusBadge>
                 </div>
+                {p.dealCustomer?.label && (
+                    <p className="truncate text-[13px] font-medium text-shoal-ink">
+                        {p.dealCustomer.label} {p.dealCustomer.name}
+                    </p>
+                )}
                 {p.unitNumber && (
                     <div className="flex items-center gap-1">
                         <span className="rounded-sm bg-ink/[0.06] px-1.5 py-0.5 text-xs font-semibold text-ink tabular-nums">

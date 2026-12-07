@@ -302,3 +302,11 @@ The Irifly design system is the source of truth for colour, type, spacing and co
 - New customers (added, imported, or converted from a lead) get the current project, or the lead's project.
 - Toasts appear at the top of the screen.
 - Fix: a saved project that no longer exists no longer crashes every page.
+
+## m16 — Who booked, bought or rented a listing
+
+- `properties.deal_customer_id` and `deal_at` (migration `2026_12_07_070000`).
+- Marking a listing Booked, Sold or Rented now requires a customer. It shows on the listing ("Sold to ...", link to the customer), on its card, and on the customer's page under "Properties booked, bought or rented", plus a customer timeline entry.
+- Going back to Available or Withdrawn clears the customer. The customer can be changed while the status stays the same.
+- Bulk status change and the new-listing form only offer Available and Withdrawn, since the other three need a customer each.
+- Edit button on every row of the Customers list.

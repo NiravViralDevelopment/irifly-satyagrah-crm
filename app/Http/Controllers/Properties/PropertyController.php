@@ -56,7 +56,7 @@ class PropertyController extends Controller
 
         $properties = (clone $base)
             ->when($filters['status'] ?? null, fn ($q, string $s) => $q->where('status', $s))
-            ->with(['cover', 'assignee'])
+            ->with(['cover', 'assignee', 'dealCustomer'])
             ->withCount('images')
             ->sorted($filters['sort'] ?? (CurrentProject::id() !== null ? 'unit' : null))
             ->paginate(self::PER_PAGE)
@@ -102,7 +102,7 @@ class PropertyController extends Controller
     {
         Gate::authorize('view', $property);
         $user = $request->user();
-        $property->load(['assignee', 'creator', 'owner', 'cover']);
+        $property->load(['assignee', 'creator', 'owner', 'dealCustomer', 'cover']);
         $property->loadCount('images');
 
         return Inertia::render('properties/show', [
@@ -118,6 +118,7 @@ class PropertyController extends Controller
                 ->map(fn (Inquiry $i): array => InquiryPresenter::summary($i))->all(),
             'team' => LeadPresenter::team($user),
             'owners' => self::ownerChoices($user),
+            'customers' => self::customerChoices($user, $property),
             'options' => PropertyPresenter::options(),
             'maxPhotos' => StorePropertyImages::MAX_PER_PROPERTY,
             'can' => [
@@ -145,6 +146,29 @@ class PropertyController extends Controller
         $this->toast("{$property->reference} deleted.");
 
         return to_route('properties.index');
+    }
+
+    /**
+     * Customers who can take this listing: the ones in its project or in no project,
+     * buyers, investors and tenants first.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    public static function customerChoices(User $user, Property $property): array
+    {
+        return Customer::query()
+            ->visibleTo($user)
+            ->where(function ($q) use ($property): void {
+                $q->whereNull('project_id')
+                    ->when($property->project_id, fn ($q2, $id) => $q2->orWhere('project_id', $id))
+                    ->when($property->deal_customer_id, fn ($q2, $id) => $q2->orWhere('id', $id));
+            })
+            ->orderByRaw("case when type in ('buyer', 'investor', 'tenant') then 0 else 1 end")
+            ->orderBy('name')
+            ->limit(500)
+            ->get(['id', 'name', 'mobile', 'type'])
+            ->map(fn (Customer $c): array => ['value' => (string) $c->id, 'label' => "{$c->name}, {$c->mobile} ({$c->type->label()})"])
+            ->all();
     }
 
     /**

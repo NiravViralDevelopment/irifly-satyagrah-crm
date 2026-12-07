@@ -441,7 +441,11 @@ export default function PropertiesIndex({
                                     />
                                     <SelectInput
                                         aria-label="Change status of selected listings"
-                                        options={options.statuses}
+                                        options={options.statuses.filter(
+                                            (s) =>
+                                                s.value === 'available' ||
+                                                s.value === 'withdrawn',
+                                        )}
                                         placeholder="Mark as…"
                                         value=""
                                         disabled={busy}

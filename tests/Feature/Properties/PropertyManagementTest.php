@@ -173,7 +173,8 @@ class PropertyManagementTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->assertTrue($property->activities()->where('type', PropertyActivityType::PriceChanged)->exists());
 
-        $this->actingAs($this->agent)->patch(route('properties.status', $property), ['status' => 'booked', 'note' => 'Token received'])
+        $buyer = Customer::factory()->forCompany($this->company)->create(['assigned_to' => $this->agent->id]);
+        $this->actingAs($this->agent)->patch(route('properties.status', $property), ['status' => 'booked', 'note' => 'Token received', 'customer_id' => $buyer->id])
             ->assertSessionHasNoErrors();
         $this->assertSame(PropertyStatus::Booked, $property->fresh()->status);
         $this->assertSame('Token received', $property->activities()->where('type', PropertyActivityType::StatusChanged)->value('body'));

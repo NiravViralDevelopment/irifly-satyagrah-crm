@@ -30,7 +30,12 @@ class PropertyBulkController extends Controller
                 'integer',
                 Rule::exists('users', 'id')->where('company_id', $user->company_id)->where('is_active', true),
             ],
-            'status' => ['required_if:action,status', 'nullable', Rule::enum(PropertyStatus::class)],
+            'status' => [
+                'required_if:action,status',
+                'nullable',
+                // Booked, sold and rented need a customer each, so they are set one listing at a time.
+                Rule::enum(PropertyStatus::class)->only([PropertyStatus::Available, PropertyStatus::Withdrawn]),
+            ],
         ]);
 
         // The company scope limits this to the user's own company.

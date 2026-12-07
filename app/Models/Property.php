@@ -59,6 +59,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $pincode
  * @property string|null $description
  * @property int|null $owner_customer_id
+ * @property int|null $deal_customer_id
+ * @property Carbon|null $deal_at
  * @property int|null $assigned_to
  * @property int|null $created_by
  * @property Carbon $created_at
@@ -83,6 +85,8 @@ class Property extends Model
             'company_id' => 'integer',
             'project_id' => 'integer',
             'owner_customer_id' => 'integer',
+            'deal_customer_id' => 'integer',
+            'deal_at' => 'datetime',
             'assigned_to' => 'integer',
             'created_by' => 'integer',
             'listing_type' => ListingType::class,
@@ -131,6 +135,16 @@ class Property extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(Customer::class, 'owner_customer_id');
+    }
+
+    /**
+     * The customer who booked, bought or rented this listing.
+     *
+     * @return BelongsTo<Customer, $this>
+     */
+    public function dealCustomer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class, 'deal_customer_id');
     }
 
     /**

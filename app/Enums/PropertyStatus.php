@@ -34,6 +34,23 @@ enum PropertyStatus: string
         };
     }
 
+    /** Booked, sold and rented listings record which customer took them. */
+    public function needsCustomer(): bool
+    {
+        return in_array($this, [self::Booked, self::Sold, self::Rented], true);
+    }
+
+    /** "Sold to", "Booked by", "Rented to" for the customer's name. */
+    public function customerLabel(): ?string
+    {
+        return match ($this) {
+            self::Booked => 'Booked by',
+            self::Sold => 'Sold to',
+            self::Rented => 'Rented to',
+            default => null,
+        };
+    }
+
     /** Still on the market, so it can be offered to customers. */
     public function isOpen(): bool
     {

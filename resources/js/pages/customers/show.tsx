@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import {
+    Building2,
     MessageSquareText,
     ArrowLeft,
     CalendarCheck,
@@ -80,6 +81,8 @@ type Props = {
     matches: Record<string, PropertyMatch[]>;
     /** Listings this customer owns. */
     properties: Property[];
+    /** Listings they booked, bought or rented. */
+    deals: Property[];
     requirements: Requirement[];
     activities: CustomerActivity[];
     leads: LinkedLead[];
@@ -106,6 +109,7 @@ const activityIcons: Record<CustomerActivityType, LucideIcon> = {
     inquiry_received: MessageSquareText,
     follow_up_scheduled: CalendarClock,
     follow_up_done: CalendarCheck,
+    property_deal: Building2,
 };
 
 export default function CustomerShow({
@@ -113,6 +117,7 @@ export default function CustomerShow({
     inquiries,
     matches,
     properties,
+    deals,
     requirements,
     activities,
     leads,
@@ -598,6 +603,39 @@ export default function CustomerShow({
                                 </ul>
                             )}
                         </Panel>
+                        {deals.length > 0 && (
+                            <Panel title="Properties booked, bought or rented">
+                                <ul className="divide-y divide-line">
+                                    {deals.map((p) => (
+                                        <li key={p.id}>
+                                            <Link
+                                                href={propertyShow(p.id)}
+                                                className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface-sunken/60"
+                                            >
+                                                <span className="min-w-0">
+                                                    <span className="block truncate text-sm font-medium text-ink">
+                                                        {p.unitNumber
+                                                            ? `Unit ${p.unitNumber}, `
+                                                            : ''}
+                                                        {p.name}
+                                                    </span>
+                                                    <span className="block text-[13px] text-ink-muted tabular-nums">
+                                                        {p.reference},{' '}
+                                                        {p.project?.name ??
+                                                            p.locality}
+                                                    </span>
+                                                </span>
+                                                <StatusBadge
+                                                    tone={p.status.tone}
+                                                >
+                                                    {p.status.label}
+                                                </StatusBadge>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </Panel>
+                        )}
                         {properties.length > 0 && (
                             <Panel title="Listings they own">
                                 <ul className="divide-y divide-line">

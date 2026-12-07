@@ -171,6 +171,7 @@ final class CustomerPresenter
             CustomerActivityType::LeadLinked => 'Lead linked'.(isset($meta['lead']) ? ': '.$meta['lead'] : ''),
             CustomerActivityType::FollowUpScheduled => 'Follow-up scheduled',
             CustomerActivityType::FollowUpDone => 'Follow-up done',
+            CustomerActivityType::PropertyDeal => trim(($meta['label'] ?? 'Property').' '.($meta['property'] ?? '')),
         };
     }
 }

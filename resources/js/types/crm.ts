@@ -294,7 +294,8 @@ export type CustomerActivityType =
     | 'follow_up_scheduled'
     | 'follow_up_done'
     | 'lead_linked'
-    | 'inquiry_received';
+    | 'inquiry_received'
+    | 'property_deal';
 
 export type CustomerActivity = Omit<Activity, 'type'> & {
     type: CustomerActivityType;
@@ -355,6 +356,8 @@ export type Property = {
     /** The unit's number in its project, e.g. "12" or "P2324". */
     unitNumber: string | null;
     project: { id: number; name: string } | null;
+    /** Who booked, bought or rented it, once it is booked, sold or rented. */
+    dealCustomer?: { id: number; name: string; label: string | null } | null;
     listingType: {
         value: 'sell' | 'rent' | 'lease';
         label: string;
@@ -394,6 +397,13 @@ export type PropertyDetail = Property & {
     pincode: string | null;
     description: string | null;
     owner: { id: number; name: string; mobile: string; type: string } | null;
+    dealCustomer:
+        | (NonNullable<Property['dealCustomer']> & {
+              mobile: string;
+              type: string;
+              at: string | null;
+          })
+        | null;
     creator: Agent | null;
     updatedAt: string;
 };

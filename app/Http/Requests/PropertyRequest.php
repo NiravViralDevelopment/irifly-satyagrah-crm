@@ -107,7 +107,7 @@ class PropertyRequest extends FormRequest
             'listing_type' => ['required', Rule::enum(ListingType::class)],
             'property_category' => ['required', Rule::enum(PropertyCategory::class)],
             'property_type' => ['required', Rule::enum(PropertyType::class)],
-            'status' => $updating ? ['prohibited'] : ['nullable', Rule::enum(PropertyStatus::class)],
+            'status' => $updating ? ['prohibited'] : ['nullable', Rule::enum(PropertyStatus::class)->only([PropertyStatus::Available, PropertyStatus::Withdrawn])],
             'price' => ['required', 'integer', 'min:0', 'max:100000000000'],
             'price_negotiable' => ['boolean'],
             'deposit' => ['nullable', 'integer', 'min:0', 'max:100000000000'],

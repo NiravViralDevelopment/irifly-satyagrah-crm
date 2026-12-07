@@ -237,7 +237,11 @@ export function PropertyFormSheet({
                                         <SelectInput
                                             id="property-status"
                                             name="status"
-                                            options={options.statuses}
+                                            options={options.statuses.filter(
+                                                (s) =>
+                                                    s.value === 'available' ||
+                                                    s.value === 'withdrawn',
+                                            )}
                                             defaultValue="available"
                                         />
                                     </Field>

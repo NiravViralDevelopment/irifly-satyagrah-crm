@@ -137,6 +137,16 @@ class Customer extends Model
     }
 
     /**
+     * Listings this customer booked, bought or rented.
+     *
+     * @return HasMany<Property, $this>
+     */
+    public function deals(): HasMany
+    {
+        return $this->hasMany(Property::class, 'deal_customer_id');
+    }
+
+    /**
      * @param  array<string, mixed>  $meta
      */
     public function log(CustomerActivityType $type, ?User $by, ?string $body = null, array $meta = []): CustomerActivity
