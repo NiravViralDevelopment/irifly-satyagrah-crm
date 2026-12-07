@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     Contact,
     Download,
@@ -189,6 +189,7 @@ export default function CustomersIndex({
     options,
     can,
 }: Props) {
+    const { projectScope } = usePage().props;
     const [query, setQuery] = useState(filters.q ?? '');
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [formOpen, setFormOpen] = useState(false);
@@ -468,6 +469,32 @@ export default function CustomersIndex({
                                         action: 'assign',
                                         assigned_to:
                                             e.target.value === 'unassigned'
+                                                ? null
+                                                : Number(e.target.value),
+                                    })
+                                }
+                                className="h-control-sm w-auto min-w-36 text-[13px]"
+                            />
+                            <SelectInput
+                                aria-label="Move selected customers to a project"
+                                options={[
+                                    ...projectScope.list.map((p) => ({
+                                        value: String(p.id),
+                                        label: p.name,
+                                    })),
+                                    { value: 'none', label: 'Whole group' },
+                                ]}
+                                placeholder="Move to project…"
+                                value=""
+                                disabled={
+                                    busy || projectScope.list.length === 0
+                                }
+                                onChange={(e) =>
+                                    e.target.value &&
+                                    runBulk({
+                                        action: 'project',
+                                        project_id:
+                                            e.target.value === 'none'
                                                 ? null
                                                 : Number(e.target.value),
                                     })

@@ -149,7 +149,7 @@ class PropertyController extends Controller
     }
 
     /**
-     * Customers who can take this listing: the ones in its project or in no project,
+     * Customers who can take this listing: the ones in its own project,
      * buyers, investors and tenants first.
      *
      * @return list<array{value: string, label: string}>
@@ -159,9 +159,11 @@ class PropertyController extends Controller
         return Customer::query()
             ->visibleTo($user)
             ->where(function ($q) use ($property): void {
-                $q->whereNull('project_id')
-                    ->when($property->project_id, fn ($q2, $id) => $q2->orWhere('project_id', $id))
-                    ->when($property->deal_customer_id, fn ($q2, $id) => $q2->orWhere('id', $id));
+                // Only this listing's project (or the group-wide ones for a listing in no project).
+                $property->project_id
+                    ? $q->where('project_id', $property->project_id)
+                    : $q->whereNull('project_id');
+                $q->when($property->deal_customer_id, fn ($q2, $id) => $q2->orWhere('id', $id));
             })
             ->orderByRaw("case when type in ('buyer', 'investor', 'tenant') then 0 else 1 end")
             ->orderBy('name')

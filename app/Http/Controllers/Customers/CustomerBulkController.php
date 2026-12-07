@@ -12,9 +12,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use App\Models\Project;
 use Illuminate\Validation\Rule;
 
-/** Assign, change type or delete many customers at once. Managers and above only. */
+/** Assign, change type, move to a project or delete many customers at once. Managers and above only. */
 class CustomerBulkController extends Controller
 {
     public function __invoke(Request $request, AssignCustomer $assign, SaveCustomer $save): RedirectResponse
@@ -25,19 +26,26 @@ class CustomerBulkController extends Controller
         $data = $request->validate([
             'ids' => ['required', 'array', 'min:1', 'max:500'],
             'ids.*' => ['integer'],
-            'action' => ['required', Rule::in(['assign', 'type', 'delete'])],
+            'action' => ['required', Rule::in(['assign', 'type', 'project', 'delete'])],
             'assigned_to' => [
                 'nullable',
                 'integer',
                 Rule::exists('users', 'id')->where('company_id', $user->company_id)->where('is_active', true),
             ],
+            'project_id' => ['nullable', 'integer'],
             'type' => ['required_if:action,type', 'nullable', Rule::enum(CustomerType::class)],
         ]);
 
         // The company scope limits this to the user's own company.
         $customers = Customer::query()->whereIn('id', $data['ids'])->get();
 
-        DB::transaction(function () use ($customers, $data, $user, $assign, $save): void {
+        $projectId = $data['project_id'] ?? null;
+
+        if ($data['action'] === 'project' && $projectId !== null) {
+            abort_unless(Project::query()->accessibleTo($user)->whereKey($projectId)->exists(), 404);
+        }
+
+        DB::transaction(function () use ($customers, $data, $user, $assign, $save, $projectId): void {
             $assignee = ($data['action'] === 'assign' && ! empty($data['assigned_to']))
                 ? User::query()->teammatesOf($user)->findOrFail($data['assigned_to'])
                 : null;
@@ -46,6 +54,7 @@ class CustomerBulkController extends Controller
                 match ($data['action']) {
                     'assign' => $assign->handle($customer, $assignee, $user),
                     'type' => $save->update($customer, ['type' => $data['type']], $user),
+                    'project' => $customer->forceFill(['project_id' => $projectId])->save(),
                     'delete' => $customer->delete(),
                 };
             }
@@ -57,6 +66,7 @@ class CustomerBulkController extends Controller
         $this->toast(match ($data['action']) {
             'assign' => "{$n} {$noun} reassigned.",
             'type' => 'Type changed to '.CustomerType::from($data['type'])->label()." for {$n} {$noun}.",
+            'project' => "{$n} {$noun} moved to ".($projectId ? Project::query()->find($projectId)?->name : 'the whole group').'.',
             'delete' => "{$n} {$noun} deleted.",
         });
 

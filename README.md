@@ -310,3 +310,8 @@ The Irifly design system is the source of truth for colour, type, spacing and co
 - Going back to Available or Withdrawn clears the customer. The customer can be changed while the status stays the same.
 - Bulk status change and the new-listing form only offer Available and Withdrawn, since the other three need a customer each.
 - Edit button on every row of the Customers list.
+
+## m17
+
+- The customer picker when marking a listing booked, sold or rented shows only customers of that listing's project.
+- Customers list: bulk "Move to project…" (or back to the whole group) for selected customers.

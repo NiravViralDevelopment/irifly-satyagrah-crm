@@ -39,4 +39,18 @@ class CustomerProjectScopeTest extends TestCase
         $this->get(route('customers.index'))
             ->assertInertia(fn (Assert $page) => $page->where('customers.meta.total', 1)->where('customers.data.0.name', 'In B'));
     }
+
+    public function test_bulk_move_puts_customers_in_a_project(): void
+    {
+        $company = Company::factory()->create();
+        $owner = User::factory()->inCompany($company, UserRole::Owner)->create();
+        $project = Project::factory()->create(['company_id' => $company->id]);
+        $customer = Customer::factory()->forCompany($company)->create();
+
+        $this->actingAs($owner)
+            ->post(route('customers.bulk'), ['ids' => [$customer->id], 'action' => 'project', 'project_id' => $project->id])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($project->id, $customer->fresh()->project_id);
+    }
 }
