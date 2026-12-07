@@ -19,7 +19,7 @@ export function WelcomePanel({
             style={
                 image
                     ? {
-                          backgroundImage: `linear-gradient(180deg, rgba(3,22,52,0.55) 0%, rgba(3,22,52,0.1) 35%, rgba(3,22,52,0.15) 55%, rgba(3,22,52,0.92) 100%), url(${image})`,
+                          backgroundImage: `linear-gradient(180deg, rgba(3,22,52,0.55) 0%, rgba(3,22,52,0.05) 30%, rgba(3,22,52,0.05) 68%, rgba(3,22,52,0.9) 88%, rgba(3,22,52,0.95) 100%), url(${image})`,
                           backgroundSize: 'cover',
                           backgroundPosition: 'center',
                       }
@@ -45,8 +45,8 @@ export function WelcomePanel({
             </div>
 
             {image ? (
-                <div className="relative mt-auto p-10">
-                    <WelcomeLine />
+                <div className="relative mt-auto px-10 pt-10 pb-9">
+                    <WelcomeLine compact />
                 </div>
             ) : (
                 <div className="relative flex flex-1 flex-col justify-center gap-10 px-10 pb-10 xl:px-14">
@@ -58,13 +58,26 @@ export function WelcomePanel({
     );
 }
 
-function WelcomeLine() {
+/** Smaller over a photo, so the picture's subject stays in view. */
+function WelcomeLine({ compact = false }: { compact?: boolean }) {
     return (
         <div className="max-w-md">
-            <p className="text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.025em] xl:text-5xl">
+            <p
+                className={
+                    compact
+                        ? 'text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] xl:text-[2rem]'
+                        : 'text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.025em] xl:text-5xl'
+                }
+            >
                 Welcome to your sales office.
             </p>
-            <p className="mt-4 text-lg leading-relaxed text-white/80">
+            <p
+                className={
+                    compact
+                        ? 'mt-2 text-base leading-relaxed text-white/85'
+                        : 'mt-4 text-lg leading-relaxed text-white/80'
+                }
+            >
                 Today’s follow-ups, every unit’s status and your team’s numbers
                 are ready the moment you sign in.
             </p>

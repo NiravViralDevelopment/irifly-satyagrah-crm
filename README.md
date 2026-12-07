@@ -6,7 +6,11 @@ Stack: Laravel 13, Inertia v3, React 19, TypeScript, Tailwind CSS 4 and shadcn/u
 
 ## What this version contains
 
-**Changes in this version (m13):**
+**Changes in this version (m14):**
+
+- The sign-in pages show the welcome photo (`public\images\login-hero.jpg`) with the Irifly logo at the top and the welcome line below it. Replace that file to change the photo; delete it to go back to the dashboard preview.
+
+**Changes in m13:**
 
 - Fixed: adding a project without a locality crashed while creating its unit cards. Units now take the project's locality, or its city, or its name, and you can change it on each card.
 - The sign-in, sign-up and password pages show the form on the left and an Irifly welcome on the right: the logo, "Welcome to your sales office." and a preview of the dashboard. To use a photo there instead, save it as `public\images\login-hero.jpg`. Phones show the form only.
@@ -153,7 +157,7 @@ These sample accounts are for your own computer only. On a real server, create p
 The project folder is `C:\Users\anshp\Projects\irifly-real-estate-crm`. Each version can add database tables; your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m13.zip" -DestinationPath "$HOME\Projects" -Force
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m14.zip" -DestinationPath "$HOME\Projects" -Force
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 npm install
 php artisan migrate
@@ -220,7 +224,7 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m13.zip" -DestinationPath "$HOME\Projects"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m14.zip" -DestinationPath "$HOME\Projects"
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install
