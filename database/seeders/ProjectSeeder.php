@@ -8,7 +8,10 @@ use App\Models\Company;
 use App\Models\Inquiry;
 use App\Models\Lead;
 use App\Models\Project;
+use App\Models\Customer;
+use App\Models\FollowUp;
 use App\Models\Property;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -50,6 +53,29 @@ class ProjectSeeder extends Seeder
             Property::withoutGlobalScopes()->whereIn('id', $listingIds)->update(['project_id' => $project->id]);
             Lead::withoutGlobalScopes()->where('company_id', $company->id)->whereIn('property_id', $listingIds)->update(['project_id' => $project->id]);
             Inquiry::withoutGlobalScopes()->where('company_id', $company->id)->whereIn('property_id', $listingIds)->update(['project_id' => $project->id]);
+
+            // The rest of the record follows its lead, so every module shows the same project.
+            $leadIds = Lead::withoutGlobalScopes()
+                ->where('company_id', $company->id)
+                ->where('project_id', $project->id)
+                ->pluck('id');
+
+            $customerIds = Lead::withoutGlobalScopes()
+                ->whereIn('id', $leadIds)
+                ->whereNotNull('customer_id')
+                ->pluck('customer_id');
+
+            Customer::withoutGlobalScopes()->whereIn('id', $customerIds)->update(['project_id' => $project->id]);
+
+            FollowUp::withoutGlobalScopes()
+                ->where('company_id', $company->id)
+                ->where(fn ($q) => $q->whereIn('lead_id', $leadIds)->orWhereIn('customer_id', $customerIds))
+                ->update(['project_id' => $project->id]);
+
+            Task::withoutGlobalScopes()
+                ->where('company_id', $company->id)
+                ->where(fn ($q) => $q->whereIn('lead_id', $leadIds)->orWhereIn('property_id', $listingIds))
+                ->update(['project_id' => $project->id]);
         }
     }
 }

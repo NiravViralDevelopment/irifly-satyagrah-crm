@@ -226,6 +226,7 @@ class FollowUpController extends Controller
             ->where('status', FollowUpStatus::Pending)
             ->where('due_at', '<=', now(CurrentCompany::timezone())->endOfDay()->utc())
             ->withinProjectsOf($user)
+            ->inProject(CurrentProject::id())
             ->withLiveSubject()
             ->count();
     }

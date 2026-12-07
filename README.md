@@ -315,3 +315,8 @@ The Irifly design system is the source of truth for colour, type, spacing and co
 
 - The customer picker when marking a listing booked, sold or rented shows only customers of that listing's project.
 - Customers list: bulk "Move to project…" (or back to the whole group) for selected customers.
+
+## m18
+
+- Sidebar badges for Follow-ups and Tasks now count only the project chosen in the switcher, matching the lists they link to.
+- ProjectSeeder links customers, follow-ups and tasks to their project, not just listings, leads and inquiries, so sample data is consistent across every module.

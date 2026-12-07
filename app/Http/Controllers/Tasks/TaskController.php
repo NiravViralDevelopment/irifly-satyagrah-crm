@@ -134,6 +134,7 @@ class TaskController extends Controller
             ->whereNotNull('due_at')
             ->where('due_at', '<=', now(CurrentCompany::timezone())->endOfDay()->utc())
             ->withinProjectsOf($user)
+            ->inProject(CurrentProject::id())
             ->count();
     }
 
