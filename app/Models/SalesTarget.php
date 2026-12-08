@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
-use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -13,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $company_id
  * @property int $user_id
- * @property CarbonInterface $month first day of the month
+ * @property string $month first day of the month, Y-m-d
  * @property int $target_value paise
  * @property int $target_units
  * @property int|null $created_by
@@ -28,7 +27,6 @@ class SalesTarget extends Model
     {
         return [
             'user_id' => 'integer',
-            'month' => 'date',
             'target_value' => 'integer',
             'target_units' => 'integer',
             'created_by' => 'integer',

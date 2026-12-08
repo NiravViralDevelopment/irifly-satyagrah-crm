@@ -40,10 +40,10 @@ class SalesOverviewController extends Controller
 
         $sales = fn (): Builder => Booking::query()->visibleTo($user)->inProject($projectId);
 
-        $count = fn (array $r): int => $sales()->live()->whereBetween('booked_on', $r)->count();
-        $value = fn (array $r): int => (int) $sales()->live()->whereBetween('booked_on', $r)->sum('net_value');
-        $token = fn (array $r): int => (int) $sales()->whereBetween('token_paid_on', $r)->sum('token_amount');
-        $cancelled = fn (array $r): int => $sales()->where('status', BookingStatus::Cancelled)->whereBetween('cancelled_on', $r)->count();
+        $count = fn (array $r): int => $sales()->live()->datedBetween('booked_on', $r)->count();
+        $value = fn (array $r): int => (int) $sales()->live()->datedBetween('booked_on', $r)->sum('net_value');
+        $token = fn (array $r): int => (int) $sales()->datedBetween('token_paid_on', $r)->sum('token_amount');
+        $cancelled = fn (array $r): int => $sales()->where('status', BookingStatus::Cancelled)->datedBetween('cancelled_on', $r)->count();
 
         $kpis = [
             ['key' => 'sales', 'label' => 'Sales', 'value' => $count($range), 'previous' => $count($previous),
@@ -121,7 +121,7 @@ class SalesOverviewController extends Controller
 
         $sold = Booking::query()->visibleTo($user)->live()
             ->whereIn('assigned_to', $userIds)
-            ->whereBetween('booked_on', $range);
+            ->datedBetween('booked_on', $range);
 
         return [
             'value' => $targetValue,
@@ -168,7 +168,7 @@ class SalesOverviewController extends Controller
      */
     private function byProject(callable $sales, array $range): array
     {
-        $rows = $sales()->live()->whereBetween('booked_on', $range)
+        $rows = $sales()->live()->datedBetween('booked_on', $range)
             ->get(['project_id', 'net_value'])
             ->groupBy(fn (Booking $b): string => (string) ($b->project_id ?? 0));
 
@@ -201,7 +201,8 @@ class SalesOverviewController extends Controller
             ->where('company_id', CurrentCompany::id())
             ->whereNull('deleted_at')
             ->whereIn('assigned_to', $ids)
-            ->where(fn ($q) => $q->whereBetween('booked_on', $range)->orWhereBetween('cancelled_on', $range))
+            ->where(fn ($q) => $q->where(fn ($b) => $b->datedBetween('booked_on', $range))
+                ->orWhere(fn ($c) => $c->datedBetween('cancelled_on', $range)))
             ->get(['assigned_to', 'status', 'booked_on', 'cancelled_on', 'net_value', 'token_amount'])
             ->groupBy('assigned_to');
 

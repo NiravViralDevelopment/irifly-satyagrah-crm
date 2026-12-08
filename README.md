@@ -378,8 +378,6 @@ paise (the request now has a `bookingData()` method like listings do), the
 cancel form rejected "1,50,000", and three platform tests still expected
 `/deals` to be a placeholder.
 
-
-
 Plan placement for the modules still to come: Loan and payments on Business
 and up; Construction and materials on Enterprise only.
 
