@@ -41,28 +41,30 @@ class SalesOverviewController extends Controller
 
         $sales = fn (): Builder => Booking::query()->visibleTo($user)->inProject($projectId);
 
-        $count = fn (array $r): int => $sales()->live()->datedBetween('booked_on', $r)->count();
-        $value = fn (array $r): int => (int) $sales()->live()->datedBetween('booked_on', $r)->sum('net_value');
+        $count = fn (string $from, string $to): int => $sales()->live()->datedBetween('booked_on', $from, $to)->count();
+        $value = fn (string $from, string $to): int => (int) $sales()->live()->datedBetween('booked_on', $from, $to)->sum('net_value');
         // Every cleared payment counts once, on the day it was paid, whatever became of the sale.
-        $collected = fn (array $r): int => (int) BookingPayment::query()->cleared()
+        $collected = fn (string $from, string $to): int => (int) BookingPayment::query()->cleared()
             ->whereIn('booking_id', $sales()->select('id'))
-            ->whereDate('paid_on', '>=', $r[0])->whereDate('paid_on', '<=', $r[1])
+            ->whereDate('paid_on', '>=', $from)->whereDate('paid_on', '<=', $to)
             ->sum('amount');
-        $cancelled = fn (array $r): int => $sales()->where('status', BookingStatus::Cancelled)->datedBetween('cancelled_on', $r)->count();
+        $cancelled = fn (string $from, string $to): int => $sales()->where('status', BookingStatus::Cancelled)
+            ->datedBetween('cancelled_on', $from, $to)->count();
 
         $kpis = [
-            ['key' => 'sales', 'label' => 'Sales', 'value' => $count($range), 'previous' => $count($previous),
+            ['key' => 'sales', 'label' => 'Sales', 'value' => $count(...$range), 'previous' => $count(...$previous),
                 'hint' => 'Units booked, not counting cancelled.', 'goodWhenUp' => true, 'format' => 'number'],
-            ['key' => 'value', 'label' => 'Sales value', 'value' => $value($range), 'previous' => $value($previous),
+            ['key' => 'value', 'label' => 'Sales value', 'value' => $value(...$range), 'previous' => $value(...$previous),
                 'hint' => 'Net of discounts, with other charges.', 'goodWhenUp' => true, 'format' => 'money'],
-            ['key' => 'collected', 'label' => 'Collected', 'value' => $collected($range), 'previous' => $collected($previous),
+            ['key' => 'collected', 'label' => 'Collected', 'value' => $collected(...$range), 'previous' => $collected(...$previous),
                 'hint' => 'Cleared payments, by the date paid.', 'goodWhenUp' => true, 'format' => 'money'],
-            ['key' => 'cancelled', 'label' => 'Cancelled', 'value' => $cancelled($range), 'previous' => $cancelled($previous),
+            ['key' => 'cancelled', 'label' => 'Cancelled', 'value' => $cancelled(...$range), 'previous' => $cancelled(...$previous),
                 'hint' => 'Sales called off in the period.', 'goodWhenUp' => false, 'format' => 'number'],
         ];
 
         $months = $this->monthsIn($period, $tz);
-        $people = $manager ? User::query()->teammatesOf($user)->orderBy('name')->get() : collect([$user]);
+        /** @var list<User> $people */
+        $people = $manager ? array_values(User::query()->teammatesOf($user)->orderBy('name')->get()->all()) : [$user];
 
         return Inertia::render('bookings/overview', [
             'period' => [
@@ -74,10 +76,10 @@ class SalesOverviewController extends Controller
             'periods' => ReportPeriod::options(),
             'scope' => CurrentProject::get()?->name,
             'kpis' => $kpis,
-            'target' => $this->targetProgress($user, array_values(array_map(fn (User $u): int => $u->id, $people->all())), $months, $range),
+            'target' => $this->targetProgress($user, array_map(fn (User $u): int => $u->id, $people), $months, $range),
             'trend' => $this->trend($sales, $tz),
             'projects' => $projectId === null ? $this->byProject($sales, $range) : [],
-            'team' => $this->team(array_values($people->all()), $months, $range),
+            'team' => $this->team($people, $months, $range),
             'targets' => [
                 'month' => CarbonImmutable::now($tz)->startOfMonth()->format('Y-m'),
                 'rows' => $manager ? $this->targetRows($user, CarbonImmutable::now($tz)->startOfMonth()) : [],
@@ -111,7 +113,7 @@ class SalesOverviewController extends Controller
      *
      * @param  list<int>  $userIds
      * @param  list<string>  $months
-     * @param  array{0: string, 1: string}  $range
+     * @param  array{string, string}  $range
      * @return array{value: int, units: int, achievedValue: int, achievedUnits: int}|null
      */
     private function targetProgress(User $user, array $userIds, array $months, array $range): ?array
@@ -126,7 +128,7 @@ class SalesOverviewController extends Controller
 
         $sold = Booking::query()->visibleTo($user)->live()
             ->whereIn('assigned_to', $userIds)
-            ->datedBetween('booked_on', $range);
+            ->datedBetween('booked_on', ...$range);
 
         return [
             'value' => $targetValue,
@@ -168,12 +170,12 @@ class SalesOverviewController extends Controller
 
     /**
      * @param  callable(): Builder<Booking>  $sales
-     * @param  array{0: string, 1: string}  $range
+     * @param  array{string, string}  $range
      * @return list<array{id: int|null, name: string, sales: int, value: int}>
      */
     private function byProject(callable $sales, array $range): array
     {
-        $rows = $sales()->live()->datedBetween('booked_on', $range)
+        $rows = $sales()->live()->datedBetween('booked_on', ...$range)
             ->get(['project_id', 'net_value'])
             ->groupBy(fn (Booking $b): string => (string) ($b->project_id ?? 0));
 
@@ -195,7 +197,7 @@ class SalesOverviewController extends Controller
      *
      * @param  list<User>  $people
      * @param  list<string>  $months
-     * @param  array{0: string, 1: string}  $range
+     * @param  array{string, string}  $range
      * @return list<array<string, mixed>>
      */
     private function team(array $people, array $months, array $range): array
@@ -206,8 +208,8 @@ class SalesOverviewController extends Controller
             ->where('company_id', CurrentCompany::id())
             ->whereNull('deleted_at')
             ->whereIn('assigned_to', $ids)
-            ->where(fn ($q) => $q->where(fn ($b) => $b->datedBetween('booked_on', $range))
-                ->orWhere(fn ($c) => $c->datedBetween('cancelled_on', $range)))
+            ->where(fn ($q) => $q->where(fn ($b) => $b->datedBetween('booked_on', ...$range))
+                ->orWhere(fn ($c) => $c->datedBetween('cancelled_on', ...$range)))
             ->get(['assigned_to', 'status', 'booked_on', 'cancelled_on', 'net_value'])
             ->groupBy('assigned_to');
 
@@ -226,7 +228,7 @@ class SalesOverviewController extends Controller
 
         $inRange = fn (?CarbonImmutable $d): bool => $d !== null && $d->toDateString() >= $range[0] && $d->toDateString() <= $range[1];
 
-        return array_values(array_map(function (User $u) use ($sold, $targets, $collected, $inRange): array {
+        return array_map(function (User $u) use ($sold, $targets, $collected, $inRange): array {
             $mine = $sold->get($u->id, collect());
             $live = $mine->filter(fn (Booking $b): bool => $b->status->isLive() && $inRange(CarbonImmutable::make($b->booked_on)));
             $target = $targets->get($u->id, collect());
@@ -241,7 +243,7 @@ class SalesOverviewController extends Controller
                 'targetValue' => (int) $target->sum('target_value'),
                 'targetUnits' => (int) $target->sum('target_units'),
             ];
-        }, $people));
+        }, $people);
     }
 
     /**
@@ -257,8 +259,8 @@ class SalesOverviewController extends Controller
             ->map(fn (User $u): array => [
                 'userId' => $u->id,
                 'name' => $u->name,
-                'value' => (int) ($set->get($u->id)?->target_value ?? 0),
-                'units' => (int) ($set->get($u->id)?->target_units ?? 0),
+                'value' => (int) ($set->get($u->id)->target_value ?? 0),
+                'units' => (int) ($set->get($u->id)->target_units ?? 0),
             ])
             ->all());
     }

@@ -229,11 +229,12 @@ class Booking extends Model
      * Rows whose date column falls on or between two calendar days.
      *
      * @param  Builder<$this>  $query
-     * @param  array{0: string, 1: string}  $range  Y-m-d, both included
+     * @param  string  $from  Y-m-d, included
+     * @param  string  $to  Y-m-d, included
      */
-    public function scopeDatedBetween(Builder $query, string $column, array $range): void
+    public function scopeDatedBetween(Builder $query, string $column, string $from, string $to): void
     {
-        $query->whereDate($column, '>=', $range[0])->whereDate($column, '<=', $range[1]);
+        $query->whereDate($column, '>=', $from)->whereDate($column, '<=', $to);
     }
 
     /**
