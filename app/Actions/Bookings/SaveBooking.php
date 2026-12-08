@@ -11,6 +11,7 @@ use App\Models\Property;
 use App\Models\User;
 use App\Support\CurrentProject;
 use App\Support\References;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -93,7 +94,7 @@ final class SaveBooking
             $booking->cancelled_on = now();
             $booking->cancellation_reason = $reason;
             $booking->refund_amount = $refund;
-            $booking->refunded_on = $refund === null ? null : ($refundedOn ?: now()->toDateString());
+            $booking->refunded_on = $refund === null ? null : ($refundedOn ? CarbonImmutable::parse($refundedOn) : now());
             $booking->save();
 
             $booking->log(BookingActivityType::Cancelled, $by, $reason);

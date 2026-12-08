@@ -145,13 +145,13 @@ class BookingTest extends TestCase
                 ->where('summary.tokenCollected', 2_00_000_00));
     }
 
-    public function test_a_starter_group_is_offered_an_upgrade_instead(): void
+    public function test_a_starter_group_can_record_sales(): void
     {
         $small = Company::factory()->onPlan('starter')->create();
         $user = User::factory()->inCompany($small, UserRole::Owner)->create();
 
         $this->actingAs($user)->get(route('bookings.index'))
-            ->assertInertia(fn (Assert $page) => $page->component('module-locked')->where('module.value', 'deals'));
+            ->assertInertia(fn (Assert $page) => $page->component('bookings/index'));
     }
 
     public function test_an_agent_sees_only_their_own_sales(): void

@@ -370,7 +370,8 @@ sales list. Everything is additive: no existing table or row changes.
   registering marks it Sold, cancelling marks it Available.
 - Visibility matches leads: managers see every sale in their projects, agents
   see their own.
-- Sold on the Business plan and up, as Deals already was.
+- Part of every plan, Starter included (migration `2026_12_08_110000` adds it to Starter
+  without touching anything else set on the plan).
 
 Fixed after the first test run: money was being saved as rupees rather than
 paise (the request now has a `bookingData()` method like listings do), the
@@ -379,3 +380,6 @@ cancel form rejected "1,50,000", and three platform tests still expected
 
 Still to come in this group: the sales dashboard (38), sales targets (48) and
 team performance (49).
+
+Plan placement for the modules still to come: Loan and payments on Business
+and up; Construction and materials on Enterprise only.

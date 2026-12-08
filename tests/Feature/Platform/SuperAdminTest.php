@@ -124,11 +124,11 @@ class SuperAdminTest extends TestCase
         $group = Company::factory()->onPlan('starter')->create();
         $owner = User::factory()->inCompany($group, UserRole::Owner)->create();
 
-        $this->actingAs($owner)->get(route('bookings.index'))
+        $this->actingAs($owner)->get('/site-visits')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('module-locked')
-                ->where('module.value', 'deals')
+                ->where('module.value', 'site_visits')
                 ->where('currentPlan', 'Starter')
                 ->where('canUpgrade', true)
                 ->has('plans', 2));
