@@ -378,8 +378,26 @@ paise (the request now has a `bookingData()` method like listings do), the
 cancel form rejected "1,50,000", and three platform tests still expected
 `/deals` to be a placeholder.
 
-Still to come in this group: the sales dashboard (38), sales targets (48) and
-team performance (49).
+
 
 Plan placement for the modules still to come: Loan and payments on Business
 and up; Construction and materials on Enterprise only.
+
+## m23 — Sales overview, targets and team performance (38, 48, 49)
+
+Finishes the Sales group. New page **Sales overview** under Sales in the sidebar.
+
+- Period picker (this month, last month, 30 days, quarter, financial year) and
+  the project switcher, as on the main dashboard.
+- Four figures against the period before: sales, sales value, token received,
+  cancellations.
+- Sales value by month for twelve months, with count and value on hover and a
+  table for screen readers.
+- Sales by project, when "All projects" is chosen.
+- Team performance: each sales person's sales, value, token and cancellations,
+  and how far they are against target, coloured behind, close or met.
+- Targets: a value and a unit count per person per month, set for the whole
+  team in one sheet by owners, admins and managers. Leaving both blank removes
+  a target. Targets belong to a person, so they count sales in every project.
+- Agents see their own figures and target only.
+- Table `sales_targets` (migration `2026_12_08_120000`). Additive.

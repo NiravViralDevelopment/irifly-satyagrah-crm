@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\PasswordCodeController;
 use App\Http\Controllers\Bookings\BookingController;
+use App\Http\Controllers\Bookings\SalesOverviewController;
+use App\Http\Controllers\Bookings\SalesTargetController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\Customers\CustomerActivityController;
 use App\Http\Controllers\Customers\CustomerAssignmentController;
@@ -162,6 +164,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         });
 
         Route::middleware('module:deals')->group(function () {
+            Route::get('sales', [SalesOverviewController::class, 'index'])->name('sales.index');
+            Route::put('sales/targets', [SalesTargetController::class, 'update'])->name('sales.targets.update');
             Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
             Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
             Route::get('bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking')->name('bookings.show');

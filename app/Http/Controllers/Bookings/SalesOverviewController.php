@@ -1,0 +1,248 @@
+<?php
+
+namespace App\Http\Controllers\Bookings;
+
+use App\Enums\BookingStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Presenters\LeadPresenter;
+use App\Models\Booking;
+use App\Models\Project;
+use App\Models\SalesTarget;
+use App\Models\User;
+use App\Support\CurrentCompany;
+use App\Support\CurrentProject;
+use App\Support\ReportPeriod;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * The sales dashboard (38), targets (48) and team performance (49): what was
+ * sold in the period, against the period before and against target.
+ */
+class SalesOverviewController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        Gate::authorize('viewAny', Booking::class);
+        $user = $request->user();
+        $tz = CurrentCompany::timezone();
+        $period = ReportPeriod::make($request->query('range'), $tz);
+        $projectId = CurrentProject::id();
+        $manager = $user->canManageLeads();
+
+        // booked_on is a local date, so compare it with local dates.
+        $range = [$period->from->setTimezone($tz)->toDateString(), $period->to->setTimezone($tz)->toDateString()];
+        $previous = [$period->previousFrom->setTimezone($tz)->toDateString(), $period->previousTo->setTimezone($tz)->toDateString()];
+
+        $sales = fn (): Builder => Booking::query()->visibleTo($user)->inProject($projectId);
+
+        $count = fn (array $r): int => $sales()->live()->whereBetween('booked_on', $r)->count();
+        $value = fn (array $r): int => (int) $sales()->live()->whereBetween('booked_on', $r)->sum('net_value');
+        $token = fn (array $r): int => (int) $sales()->whereBetween('token_paid_on', $r)->sum('token_amount');
+        $cancelled = fn (array $r): int => $sales()->where('status', BookingStatus::Cancelled)->whereBetween('cancelled_on', $r)->count();
+
+        $kpis = [
+            ['key' => 'sales', 'label' => 'Sales', 'value' => $count($range), 'previous' => $count($previous),
+                'hint' => 'Units booked, not counting cancelled.', 'goodWhenUp' => true, 'format' => 'number'],
+            ['key' => 'value', 'label' => 'Sales value', 'value' => $value($range), 'previous' => $value($previous),
+                'hint' => 'Net of discounts, with other charges.', 'goodWhenUp' => true, 'format' => 'money'],
+            ['key' => 'token', 'label' => 'Token received', 'value' => $token($range), 'previous' => $token($previous),
+                'hint' => 'By the date it was paid.', 'goodWhenUp' => true, 'format' => 'money'],
+            ['key' => 'cancelled', 'label' => 'Cancelled', 'value' => $cancelled($range), 'previous' => $cancelled($previous),
+                'hint' => 'Sales called off in the period.', 'goodWhenUp' => false, 'format' => 'number'],
+        ];
+
+        $months = $this->monthsIn($period, $tz);
+        $people = $manager ? User::query()->teammatesOf($user)->orderBy('name')->get() : collect([$user]);
+
+        return Inertia::render('bookings/overview', [
+            'period' => [
+                'value' => $period->value,
+                'label' => $period->label,
+                'description' => $period->describe(),
+                'previousLabel' => $period->previousLabel,
+            ],
+            'periods' => ReportPeriod::options(),
+            'scope' => CurrentProject::get()?->name,
+            'kpis' => $kpis,
+            'target' => $this->targetProgress($user, array_values(array_map(fn (User $u): int => $u->id, $people->all())), $months, $range),
+            'trend' => $this->trend($sales, $tz),
+            'projects' => $projectId === null ? $this->byProject($sales, $range) : [],
+            'team' => $this->team(array_values($people->all()), $months, $range),
+            'targets' => [
+                'month' => CarbonImmutable::now($tz)->startOfMonth()->format('Y-m'),
+                'rows' => $manager ? $this->targetRows($user, CarbonImmutable::now($tz)->startOfMonth()) : [],
+            ],
+            'can' => ['setTargets' => $manager],
+        ]);
+    }
+
+    /**
+     * The first day of every month the period touches.
+     *
+     * @return list<string>
+     */
+    private function monthsIn(ReportPeriod $period, string $tz): array
+    {
+        $months = [];
+        $cursor = $period->from->setTimezone($tz)->startOfMonth();
+        $end = $period->to->setTimezone($tz);
+
+        while ($cursor->lessThanOrEqualTo($end)) {
+            $months[] = $cursor->toDateString();
+            $cursor = $cursor->addMonthNoOverflow();
+        }
+
+        return $months;
+    }
+
+    /**
+     * Targets for the period against what was sold, across every project:
+     * a target belongs to a person, not to a project.
+     *
+     * @param  list<int>  $userIds
+     * @param  list<string>  $months
+     * @param  array{0: string, 1: string}  $range
+     * @return array{value: int, units: int, achievedValue: int, achievedUnits: int}|null
+     */
+    private function targetProgress(User $user, array $userIds, array $months, array $range): ?array
+    {
+        $targets = SalesTarget::query()->whereIn('user_id', $userIds)->whereIn('month', $months);
+        $targetValue = (int) (clone $targets)->sum('target_value');
+        $targetUnits = (int) (clone $targets)->sum('target_units');
+
+        if ($targetValue === 0 && $targetUnits === 0) {
+            return null;
+        }
+
+        $sold = Booking::query()->visibleTo($user)->live()
+            ->whereIn('assigned_to', $userIds)
+            ->whereBetween('booked_on', $range);
+
+        return [
+            'value' => $targetValue,
+            'units' => $targetUnits,
+            'achievedValue' => (int) (clone $sold)->sum('net_value'),
+            'achievedUnits' => (clone $sold)->count(),
+        ];
+    }
+
+    /**
+     * Sales by month for the last twelve months.
+     *
+     * @param  callable(): Builder<Booking>  $sales
+     * @return list<array{month: string, sales: int, value: int}>
+     */
+    private function trend(callable $sales, string $tz): array
+    {
+        $start = CarbonImmutable::now($tz)->startOfMonth()->subMonthsNoOverflow(11);
+
+        $rows = $sales()->live()
+            ->whereDate('booked_on', '>=', $start->toDateString())
+            ->get(['booked_on', 'net_value'])
+            ->groupBy(fn (Booking $b): string => $b->booked_on->format('Y-m'));
+
+        $out = [];
+
+        for ($i = 0; $i < 12; $i++) {
+            $key = $start->addMonthsNoOverflow($i)->format('Y-m');
+            $group = $rows->get($key);
+            $out[] = [
+                'month' => $key,
+                'sales' => $group ? $group->count() : 0,
+                'value' => $group ? (int) $group->sum('net_value') : 0,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param  callable(): Builder<Booking>  $sales
+     * @param  array{0: string, 1: string}  $range
+     * @return list<array{id: int|null, name: string, sales: int, value: int}>
+     */
+    private function byProject(callable $sales, array $range): array
+    {
+        $rows = $sales()->live()->whereBetween('booked_on', $range)
+            ->get(['project_id', 'net_value'])
+            ->groupBy(fn (Booking $b): string => (string) ($b->project_id ?? 0));
+
+        $names = Project::query()->whereIn('id', $rows->keys()->filter()->map(intval(...)))->pluck('name', 'id');
+
+        return array_values($rows
+            ->map(fn ($group, int|string $id): array => [
+                'id' => (int) $id === 0 ? null : (int) $id,
+                'name' => (int) $id === 0 ? 'No project' : (string) ($names[(int) $id] ?? 'Removed project'),
+                'sales' => $group->count(),
+                'value' => (int) $group->sum('net_value'),
+            ])
+            ->sortByDesc('value')
+            ->all());
+    }
+
+    /**
+     * One row per sales person: what they sold in the period against target.
+     *
+     * @param  list<User>  $people
+     * @param  list<string>  $months
+     * @param  array{0: string, 1: string}  $range
+     * @return list<array<string, mixed>>
+     */
+    private function team(array $people, array $months, array $range): array
+    {
+        $ids = array_map(fn (User $u): int => $u->id, $people);
+
+        $sold = Booking::query()->withoutGlobalScopes()
+            ->where('company_id', CurrentCompany::id())
+            ->whereNull('deleted_at')
+            ->whereIn('assigned_to', $ids)
+            ->where(fn ($q) => $q->whereBetween('booked_on', $range)->orWhereBetween('cancelled_on', $range))
+            ->get(['assigned_to', 'status', 'booked_on', 'cancelled_on', 'net_value', 'token_amount'])
+            ->groupBy('assigned_to');
+
+        $targets = SalesTarget::query()->whereIn('user_id', $ids)->whereIn('month', $months)->get()->groupBy('user_id');
+
+        $inRange = fn (?CarbonImmutable $d): bool => $d !== null && $d->toDateString() >= $range[0] && $d->toDateString() <= $range[1];
+
+        return array_values(array_map(function (User $u) use ($sold, $targets, $inRange): array {
+            $mine = $sold->get($u->id, collect());
+            $live = $mine->filter(fn (Booking $b): bool => $b->status->isLive() && $inRange(CarbonImmutable::make($b->booked_on)));
+            $target = $targets->get($u->id, collect());
+
+            return [
+                ...LeadPresenter::agent($u),
+                'sales' => $live->count(),
+                'value' => (int) $live->sum('net_value'),
+                'token' => (int) $live->sum('token_amount'),
+                'cancelled' => $mine->filter(fn (Booking $b): bool => $b->status === BookingStatus::Cancelled
+                    && $inRange(CarbonImmutable::make($b->cancelled_on)))->count(),
+                'targetValue' => (int) $target->sum('target_value'),
+                'targetUnits' => (int) $target->sum('target_units'),
+            ];
+        }, $people));
+    }
+
+    /**
+     * This month's targets for the team, for the editing sheet.
+     *
+     * @return list<array{userId: int, name: string, value: int, units: int}>
+     */
+    private function targetRows(User $user, CarbonImmutable $month): array
+    {
+        $set = SalesTarget::query()->where('month', $month->toDateString())->get()->keyBy('user_id');
+
+        return array_values(User::query()->teammatesOf($user)->orderBy('name')->get()
+            ->map(fn (User $u): array => [
+                'userId' => $u->id,
+                'name' => $u->name,
+                'value' => (int) ($set->get($u->id)?->target_value ?? 0),
+                'units' => (int) ($set->get($u->id)?->target_units ?? 0),
+            ])
+            ->all());
+    }
+}

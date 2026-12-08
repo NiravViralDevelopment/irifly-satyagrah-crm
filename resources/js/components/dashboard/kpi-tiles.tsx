@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { describeChange } from '@/lib/dashboard';
+import { formatINRShort } from '@/lib/format';
 import type { DashboardKpi } from '@/types/crm';
 
 /** The period's headline numbers, each against the period before. */
@@ -45,7 +46,9 @@ export function KpiTiles({
                             {k.label}
                         </dt>
                         <dd className="mt-1 text-[28px] leading-8 font-medium tracking-[-0.01em] text-ink tabular-nums">
-                            {k.value.toLocaleString('en-IN')}
+                            {k.format === 'money'
+                                ? formatINRShort(k.value)
+                                : k.value.toLocaleString('en-IN')}
                         </dd>
                         <dd
                             className={cn(

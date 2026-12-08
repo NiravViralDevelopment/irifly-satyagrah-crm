@@ -126,6 +126,8 @@ export type DashboardKpi = {
     previous: number;
     hint: string;
     goodWhenUp: boolean;
+    /** Money is in paise; anything else is a plain count. */
+    format?: 'number' | 'money';
 };
 
 export type DashboardInventory = {

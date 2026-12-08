@@ -15,6 +15,7 @@ import {
     MessageSquareText,
     Network,
     ShieldCheck,
+    TrendingUp,
     UserCheck,
     Users,
     Wallet,
@@ -23,6 +24,7 @@ import { dashboard } from '@/routes';
 import { index as projectsIndex } from '@/routes/projects';
 import { index as subscriptionIndex } from '@/routes/subscription';
 import { index as bookingsIndex } from '@/routes/bookings';
+import { index as salesIndex } from '@/routes/sales';
 import { index as tasksIndex } from '@/routes/tasks';
 import { index as customersIndex } from '@/routes/customers';
 import { index as followUpsIndex } from '@/routes/followups';
@@ -99,6 +101,12 @@ export const appNavigation: AppNavGroup[] = [
                 title: 'Bookings',
                 href: bookingsIndex().url,
                 icon: Handshake,
+                module: 'deals',
+            },
+            {
+                title: 'Sales overview',
+                href: salesIndex().url,
+                icon: TrendingUp,
                 module: 'deals',
             },
         ],
