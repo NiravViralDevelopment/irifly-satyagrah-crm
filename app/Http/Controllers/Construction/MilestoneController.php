@@ -50,6 +50,7 @@ class MilestoneController extends Controller
             ->get();
 
         $byProject = $milestones->groupBy('project_id');
+        $projectNames = Project::query()->withTrashed()->pluck('name', 'id');
 
         return Inertia::render('construction/milestones', [
             'scope' => CurrentProject::get()?->name,
@@ -57,7 +58,7 @@ class MilestoneController extends Controller
             'progressByProject' => array_values($byProject
                 ->map(fn ($group, int|string $id): array => [
                     'id' => (int) $id,
-                    'name' => (string) (Project::query()->withTrashed()->find((int) $id)?->name ?? 'Removed project'),
+                    'name' => (string) ($projectNames[(int) $id] ?? 'Removed project'),
                     'progress' => SiteProgress::overall(array_values($group
                         ->map(fn (ConstructionMilestone $m): array => ['progress' => $m->progress, 'weight' => $m->weight])
                         ->all())),

@@ -812,3 +812,104 @@ export interface ProjectProgress {
     done?: number;
     late: number;
 }
+
+/** A material in the group's catalogue, with what this project holds of it. */
+export interface Material {
+    id: number;
+    name: string;
+    code: string | null;
+    unit: { value: string; label: string; short: string; one: string };
+    category: Option;
+    hsn: string | null;
+    rate: number;
+    reorderLevel: number;
+    notes: string | null;
+    isActive: boolean;
+    inHand: number;
+    value: number;
+    isLow: boolean;
+}
+
+/** Material moving on or off site. Quantities in thousandths, money in paise. */
+export interface StockMovement {
+    id: number;
+    kind: { value: string; label: string; tone: Tone };
+    materialId: number;
+    material: string;
+    unit: string;
+    quantity: number;
+    rate: number;
+    amount: number;
+    happenedOn: string;
+    challan: string | null;
+    issuedTo: string | null;
+    notes: string | null;
+    project: { id: number; name: string } | null;
+    order: { id: number; reference: string } | null;
+    milestone: { id: number; name: string } | null;
+    party: { id: number; name: string } | null;
+}
+
+/** One material on a purchase order. */
+export interface PurchaseOrderItem {
+    id: number;
+    materialId: number;
+    name: string;
+    unit: string;
+    quantity: number;
+    received: number;
+    pending: number;
+    rate: number;
+    amount: number;
+    note: string | null;
+}
+
+/** An order placed with a vendor. Money in paise. */
+export interface PurchaseOrder {
+    id: number;
+    reference: string;
+    status: { value: string; label: string; tone: Tone };
+    orderedOn: string;
+    expectedOn: string | null;
+    isOverdue: boolean;
+    itemsTotal: number;
+    tax: number;
+    otherCharges: number;
+    total: number;
+    deliveryTo: string | null;
+    terms: string | null;
+    notes: string | null;
+    project: { id: number; name: string } | null;
+    vendor: { id: number; name: string } | null;
+    items: PurchaseOrderItem[];
+    canReceive: boolean;
+}
+
+/** Where one material stands, rolled up from its movements. */
+export interface StockPosition {
+    inHand: number;
+    value: number;
+    rate: number;
+    received: number;
+    issued: number;
+    returned: number;
+    adjusted: number;
+    receivedValue: number;
+    issuedValue: number;
+}
+
+export interface MaterialOptions {
+    units: Option[];
+    materialCategories: Option[];
+    orderStatuses: Option[];
+    movementKinds: Option[];
+}
+
+/** A material in a dropdown, with what the site holds of it. */
+export interface MaterialChoice {
+    value: string;
+    label: string;
+    unit: string;
+    rate: number;
+    inHand: number;
+}

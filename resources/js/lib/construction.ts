@@ -89,9 +89,15 @@ export function formatQuantity(thousandths: number): string {
     return text.replace(/\.?0+$/, '') || '0';
 }
 
-/** 12500 with "bags" -> "12.5 bags". */
+/**
+ * 12500 with "bags" -> "12.5 bags", and 40000000 -> "40,000 nos". Grouped the
+ * Indian way for reading; `formatQuantity` stays ungrouped for form fields.
+ */
 export function withUnit(thousandths: number, unit: string): string {
-    const amount = formatQuantity(thousandths);
+    const plain = formatQuantity(thousandths);
+    const [whole, fraction] = plain.split('.');
+    const grouped = Number(whole).toLocaleString('en-IN');
+    const amount = fraction ? `${grouped}.${fraction}` : grouped;
 
     return unit ? `${amount} ${unit}` : amount;
 }

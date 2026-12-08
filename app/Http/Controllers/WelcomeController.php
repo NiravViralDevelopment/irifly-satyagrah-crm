@@ -26,25 +26,33 @@ class WelcomeController extends Controller
     /** Drop a licensed photo here to show it behind the hero. */
     public const HERO_PHOTO = 'images/landing-hero.jpg';
 
-    /** Short names for the pricing table. */
-    private const NAMES = [
-        'dashboard' => 'Dashboard',
-        'leads' => 'Leads',
-        'customers' => 'Customers',
-        'properties' => 'Properties and project units',
-        'inquiries' => 'Inquiries',
-        'follow_ups' => 'Follow-ups',
-        'tasks' => 'Tasks',
-        'site_visits' => 'site visits',
-        'agents' => 'agent performance',
-        'deals' => 'Sales and bookings',
-        'documents' => 'documents',
-        'reports' => 'reports',
-        'expenses' => 'expenses',
-        'users_roles' => 'custom roles',
-        'branches' => 'branches',
-        'construction' => 'Construction',
-    ];
+    /**
+     * Short names for the pricing table. Declared as a method so a module
+     * missing from the list falls back to its own name instead of failing.
+     *
+     * @return array<string, string>
+     */
+    private static function names(): array
+    {
+        return [
+            'dashboard' => 'Dashboard',
+            'leads' => 'Leads',
+            'customers' => 'Customers',
+            'properties' => 'Properties and project units',
+            'inquiries' => 'Inquiries',
+            'follow_ups' => 'Follow-ups',
+            'tasks' => 'Tasks',
+            'site_visits' => 'site visits',
+            'agents' => 'agent performance',
+            'deals' => 'Sales and bookings',
+            'documents' => 'documents',
+            'reports' => 'reports',
+            'expenses' => 'expenses',
+            'users_roles' => 'custom roles',
+            'branches' => 'branches',
+            'construction' => 'Construction',
+        ];
+    }
 
     public function show(): Response
     {
@@ -54,7 +62,8 @@ class WelcomeController extends Controller
                     $modules = array_values(array_filter(array_map(fn (string $v): ?Module => Module::tryFrom($v), $plan->modules ?? [])));
                     // Falls back to the module's own label, so a module added to a plan
                     // without a short name here can never break the public page.
-                    $name = fn (Module $m): string => self::NAMES[$m->value] ?? $m->label();
+                    $names = self::names();
+                    $name = fn (Module $m): string => $names[$m->value] ?? $m->label();
 
                     return [
                         'code' => $plan->code,

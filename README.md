@@ -157,7 +157,7 @@ These sample accounts are for your own computer only. On a real server, create p
 The project folder is `C:\Users\anshp\Projects\irifly-real-estate-crm`. Each version can add database tables; your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m25c.zip" -DestinationPath "$HOME\Projects" -Force
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m26b.zip" -DestinationPath "$HOME\Projects" -Force
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 npm install
 php artisan migrate
@@ -224,7 +224,7 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m25c.zip" -DestinationPath "$HOME\Projects"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m26b.zip" -DestinationPath "$HOME\Projects"
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install
@@ -476,7 +476,50 @@ New tables only — `construction_parties`, `construction_milestones`,
 Money is stored in paise, as everywhere else: enter whole rupees and `50,000` or
 `50000` both work.
 
-### m25b and m25c — fixes
+## m26 — Construction, part two: materials and purchasing (93, 94, 95, 96, 98)
+
+What the site buys, what it holds and what it uses. **Enterprise plan**, like the
+rest of Construction, and the same rule applies: pick a project in the switcher
+and you see that site's stock, pick **All projects** and you see the group's.
+
+- **Materials** (`/construction/materials`) — the catalogue: name, code, HSN,
+  what it is sold in (bags, tonnes, brass, nos and the rest), its usual rate and
+  the level it should be reordered at. The catalogue is the group's and is
+  shared across projects; the stock figures beside it are the project's.
+  A material at or below its reorder level reads **Low**, on this page, on the
+  stock page and on the site overview.
+- **Stock on site** (`/construction/stock`) — what the site holds now, and every
+  entry behind it: deliveries taken in, material issued to the work, material
+  returned to store, and adjustments after a count. Nothing is ever recalculated
+  in place: the balance of any material is the entries added up, so it can
+  always be explained.
+- **Material issue and return** are two of those entries. Issuing to the work can
+  be tied to a stage and to whoever took it. The site cannot issue more than it
+  holds; the form says what is left.
+- **Costing** follows the usual site practice, the weighted average: 100 bags at
+  ₹400 and 100 at ₹420 means every bag issued costs ₹410, and the cost is worked
+  out and stored when the entry is made, so later entries never change it.
+  Issuing the lot takes the whole value with it, leaving no rounding behind.
+- **Purchase orders** (`/construction/purchases`) — an order has a vendor, a
+  date, a wanted-by date, its materials with quantities and rates, tax and
+  freight. It starts as a **draft**, goes to **sent**, and moves itself to
+  **part received** and then **received** as deliveries arrive.
+- **Deliveries** are taken against an order line by line. What arrives goes onto
+  the site's stock at the order's rate, with the challan number on it, and never
+  more than the line still has outstanding. An order with deliveries against it
+  cannot be removed, only cancelled, and what had already arrived stays on site.
+- Each material has its own page: what is on site, what it is worth, the average
+  rate, what has been taken in and issued, and its whole history.
+
+Quantities are kept as whole thousandths of a unit, the way money is kept in
+paise, so 12.5 bags is exact. Enter them as you would say them: `250`, `12.5`
+and `1,250` all work.
+
+New tables only — `materials`, `purchase_orders`, `purchase_order_items` and
+`stock_movements` (migration `2026_12_08_170000`). Nothing already in your
+database is touched.
+
+### m25b and m25c, folded in
 
 The public landing page returned a 500 once Construction was added to the
 Enterprise plan: the pricing table's short-name list had no entry for it. Added,
@@ -484,5 +527,8 @@ and the list now falls back to the module's own name, so a module put on a plan
 without a short name can never break the page again. "Sales and bookings" also
 reads properly there now instead of "deals".
 
-The guard test added with that fix typed its closure for an array; the fluent
-assertion passes a Collection. Corrected in m25c. No application code changed.
+### m26b — fix
+
+Placing a purchase order failed on the server: a new order did not carry its
+status when its lines were totalled. It now starts as a draft in code rather than
+relying on the database default.

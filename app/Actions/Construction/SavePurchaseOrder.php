@@ -26,6 +26,9 @@ final class SavePurchaseOrder
             $order->company_id = $by->company_id;
             $order->created_by = $by->id;
             $order->reference = References::next(PurchaseOrder::class, $by->company_id, 'PO');
+            // A new model does not carry the column's database default, and
+            // retotal() reads the status, so a new order starts as a draft here.
+            $order->status = PurchaseOrderStatus::Draft;
             $this->fill($order, $data);
             $order->save();
 
@@ -91,7 +94,7 @@ final class SavePurchaseOrder
 
             PurchaseOrderItem::query()->where('purchase_order_id', $order->id)->delete();
 
-            foreach (array_values($lines) as $position => $line) {
+            foreach ($lines as $position => $line) {
                 $materialId = (int) $line['material_id'];
                 $quantity = (int) $line['quantity'];
                 $rate = (int) $line['rate'];

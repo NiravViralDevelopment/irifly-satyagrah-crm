@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { AlertTriangle, CalendarClock, HardHat } from 'lucide-react';
+import { Tile } from '@/components/construction/tile';
 import { EmptyState, PageHeader, Panel, StatusBadge } from '@/design-system';
 import { dueText, progressTone } from '@/lib/construction';
 import { formatDate, formatINRShort } from '@/lib/format';
@@ -277,33 +278,6 @@ export default function ConstructionOverview({
                 )}
             </div>
         </>
-    );
-}
-
-function Tile({
-    label,
-    value,
-    hint,
-    tone,
-}: {
-    label: string;
-    value: string;
-    hint: string;
-    tone?: 'coral';
-}) {
-    return (
-        <div className="rounded-lg border border-line bg-surface p-4">
-            <p className="text-xs text-ink-muted">{label}</p>
-            <p
-                className={cn(
-                    'mt-1 text-2xl font-semibold tabular-nums',
-                    tone === 'coral' ? 'text-coral-ink' : 'text-ink',
-                )}
-            >
-                {value}
-            </p>
-            <p className="mt-0.5 text-[13px] text-ink-muted">{hint}</p>
-        </div>
     );
 }
 

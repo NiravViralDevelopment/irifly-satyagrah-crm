@@ -204,3 +204,18 @@ describe('isLowStock', () => {
         expect(isLowStock(0, 0)).toBe(false);
     });
 });
+
+describe('withUnit grouping', () => {
+    it('groups big quantities the Indian way', () => {
+        expect(withUnit(40_000_000, 'nos')).toBe('40,000 nos');
+        expect(withUnit(1_00_00_000, 'bricks')).toBe('10,000 bricks');
+    });
+
+    it('keeps the fraction out of the grouping', () => {
+        expect(withUnit(1_250_500, 'kg')).toBe('1,250.5 kg');
+    });
+
+    it('groups a negative quantity too', () => {
+        expect(withUnit(-12_500, 'bags')).toBe('-12.5 bags');
+    });
+});

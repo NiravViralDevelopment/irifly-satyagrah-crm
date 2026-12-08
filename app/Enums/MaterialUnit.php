@@ -41,6 +41,29 @@ enum MaterialUnit: string
     }
 
     /** The short form shown beside a number: "250 bags". */
+    /**
+     * The unit as it reads after a rate or an average: "Rs 410 a bag", not
+     * "a bags". Nos has no singular worth saying, so it reads "a unit".
+     */
+    public function one(): string
+    {
+        return match ($this) {
+            self::Nos => 'unit',
+            self::Bag => 'bag',
+            self::Kg => 'kg',
+            self::Ton => 't',
+            self::Quintal => 'qtl',
+            self::Cft => 'cft',
+            self::Cum => 'cum',
+            self::Brass => 'brass',
+            self::Sqft => 'sqft',
+            self::Rft => 'rft',
+            self::Litre => 'L',
+            self::Roll => 'roll',
+            self::Bundle => 'bundle',
+        };
+    }
+
     public function short(): string
     {
         return match ($this) {
