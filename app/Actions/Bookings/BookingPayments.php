@@ -153,7 +153,7 @@ final class BookingPayments
         DB::transaction(function () use ($booking, $rows, $by): void {
             BookingInstallment::query()->where('booking_id', $booking->id)->delete();
 
-            foreach (array_values($rows) as $position => $row) {
+            foreach ($rows as $position => $row) {
                 $installment = new BookingInstallment([
                     'booking_id' => $booking->id,
                     'label' => $row['label'],

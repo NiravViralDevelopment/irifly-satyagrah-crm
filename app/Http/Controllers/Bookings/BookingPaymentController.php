@@ -36,8 +36,15 @@ class BookingPaymentController extends Controller
             'paid_on.before_or_equal' => 'A payment cannot be dated in the future.',
         ]);
 
-        $data['amount'] = (int) $data['amount'] * 100;
-        $payment = $payments->record($booking, $data, $request->user());
+        $payment = $payments->record($booking, [
+            'amount' => (int) $data['amount'] * 100,
+            'paid_on' => (string) $data['paid_on'],
+            'mode' => (string) $data['mode'],
+            'instrument' => $data['instrument'] ?? null,
+            'bank' => $data['bank'] ?? null,
+            'status' => $data['status'] ?? null,
+            'notes' => $data['notes'] ?? null,
+        ], $request->user());
 
         $this->toast("Receipt {$payment->reference} recorded.");
 
