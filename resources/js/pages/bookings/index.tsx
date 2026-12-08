@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Handshake, Plus, Search } from 'lucide-react';
+import { AlarmClock, Handshake, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BookingSheet } from '@/components/bookings/booking-sheet';
 import { TabBar } from '@/components/platform/tab-bar';
@@ -32,15 +32,21 @@ type Filters = {
     assigned_to?: string;
     from?: string;
     to?: string;
+    dues?: string;
 };
 
+type Row = Booking & { paid: number; overdue: number };
+
 type Props = {
-    bookings: Paginated<Booking>;
+    bookings: Paginated<Row>;
     counts: Record<string, number | undefined>;
     summary: {
         liveCount: number;
         liveValue: number;
-        tokenCollected: number;
+        collected: number;
+        outstanding: number;
+        overdueCount: number;
+        overdueAmount: number;
         registered: number;
     };
     filters: Filters;
@@ -89,7 +95,7 @@ export default function BookingsIndex({
 
     const live = summary.liveCount;
 
-    const columns: Column<Booking>[] = [
+    const columns: Column<Row>[] = [
         {
             key: 'reference',
             header: 'Sale',
@@ -137,21 +143,40 @@ export default function BookingsIndex({
             header: 'Net value',
             className: 'text-right',
             cell: (b) => (
-                <span className="block text-right">
-                    <span className="block font-medium text-ink tabular-nums">
-                        {formatINRShort(b.netValue)}
-                    </span>
-                    {b.tokenAmount ? (
-                        <span className="block text-[13px] text-shoal-ink tabular-nums">
-                            {formatINRShort(b.tokenAmount)} token
-                        </span>
-                    ) : (
-                        <span className="block text-[13px] text-amber-ink">
-                            No token yet
-                        </span>
-                    )}
+                <span className="block text-right font-medium text-ink tabular-nums">
+                    {formatINRShort(b.netValue)}
                 </span>
             ),
+        },
+        {
+            key: 'paid',
+            header: 'Paid',
+            className: 'text-right',
+            cell: (b) => {
+                const balance = Math.max(0, b.netValue - b.paid);
+
+                return (
+                    <span className="block text-right">
+                        <span className="block text-ink tabular-nums">
+                            {b.paid ? formatINRShort(b.paid) : '—'}
+                        </span>
+                        {b.status.value === 'cancelled' ? null : b.overdue >
+                          0 ? (
+                            <span className="block text-[13px] text-coral-ink tabular-nums">
+                                {formatINRShort(b.overdue)} overdue
+                            </span>
+                        ) : balance === 0 ? (
+                            <span className="block text-[13px] text-shoal-ink">
+                                Paid in full
+                            </span>
+                        ) : (
+                            <span className="block text-[13px] text-ink-muted tabular-nums">
+                                {formatINRShort(balance)} to go
+                            </span>
+                        )}
+                    </span>
+                );
+            },
         },
         {
             key: 'status',
@@ -171,7 +196,7 @@ export default function BookingsIndex({
                     description={
                         live === 0
                             ? 'No live sales yet. Record one when a customer books a unit.'
-                            : `${live} live ${live === 1 ? 'sale' : 'sales'} worth ${formatINRShort(summary.liveValue)}, with ${formatINRShort(summary.tokenCollected)} taken as token.`
+                            : `${live} live ${live === 1 ? 'sale' : 'sales'} worth ${formatINRShort(summary.liveValue)}. Collected ${formatINRShort(summary.collected)}, ${formatINRShort(summary.outstanding)} still to come.`
                     }
                     actions={
                         can.create ? (
@@ -236,24 +261,47 @@ export default function BookingsIndex({
                             className="w-auto min-w-40"
                         />
 
-                        <Input
-                            type="date"
-                            aria-label="Booked from"
-                            value={filters.from ?? ''}
-                            onChange={(e) =>
-                                apply({ from: e.target.value || undefined })
-                            }
-                            className="w-auto"
-                        />
-                        <Input
-                            type="date"
-                            aria-label="Booked up to"
-                            value={filters.to ?? ''}
-                            onChange={(e) =>
-                                apply({ to: e.target.value || undefined })
-                            }
-                            className="w-auto"
-                        />
+                        <label className="flex items-center gap-1.5 text-[13px] text-ink-muted">
+                            Booked from
+                            <Input
+                                type="date"
+                                value={filters.from ?? ''}
+                                onChange={(e) =>
+                                    apply({ from: e.target.value || undefined })
+                                }
+                                className="w-auto"
+                            />
+                        </label>
+                        <label className="flex items-center gap-1.5 text-[13px] text-ink-muted">
+                            to
+                            <Input
+                                type="date"
+                                value={filters.to ?? ''}
+                                onChange={(e) =>
+                                    apply({ to: e.target.value || undefined })
+                                }
+                                className="w-auto"
+                            />
+                        </label>
+
+                        {(summary.overdueCount > 0 || filters.dues) && (
+                            <Button
+                                type="button"
+                                variant={filters.dues ? 'default' : 'outline'}
+                                aria-pressed={Boolean(filters.dues)}
+                                onClick={() =>
+                                    apply({
+                                        dues: filters.dues
+                                            ? undefined
+                                            : 'overdue',
+                                    })
+                                }
+                            >
+                                <AlarmClock />
+                                {summary.overdueCount} overdue,{' '}
+                                {formatINRShort(summary.overdueAmount)}
+                            </Button>
+                        )}
                     </div>
 
                     <DataTable

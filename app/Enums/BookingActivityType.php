@@ -14,4 +14,8 @@ enum BookingActivityType: string
     case Refunded = 'refunded';
     case Assigned = 'assigned';
     case NoteAdded = 'note_added';
+    case PaymentRecorded = 'payment_recorded';
+    case PaymentStatusChanged = 'payment_status_changed';
+    case PaymentRemoved = 'payment_removed';
+    case ScheduleChanged = 'schedule_changed';
 }

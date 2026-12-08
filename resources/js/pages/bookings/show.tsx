@@ -2,6 +2,13 @@ import { Head, Link } from '@inertiajs/react';
 import { Ban, Building2, Pencil, Receipt, User } from 'lucide-react';
 import { useState } from 'react';
 import { BookingSheet } from '@/components/bookings/booking-sheet';
+import { PaymentSheet } from '@/components/bookings/payment-sheet';
+import {
+    CollectionSummary,
+    PaymentsPanel,
+    SchedulePanel,
+} from '@/components/bookings/payments-panel';
+import { ScheduleSheet } from '@/components/bookings/schedule-sheet';
 import { FormDialog } from '@/components/platform/form-sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,12 +21,7 @@ import {
     StatusBadge,
     TextArea,
 } from '@/design-system';
-import {
-    BOOKING_STAGES,
-    balanceDue,
-    moneyLines,
-    unitLabel,
-} from '@/lib/bookings';
+import { BOOKING_STAGES, moneyLines, unitLabel } from '@/lib/bookings';
 import { formatDate, formatINR } from '@/lib/format';
 import { cancel as cancelBooking } from '@/routes/bookings';
 import { show as customerShow } from '@/routes/customers';
@@ -28,22 +30,28 @@ import type {
     Agent,
     BookingActivity,
     BookingDetail,
+    BookingLedger,
     BookingOptions,
+    BookingPayment,
     Option,
 } from '@/types/crm';
 
 type Props = {
     booking: BookingDetail;
+    payments: BookingPayment[];
+    ledger: BookingLedger;
     activity: BookingActivity[];
     team: Agent[];
     units: Option[];
     customers: Option[];
     options: BookingOptions;
-    can: { update: boolean; cancel: boolean };
+    can: { update: boolean; cancel: boolean; removePayments: boolean };
 };
 
 export default function BookingShow({
     booking,
+    payments,
+    ledger,
     activity,
     team,
     units,
@@ -53,12 +61,13 @@ export default function BookingShow({
 }: Props) {
     const [editing, setEditing] = useState(false);
     const [cancelling, setCancelling] = useState(false);
+    const [paying, setPaying] = useState(false);
+    const [scheduling, setScheduling] = useState(false);
 
     const cancelled = booking.status.value === 'cancelled';
     const stage = BOOKING_STAGES.findIndex(
         (s) => s.value === booking.status.value,
     );
-    const due = balanceDue(booking);
 
     return (
         <>
@@ -162,9 +171,7 @@ export default function BookingShow({
                                             className={`tabular-nums ${
                                                 line.kind === 'total'
                                                     ? 'text-base font-semibold text-ink'
-                                                    : line.kind === 'paid'
-                                                      ? 'text-sm text-shoal-ink'
-                                                      : 'text-sm text-ink'
+                                                    : 'text-sm text-ink'
                                             }`}
                                         >
                                             {line.kind === 'less' ? '− ' : ''}
@@ -172,16 +179,32 @@ export default function BookingShow({
                                         </dd>
                                     </div>
                                 ))}
-                                <div className="flex items-baseline justify-between gap-4 bg-surface-sunken px-4 py-2.5">
-                                    <dt className="text-sm font-semibold text-ink">
-                                        Still to collect
-                                    </dt>
-                                    <dd className="text-base font-semibold text-ink tabular-nums">
-                                        {formatINR(due)}
-                                    </dd>
-                                </div>
                             </dl>
+                            {!cancelled && (
+                                <div className="border-t border-line">
+                                    <CollectionSummary
+                                        ledger={ledger}
+                                        netValue={booking.netValue}
+                                    />
+                                </div>
+                            )}
                         </Panel>
+
+                        {!cancelled && (
+                            <SchedulePanel
+                                ledger={ledger}
+                                canEdit={can.update}
+                                onEdit={() => setScheduling(true)}
+                            />
+                        )}
+
+                        <PaymentsPanel
+                            bookingId={booking.id}
+                            payments={payments}
+                            canRecord={can.update && !cancelled}
+                            canRemove={can.removePayments}
+                            onRecord={() => setPaying(true)}
+                        />
 
                         <Panel title="Paperwork">
                             <dl className="divide-y divide-line">
@@ -189,7 +212,7 @@ export default function BookingShow({
                                     label="Token"
                                     value={
                                         booking.tokenAmount
-                                            ? `${formatINR(booking.tokenAmount)}${booking.tokenMode ? `, ${booking.tokenMode.label.toLowerCase()}` : ''}${booking.tokenPaidOn ? ` on ${formatDate(booking.tokenPaidOn)}` : ''}`
+                                            ? `${formatINR(booking.tokenAmount)}${booking.tokenMode ? `, ${booking.tokenMode.label}` : ''}${booking.tokenPaidOn ? ` on ${formatDate(booking.tokenPaidOn)}` : ''}`
                                             : 'Not taken yet'
                                     }
                                     note={booking.tokenReference}
@@ -308,6 +331,26 @@ export default function BookingShow({
                     </div>
                 </div>
             </div>
+
+            {can.update && !cancelled && (
+                <>
+                    <PaymentSheet
+                        open={paying}
+                        onClose={() => setPaying(false)}
+                        bookingId={booking.id}
+                        balance={ledger.balance}
+                        suggested={ledger.next?.amount ?? null}
+                        options={options}
+                    />
+                    <ScheduleSheet
+                        open={scheduling}
+                        onClose={() => setScheduling(false)}
+                        bookingId={booking.id}
+                        netValue={booking.netValue}
+                        current={ledger.installments}
+                    />
+                </>
+            )}
 
             <BookingSheet
                 open={editing}

@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\PasswordCodeController;
 use App\Http\Controllers\Bookings\BookingController;
+use App\Http\Controllers\Bookings\BookingPaymentController;
 use App\Http\Controllers\Bookings\SalesOverviewController;
 use App\Http\Controllers\Bookings\SalesTargetController;
 use App\Http\Controllers\ComingSoonController;
@@ -171,6 +172,10 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::get('bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking')->name('bookings.show');
             Route::patch('bookings/{booking}', [BookingController::class, 'update'])->whereNumber('booking')->name('bookings.update');
             Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->whereNumber('booking')->name('bookings.cancel');
+            Route::post('bookings/{booking}/payments', [BookingPaymentController::class, 'store'])->whereNumber('booking')->name('bookings.payments.store');
+            Route::patch('bookings/{booking}/payments/{payment}', [BookingPaymentController::class, 'status'])->whereNumber(['booking', 'payment'])->name('bookings.payments.status');
+            Route::delete('bookings/{booking}/payments/{payment}', [BookingPaymentController::class, 'destroy'])->whereNumber(['booking', 'payment'])->name('bookings.payments.destroy');
+            Route::put('bookings/{booking}/schedule', [BookingPaymentController::class, 'schedule'])->whereNumber('booking')->name('bookings.schedule.update');
         });
 
         Route::middleware('module:tasks')->group(function () {

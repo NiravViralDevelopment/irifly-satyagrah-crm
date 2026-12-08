@@ -142,7 +142,7 @@ class BookingTest extends TestCase
                 ->component('bookings/index')
                 ->where('summary.liveCount', 1)
                 ->where('summary.liveValue', 49_50_000_00)
-                ->where('summary.tokenCollected', 2_00_000_00));
+                ->where('summary.collected', 2_00_000_00));
     }
 
     public function test_a_starter_group_can_record_sales(): void

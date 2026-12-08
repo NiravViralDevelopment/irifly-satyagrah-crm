@@ -25,6 +25,7 @@ export function KpiTiles({
                     k.value,
                     k.previous,
                     previousLabel,
+                    k.format,
                 );
                 const good =
                     change.direction === 'same'

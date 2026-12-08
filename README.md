@@ -399,3 +399,32 @@ Finishes the Sales group. New page **Sales overview** under Sales in the sidebar
   a target. Targets belong to a person, so they count sales in every project.
 - Agents see their own figures and target only.
 - Table `sales_targets` (migration `2026_12_08_120000`). Additive.
+
+## m24 — Payment tracking for bookings
+
+Every rupee on a sale, from token to the last instalment. Part of Bookings, so on
+every plan. The bank-loan module is set aside for now.
+
+- `booking_payments` and `booking_installments` (migration `2026_12_08_130000`).
+  Any token already on a live sale is copied in as that sale's first receipt;
+  nothing else changes.
+- Payments received: each gets a receipt number (RCT-0001), date, mode, cheque or
+  transaction number and bank. Cheques and drafts start as awaiting clearance and
+  can be marked cleared or bounced. Only cleared money counts as paid.
+- The token on the sale form is kept in step with its receipt: change it there and
+  the receipt follows; clear it and the receipt goes.
+- Payment schedule: instalments with amounts and due dates, entered by hand or from
+  a preset split (10/20/70, construction-linked, 30/70) that always adds up to the
+  net value exactly. A schedule cannot exceed the net value.
+- Payments are applied to the schedule oldest first, so each instalment reads as
+  paid, part-paid, overdue or upcoming (`App\Support\BookingLedger`).
+- Each sale shows paid, balance, overdue, cheques awaiting clearance and the next
+  instalment due.
+- Bookings list: paid and balance per sale, total collected and outstanding, and a
+  filter for sales with overdue instalments.
+- Sales overview: "Token received" is now "Collected", every cleared payment in the
+  period; the team table shows each person's collections.
+- Removing a receipt is for managers only, and is meant for entries made by mistake.
+
+Fixed: the comparison under money figures on Sales overview showed raw paise
+("2700000000 fewer than last month"). It now reads "₹2.70 Cr less than last month".

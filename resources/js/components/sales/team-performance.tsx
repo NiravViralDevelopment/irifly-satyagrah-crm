@@ -10,7 +10,7 @@ export type SalesTeamRow = {
     avatar: string | null;
     sales: number;
     value: number;
-    token: number;
+    collected: number;
     cancelled: number;
     targetValue: number;
     targetUnits: number;
@@ -61,7 +61,7 @@ export function TeamPerformance({
                                 scope="col"
                                 className="px-4 py-2.5 text-right font-medium"
                             >
-                                Token
+                                Collected
                             </th>
                             <th
                                 scope="col"
@@ -110,8 +110,8 @@ export function TeamPerformance({
                                             : '—'}
                                     </td>
                                     <td className="px-4 py-2.5 text-right text-ink tabular-nums">
-                                        {p.token
-                                            ? formatINRShort(p.token)
+                                        {p.collected
+                                            ? formatINRShort(p.collected)
                                             : '—'}
                                     </td>
                                     <td

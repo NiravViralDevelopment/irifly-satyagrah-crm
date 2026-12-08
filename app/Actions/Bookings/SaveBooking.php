@@ -20,7 +20,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class SaveBooking
 {
-    public function __construct(private ChangePropertyStatus $propertyStatus) {}
+    public function __construct(
+        private ChangePropertyStatus $propertyStatus,
+        private BookingPayments $payments,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -45,6 +48,7 @@ final class SaveBooking
             ]);
 
             $this->syncProperty($booking, $by);
+            $this->payments->syncToken($booking, $by);
 
             return $booking;
         });
@@ -79,6 +83,7 @@ final class SaveBooking
             }
 
             $this->syncProperty($booking, $by);
+            $this->payments->syncToken($booking, $by);
 
             return $booking;
         });

@@ -25,3 +25,29 @@ describe('whenText', () => {
         expect(whenText('2026-12-10T09:00:00Z', now)).toBe('10 Dec');
     });
 });
+
+describe('describeChange with money', () => {
+    it('reads a money difference in rupees, not paise', () => {
+        expect(
+            describeChange(
+                6_40_00_000_00,
+                9_10_00_000_00,
+                'last month',
+                'money',
+            ),
+        ).toEqual({
+            text: '₹2.70 Cr less than last month',
+            direction: 'down',
+        });
+        expect(
+            describeChange(1_12_40_000_00, 86_00_000_00, 'last month', 'money')
+                .text,
+        ).toBe('₹26.4 L more than last month');
+    });
+
+    it('keeps counts as they were', () => {
+        expect(describeChange(3, 5, 'last month').text).toBe(
+            '2 fewer than last month',
+        );
+    });
+});

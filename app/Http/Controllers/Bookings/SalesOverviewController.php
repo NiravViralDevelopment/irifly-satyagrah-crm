@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\LeadPresenter;
 use App\Models\Booking;
+use App\Models\BookingPayment;
 use App\Models\Project;
 use App\Models\SalesTarget;
 use App\Models\User;
@@ -42,7 +43,11 @@ class SalesOverviewController extends Controller
 
         $count = fn (array $r): int => $sales()->live()->datedBetween('booked_on', $r)->count();
         $value = fn (array $r): int => (int) $sales()->live()->datedBetween('booked_on', $r)->sum('net_value');
-        $token = fn (array $r): int => (int) $sales()->datedBetween('token_paid_on', $r)->sum('token_amount');
+        // Every cleared payment counts once, on the day it was paid, whatever became of the sale.
+        $collected = fn (array $r): int => (int) BookingPayment::query()->cleared()
+            ->whereIn('booking_id', $sales()->select('id'))
+            ->whereDate('paid_on', '>=', $r[0])->whereDate('paid_on', '<=', $r[1])
+            ->sum('amount');
         $cancelled = fn (array $r): int => $sales()->where('status', BookingStatus::Cancelled)->datedBetween('cancelled_on', $r)->count();
 
         $kpis = [
@@ -50,8 +55,8 @@ class SalesOverviewController extends Controller
                 'hint' => 'Units booked, not counting cancelled.', 'goodWhenUp' => true, 'format' => 'number'],
             ['key' => 'value', 'label' => 'Sales value', 'value' => $value($range), 'previous' => $value($previous),
                 'hint' => 'Net of discounts, with other charges.', 'goodWhenUp' => true, 'format' => 'money'],
-            ['key' => 'token', 'label' => 'Token received', 'value' => $token($range), 'previous' => $token($previous),
-                'hint' => 'By the date it was paid.', 'goodWhenUp' => true, 'format' => 'money'],
+            ['key' => 'collected', 'label' => 'Collected', 'value' => $collected($range), 'previous' => $collected($previous),
+                'hint' => 'Cleared payments, by the date paid.', 'goodWhenUp' => true, 'format' => 'money'],
             ['key' => 'cancelled', 'label' => 'Cancelled', 'value' => $cancelled($range), 'previous' => $cancelled($previous),
                 'hint' => 'Sales called off in the period.', 'goodWhenUp' => false, 'format' => 'number'],
         ];
@@ -203,14 +208,25 @@ class SalesOverviewController extends Controller
             ->whereIn('assigned_to', $ids)
             ->where(fn ($q) => $q->where(fn ($b) => $b->datedBetween('booked_on', $range))
                 ->orWhere(fn ($c) => $c->datedBetween('cancelled_on', $range)))
-            ->get(['assigned_to', 'status', 'booked_on', 'cancelled_on', 'net_value', 'token_amount'])
+            ->get(['assigned_to', 'status', 'booked_on', 'cancelled_on', 'net_value'])
             ->groupBy('assigned_to');
 
         $targets = SalesTarget::query()->whereIn('user_id', $ids)->whereIn('month', $months)->get()->groupBy('user_id');
 
+        // Money that came in during the period on each person's sales.
+        $collected = BookingPayment::query()->cleared()
+            ->join('bookings', 'bookings.id', '=', 'booking_payments.booking_id')
+            ->whereIn('bookings.assigned_to', $ids)
+            ->whereNull('bookings.deleted_at')
+            ->whereDate('booking_payments.paid_on', '>=', $range[0])
+            ->whereDate('booking_payments.paid_on', '<=', $range[1])
+            ->groupBy('bookings.assigned_to')
+            ->selectRaw('bookings.assigned_to as person, sum(booking_payments.amount) as total')
+            ->pluck('total', 'person');
+
         $inRange = fn (?CarbonImmutable $d): bool => $d !== null && $d->toDateString() >= $range[0] && $d->toDateString() <= $range[1];
 
-        return array_values(array_map(function (User $u) use ($sold, $targets, $inRange): array {
+        return array_values(array_map(function (User $u) use ($sold, $targets, $collected, $inRange): array {
             $mine = $sold->get($u->id, collect());
             $live = $mine->filter(fn (Booking $b): bool => $b->status->isLive() && $inRange(CarbonImmutable::make($b->booked_on)));
             $target = $targets->get($u->id, collect());
@@ -219,7 +235,7 @@ class SalesOverviewController extends Controller
                 ...LeadPresenter::agent($u),
                 'sales' => $live->count(),
                 'value' => (int) $live->sum('net_value'),
-                'token' => (int) $live->sum('token_amount'),
+                'collected' => (int) ($collected[$u->id] ?? 0),
                 'cancelled' => $mine->filter(fn (Booking $b): bool => $b->status === BookingStatus::Cancelled
                     && $inRange(CarbonImmutable::make($b->cancelled_on)))->count(),
                 'targetValue' => (int) $target->sum('target_value'),

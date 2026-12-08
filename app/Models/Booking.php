@@ -134,6 +134,22 @@ class Booking extends Model
     }
 
     /**
+     * @return HasMany<BookingPayment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(BookingPayment::class)->orderBy('paid_on')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<BookingInstallment, $this>
+     */
+    public function installments(): HasMany
+    {
+        return $this->hasMany(BookingInstallment::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
      * @return HasMany<BookingActivity, $this>
      */
     public function activities(): HasMany

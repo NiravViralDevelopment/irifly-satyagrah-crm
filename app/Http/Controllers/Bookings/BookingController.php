@@ -9,11 +9,16 @@ use App\Http\Presenters\BookingPresenter;
 use App\Http\Presenters\LeadPresenter;
 use App\Http\Requests\BookingRequest;
 use App\Models\Booking;
+use App\Models\BookingInstallment;
 use App\Models\Customer;
 use App\Models\Property;
 use App\Models\User;
+use App\Support\BookingLedger;
+use App\Support\CurrentCompany;
 use App\Support\CurrentProject;
 use App\Support\IndianInput;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -45,7 +50,15 @@ class BookingController extends Controller
 
         $filtered = (clone $base)->filter($filters);
 
+        $today = CarbonImmutable::now(CurrentCompany::timezone())->toDateString();
+        $dues = $this->dues($base, $today);
+
+        if (($filters['dues'] ?? null) === 'overdue') {
+            $filtered->whereIn('id', array_keys($dues['overdueIds']));
+        }
+
         $bookings = (clone $filtered)
+            ->withSum(['payments as paid' => fn ($q) => $q->cleared()], 'amount')
             ->with(['property', 'customer', 'assignee'])
             ->latest('booked_on')
             ->latest('id')
@@ -56,7 +69,11 @@ class BookingController extends Controller
 
         return Inertia::render('bookings/index', [
             'bookings' => [
-                'data' => array_map(BookingPresenter::summary(...), $bookings->items()),
+                'data' => array_map(fn (Booking $b): array => [
+                    ...BookingPresenter::summary($b),
+                    'paid' => (int) ($b->getAttribute('paid') ?? 0),
+                    'overdue' => $dues['overdueIds'][$b->id] ?? 0,
+                ], $bookings->items()),
                 'meta' => [
                     'currentPage' => $bookings->currentPage(),
                     'lastPage' => $bookings->lastPage(),
@@ -71,7 +88,10 @@ class BookingController extends Controller
             'summary' => [
                 'liveCount' => (clone $live)->count(),
                 'liveValue' => (int) (clone $live)->sum('net_value'),
-                'tokenCollected' => (int) (clone $live)->sum('token_amount'),
+                'collected' => $dues['collected'],
+                'outstanding' => $dues['outstanding'],
+                'overdueCount' => count($dues['overdueIds']),
+                'overdueAmount' => (int) array_sum($dues['overdueIds']),
                 'registered' => (clone $base)->where('status', BookingStatus::Registered)->count(),
             ],
             'filters' => (object) $filters,
@@ -90,10 +110,13 @@ class BookingController extends Controller
     {
         Gate::authorize('view', $booking);
         $user = $request->user();
-        $booking->load(['property', 'customer', 'assignee', 'creator']);
+        $booking->load(['property', 'customer', 'assignee', 'creator', 'payments.creator', 'installments']);
+        $today = CarbonImmutable::now(CurrentCompany::timezone())->toDateString();
 
         return Inertia::render('bookings/show', [
             'booking' => BookingPresenter::detail($booking),
+            'payments' => array_values($booking->payments->map(BookingPresenter::payment(...))->all()),
+            'ledger' => BookingPresenter::ledger($booking, $today),
             'activity' => $booking->activities()->with('user')->limit(60)->get()
                 ->map(BookingPresenter::activity(...))->all(),
             'team' => LeadPresenter::team($user),
@@ -103,6 +126,7 @@ class BookingController extends Controller
             'can' => [
                 'update' => $user->can('update', $booking),
                 'cancel' => $user->can('cancel', $booking),
+                'removePayments' => $user->can('cancel', $booking),
             ],
         ]);
     }
@@ -147,6 +171,47 @@ class BookingController extends Controller
     }
 
     /**
+     * Money still owed across live sales, and which sales have an instalment
+     * past its date and unpaid.
+     *
+     * @param  Builder<Booking>  $base
+     * @return array{collected: int, outstanding: int, overdueIds: array<int, int>}
+     */
+    private function dues(Builder $base, string $today): array
+    {
+        $live = (clone $base)->live()
+            ->withSum(['payments as paid' => fn ($q) => $q->cleared()], 'amount')
+            ->with('installments')
+            ->get(['id', 'net_value']);
+
+        $overdue = [];
+        $outstanding = 0;
+        $collected = 0;
+
+        foreach ($live as $b) {
+            $paid = (int) ($b->getAttribute('paid') ?? 0);
+            $collected += $paid;
+            $outstanding += max(0, $b->net_value - $paid);
+
+            if ($b->installments->isEmpty()) {
+                continue;
+            }
+
+            $ledger = BookingLedger::of($b->net_value, $paid, 0, array_values($b->installments->map(fn (BookingInstallment $i): array => [
+                'label' => $i->label,
+                'amount' => $i->amount,
+                'due_on' => $i->due_on?->toDateString(),
+            ])->all()), $today);
+
+            if ($ledger['overdue'] > 0) {
+                $overdue[$b->id] = $ledger['overdue'];
+            }
+        }
+
+        return ['collected' => $collected, 'outstanding' => $outstanding, 'overdueIds' => $overdue];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private static function validatedFilters(Request $request): array
@@ -154,6 +219,7 @@ class BookingController extends Controller
         return array_filter($request->validate([
             'q' => ['nullable', 'string', 'max:80'],
             'status' => ['nullable', 'string', Rule::in([...array_column(BookingStatus::options(), 'value'), 'live'])],
+            'dues' => ['nullable', 'string', Rule::in(['overdue'])],
             'assigned_to' => ['nullable', 'string'],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],

@@ -672,4 +672,40 @@ export interface BookingActivity {
 export interface BookingOptions {
     statuses: Option[];
     modes: Option[];
+    receiptStatuses: Option[];
+}
+
+/** One payment received against a sale. */
+export interface BookingPayment {
+    id: number;
+    reference: string;
+    amount: number;
+    paidOn: string;
+    mode: Option;
+    instrument: string | null;
+    bank: string | null;
+    status: { value: string; label: string; tone: Tone };
+    isToken: boolean;
+    notes: string | null;
+    by: string | null;
+}
+
+export type InstallmentState = 'paid' | 'part' | 'overdue' | 'upcoming';
+
+/** Where a sale's money stands; amounts in paise. */
+export interface BookingLedger {
+    paid: number;
+    pending: number;
+    balance: number;
+    overdue: number;
+    scheduled: number;
+    unscheduled: number;
+    next: { label: string; amount: number; due_on: string | null } | null;
+    installments: {
+        label: string;
+        amount: number;
+        due_on: string | null;
+        paid: number;
+        state: InstallmentState;
+    }[];
 }

@@ -5,8 +5,12 @@ namespace App\Http\Presenters;
 use App\Enums\BookingActivityType;
 use App\Enums\BookingStatus;
 use App\Enums\PaymentMode;
+use App\Enums\ReceiptStatus;
 use App\Models\Booking;
 use App\Models\BookingActivity;
+use App\Models\BookingInstallment;
+use App\Models\BookingPayment;
+use App\Support\BookingLedger;
 use App\Support\ProjectNames;
 
 /**
@@ -75,6 +79,50 @@ final class BookingPresenter
     /**
      * @return array<string, mixed>
      */
+    public static function payment(BookingPayment $p): array
+    {
+        return [
+            'id' => $p->id,
+            'reference' => $p->reference,
+            'amount' => $p->amount,
+            'paidOn' => $p->paid_on->toDateString(),
+            'mode' => ['value' => $p->mode->value, 'label' => $p->mode->label()],
+            'instrument' => $p->instrument,
+            'bank' => $p->bank,
+            'status' => ['value' => $p->status->value, 'label' => $p->status->label(), 'tone' => $p->status->tone()],
+            'isToken' => $p->is_token,
+            'notes' => $p->notes,
+            'by' => $p->creator?->name,
+        ];
+    }
+
+    /**
+     * Paid, balance, overdue and each instalment's state, for a sale whose
+     * payments and instalments are loaded.
+     *
+     * @return array<string, mixed>
+     */
+    public static function ledger(Booking $b, string $today): array
+    {
+        $payments = $b->relationLoaded('payments') ? $b->payments : $b->payments()->get();
+        $installments = $b->relationLoaded('installments') ? $b->installments : $b->installments()->get();
+
+        return BookingLedger::of(
+            $b->net_value,
+            (int) $payments->filter(fn (BookingPayment $p): bool => $p->status === ReceiptStatus::Cleared)->sum('amount'),
+            (int) $payments->filter(fn (BookingPayment $p): bool => $p->status === ReceiptStatus::Pending)->sum('amount'),
+            array_values($installments->map(fn (BookingInstallment $i): array => [
+                'label' => $i->label,
+                'amount' => $i->amount,
+                'due_on' => $i->due_on?->toDateString(),
+            ])->all()),
+            $today,
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public static function activity(BookingActivity $a): array
     {
         $meta = $a->meta ?? [];
@@ -90,14 +138,30 @@ final class BookingPresenter
     }
 
     /**
-     * @return array{statuses: list<array{value: string, label: string}>, modes: list<array{value: string, label: string}>}
+     * @return array{statuses: list<array{value: string, label: string}>, modes: list<array{value: string, label: string}>, receiptStatuses: list<array{value: string, label: string}>}
      */
     public static function options(): array
     {
         return [
             'statuses' => BookingStatus::options(),
             'modes' => PaymentMode::options(),
+            'receiptStatuses' => ReceiptStatus::options(),
         ];
+    }
+
+    /** "₹5,00,000" from paise, for history lines. */
+    private static function rupees(mixed $paise): string
+    {
+        $r = intdiv((int) $paise, 100);
+        $s = (string) $r;
+
+        if (strlen($s) > 3) {
+            $last = substr($s, -3);
+            $rest = substr($s, 0, -3);
+            $s = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest).','.$last;
+        }
+
+        return '₹'.$s;
     }
 
     /**
@@ -115,6 +179,10 @@ final class BookingPresenter
             BookingActivityType::Refunded => 'Refund recorded',
             BookingActivityType::Assigned => 'Sales person changed',
             BookingActivityType::NoteAdded => 'Note added',
+            BookingActivityType::PaymentRecorded => 'Payment received: '.self::rupees($meta['amount'] ?? 0).(isset($meta['reference']) ? ', '.$meta['reference'] : ''),
+            BookingActivityType::PaymentStatusChanged => ($meta['reference'] ?? 'Receipt').' marked '.mb_strtolower(ReceiptStatus::tryFrom((string) ($meta['to'] ?? ''))?->label() ?? 'changed'),
+            BookingActivityType::PaymentRemoved => ($meta['reference'] ?? 'Receipt').' removed',
+            BookingActivityType::ScheduleChanged => 'Payment schedule set: '.((int) ($meta['instalments'] ?? 0)).' instalments',
         };
     }
 }
