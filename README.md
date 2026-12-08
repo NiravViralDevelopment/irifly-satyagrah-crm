@@ -6,7 +6,7 @@ Stack: Laravel 13, Inertia v3, React 19, TypeScript, Tailwind CSS 4 and shadcn/u
 
 ## What this version contains
 
-**Changes in this version (m14):**
+**Changes in m14:**
 
 - The sign-in pages show the welcome photo (`public\images\login-hero.jpg`) with the Irifly logo at the top and the welcome line below it. Replace that file to change the photo; delete it to go back to the dashboard preview.
 
@@ -157,7 +157,7 @@ These sample accounts are for your own computer only. On a real server, create p
 The project folder is `C:\Users\anshp\Projects\irifly-real-estate-crm`. Each version can add database tables; your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m14.zip" -DestinationPath "$HOME\Projects" -Force
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m25c.zip" -DestinationPath "$HOME\Projects" -Force
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 npm install
 php artisan migrate
@@ -224,7 +224,7 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m14.zip" -DestinationPath "$HOME\Projects"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m25c.zip" -DestinationPath "$HOME\Projects"
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install
@@ -428,3 +428,61 @@ every plan. The bank-loan module is set aside for now.
 
 Fixed: the comparison under money figures on Sales overview showed raw paise
 ("2700000000 fewer than last month"). It now reads "₹2.70 Cr less than last month".
+
+## m25 — Construction, part one: site progress (88, 89, 90, 91, 92, 97, 99, 100)
+
+Everything that happens on site: the stages of work, how far each has got, who is
+doing it, what the labour and the site costs come to, and the checks on finished
+work. **Enterprise plan.** Materials, stock and purchasing follow in part two.
+
+Only owners, admins and managers can open Construction; agents cannot. Everything
+on these pages follows the project switcher: pick a project and you see that
+project's site, pick **All projects** and you see the whole group's.
+
+- **Site overview** (`/construction`) — progress per project, stages running,
+  stages late, labour cost and site spend this month and overall, what is due in
+  the next 30 days, and the checks that need action. Spend is broken down by
+  category.
+- **Site progress** (`/construction/milestones`) — the stages of a project
+  (excavation, plinth, slabs, finishing) each with a planned start and end, a
+  contractor, a weight and a percentage done. Progress is reported against a
+  stage with a date and a note, and every report is kept, so a stage carries its
+  own history. Reporting 100% marks the stage done and dates it; reporting
+  anything above 0 on a stage that had not begun marks it running and dates its
+  start.
+  A project's overall progress is weighted: a stage with weight 9 counts nine
+  times a stage with weight 1.
+- **Quality checks** sit on the same page: a check has a date, a result (passed,
+  needs rework, failed or still open), who inspected, the findings and an
+  optional recheck date. Anything not passed shows on the overview until it is.
+- **Contractors and vendors** (`/construction/parties`) — trade, contact person,
+  mobile, email, GSTIN, city and notes. A contractor can be put against a stage
+  and against a day's labour; a vendor against a site expense. Names are unique
+  within a group. Removing one keeps the work already recorded against it.
+- **Site log** (`/construction/log`) — two tabs.
+    - **Labour:** a day's hands on site — skilled and unskilled counts with their
+      day rates. The day's cost is worked out for you (4 skilled at ₹850 plus 10
+      unskilled at ₹600 is ₹9,400) and can be tied to a stage and a contractor.
+    - **Site expenses:** equipment, transport, utilities, permits, professional
+      fees and the rest, each with a reference (SEX-0001), a bill number, how it
+      was paid and the vendor it went to.
+      Both can be filtered by date, and the totals at the top cover everything in
+      view of the current project.
+
+New tables only — `construction_parties`, `construction_milestones`,
+`milestone_updates`, `quality_inspections`, `labour_entries` and `site_expenses`
+(migration `2026_12_08_150000`). Nothing already in your database is touched.
+
+Money is stored in paise, as everywhere else: enter whole rupees and `50,000` or
+`50000` both work.
+
+### m25b and m25c — fixes
+
+The public landing page returned a 500 once Construction was added to the
+Enterprise plan: the pricing table's short-name list had no entry for it. Added,
+and the list now falls back to the module's own name, so a module put on a plan
+without a short name can never break the page again. "Sales and bookings" also
+reads properly there now instead of "deals".
+
+The guard test added with that fix typed its closure for an array; the fluent
+assertion passes a Collection. Corrected in m25c. No application code changed.

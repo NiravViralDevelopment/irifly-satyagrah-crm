@@ -47,13 +47,14 @@ const moduleLabels: Record<ModuleValue, string> = {
     follow_ups: 'Follow-ups',
     site_visits: 'Site visits',
     agents: 'Agents',
-    deals: 'Deals',
+    deals: 'Sales and bookings',
     tasks: 'Tasks',
     documents: 'Documents',
     expenses: 'Expenses',
     reports: 'Reports',
     users_roles: 'Roles and permissions',
     branches: 'Branches',
+    construction: 'Construction',
 };
 
 function OpenPayment({ payment }: { payment: Payment }) {

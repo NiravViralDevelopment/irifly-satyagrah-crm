@@ -709,3 +709,106 @@ export interface BookingLedger {
         state: InstallmentState;
     }[];
 }
+
+/** A stage of construction work on a project. */
+export interface Milestone {
+    id: number;
+    name: string;
+    description: string | null;
+    status: { value: string; label: string; tone: Tone };
+    progress: number;
+    weight: number;
+    project: { id: number; name: string } | null;
+    plannedStart: string | null;
+    plannedEnd: string | null;
+    actualStart: string | null;
+    actualEnd: string | null;
+    isLate: boolean;
+    contractor: { id: number; name: string } | null;
+    position: number;
+}
+
+export interface MilestoneUpdate {
+    id: number;
+    reportedOn: string;
+    progress: number;
+    note: string | null;
+    by: string | null;
+}
+
+/** A contractor who works on site, or a vendor who supplies it. */
+export interface ConstructionParty {
+    id: number;
+    kind: Option;
+    name: string;
+    trade: string | null;
+    contactPerson: string | null;
+    mobile: string | null;
+    email: string | null;
+    gstin: string | null;
+    city: string | null;
+    address: string | null;
+    notes: string | null;
+    isActive: boolean;
+}
+
+export interface QualityInspection {
+    id: number;
+    title: string;
+    project: { id: number; name: string } | null;
+    milestone: { id: number; name: string } | null;
+    inspectedOn: string;
+    result: { value: string; label: string; tone: Tone };
+    inspector: string | null;
+    findings: string | null;
+    recheckOn: string | null;
+}
+
+/** A day's labour on site. Rates and amount in paise. */
+export interface LabourEntry {
+    id: number;
+    project: { id: number; name: string } | null;
+    workedOn: string;
+    skilled: number;
+    unskilled: number;
+    skilledRate: number;
+    unskilledRate: number;
+    amount: number;
+    notes: string | null;
+    contractor: { id: number; name: string } | null;
+    milestone: { id: number; name: string } | null;
+}
+
+/** Money spent on site. Amount in paise. */
+export interface SiteExpense {
+    id: number;
+    reference: string;
+    title: string;
+    category: Option;
+    amount: number;
+    spentOn: string;
+    paidMode: Option | null;
+    billNumber: string | null;
+    notes: string | null;
+    project: { id: number; name: string } | null;
+    party: { id: number; name: string } | null;
+    milestone: { id: number; name: string } | null;
+}
+
+export interface ConstructionOptions {
+    milestoneStatuses: Option[];
+    partyKinds: Option[];
+    results: Option[];
+    categories: Option[];
+    modes: Option[];
+}
+
+/** How far one project's construction has got. */
+export interface ProjectProgress {
+    id: number;
+    name: string;
+    progress: number;
+    stages: number;
+    done?: number;
+    late: number;
+}

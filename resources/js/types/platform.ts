@@ -20,7 +20,8 @@ export type ModuleValue =
     | 'expenses'
     | 'reports'
     | 'users_roles'
-    | 'branches';
+    | 'branches'
+    | 'construction';
 
 export type ModuleOption = {
     value: ModuleValue;

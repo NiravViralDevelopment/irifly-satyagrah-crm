@@ -47,4 +47,10 @@ enum UserRole: string
     {
         return $this !== self::Agent;
     }
+
+    /** Site work, contractors and site spending are not an agent's job. */
+    public function canManageConstruction(): bool
+    {
+        return $this !== self::Agent;
+    }
 }

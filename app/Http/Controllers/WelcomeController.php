@@ -37,12 +37,13 @@ class WelcomeController extends Controller
         'tasks' => 'Tasks',
         'site_visits' => 'site visits',
         'agents' => 'agent performance',
-        'deals' => 'deals',
+        'deals' => 'Sales and bookings',
         'documents' => 'documents',
         'reports' => 'reports',
         'expenses' => 'expenses',
         'users_roles' => 'custom roles',
         'branches' => 'branches',
+        'construction' => 'Construction',
     ];
 
     public function show(): Response
@@ -51,7 +52,9 @@ class WelcomeController extends Controller
             'plans' => Plan::query()->where('is_active', true)->where('is_public', true)->orderBy('sort_order')->get()
                 ->map(function (Plan $plan): array {
                     $modules = array_values(array_filter(array_map(fn (string $v): ?Module => Module::tryFrom($v), $plan->modules ?? [])));
-                    $name = fn (Module $m): string => self::NAMES[$m->value];
+                    // Falls back to the module's own label, so a module added to a plan
+                    // without a short name here can never break the public page.
+                    $name = fn (Module $m): string => self::NAMES[$m->value] ?? $m->label();
 
                     return [
                         'code' => $plan->code,

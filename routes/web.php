@@ -18,6 +18,14 @@ use App\Http\Controllers\Bookings\BookingPaymentController;
 use App\Http\Controllers\Bookings\SalesOverviewController;
 use App\Http\Controllers\Bookings\SalesTargetController;
 use App\Http\Controllers\ComingSoonController;
+use App\Http\Controllers\Construction\InspectionController;
+use App\Http\Controllers\Construction\MaterialController;
+use App\Http\Controllers\Construction\MilestoneController;
+use App\Http\Controllers\Construction\OverviewController as ConstructionOverviewController;
+use App\Http\Controllers\Construction\PartyController;
+use App\Http\Controllers\Construction\PurchaseOrderController;
+use App\Http\Controllers\Construction\SiteLogController;
+use App\Http\Controllers\Construction\StockController;
 use App\Http\Controllers\Customers\CustomerActivityController;
 use App\Http\Controllers\Customers\CustomerAssignmentController;
 use App\Http\Controllers\Customers\CustomerBulkController;
@@ -162,6 +170,51 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::patch('follow-ups/{followUp}', [FollowUpController::class, 'update'])->whereNumber('followUp')->name('followups.update');
             Route::post('follow-ups/{followUp}/done', [FollowUpController::class, 'complete'])->whereNumber('followUp')->name('followups.complete');
             Route::delete('follow-ups/{followUp}', [FollowUpController::class, 'destroy'])->whereNumber('followUp')->name('followups.destroy');
+        });
+
+        Route::middleware(['module:construction', 'can:manageConstruction'])->group(function () {
+            Route::get('construction', [ConstructionOverviewController::class, 'index'])->name('construction.index');
+
+            Route::get('construction/milestones', [MilestoneController::class, 'index'])->name('construction.milestones.index');
+            Route::post('construction/milestones', [MilestoneController::class, 'store'])->name('construction.milestones.store');
+            Route::patch('construction/milestones/{milestone}', [MilestoneController::class, 'update'])->whereNumber('milestone')->name('construction.milestones.update');
+            Route::post('construction/milestones/{milestone}/progress', [MilestoneController::class, 'report'])->whereNumber('milestone')->name('construction.milestones.report');
+            Route::delete('construction/milestones/{milestone}', [MilestoneController::class, 'destroy'])->whereNumber('milestone')->name('construction.milestones.destroy');
+
+            Route::post('construction/inspections', [InspectionController::class, 'store'])->name('construction.inspections.store');
+            Route::patch('construction/inspections/{inspection}', [InspectionController::class, 'update'])->whereNumber('inspection')->name('construction.inspections.update');
+            Route::delete('construction/inspections/{inspection}', [InspectionController::class, 'destroy'])->whereNumber('inspection')->name('construction.inspections.destroy');
+
+            Route::get('construction/parties', [PartyController::class, 'index'])->name('construction.parties.index');
+            Route::post('construction/parties', [PartyController::class, 'store'])->name('construction.parties.store');
+            Route::patch('construction/parties/{party}', [PartyController::class, 'update'])->whereNumber('party')->name('construction.parties.update');
+            Route::delete('construction/parties/{party}', [PartyController::class, 'destroy'])->whereNumber('party')->name('construction.parties.destroy');
+
+            Route::get('construction/log', [SiteLogController::class, 'index'])->name('construction.log.index');
+            Route::post('construction/labour', [SiteLogController::class, 'storeLabour'])->name('construction.labour.store');
+            Route::patch('construction/labour/{labour}', [SiteLogController::class, 'updateLabour'])->whereNumber('labour')->name('construction.labour.update');
+            Route::delete('construction/labour/{labour}', [SiteLogController::class, 'destroyLabour'])->whereNumber('labour')->name('construction.labour.destroy');
+            Route::post('construction/expenses', [SiteLogController::class, 'storeExpense'])->name('construction.expenses.store');
+            Route::patch('construction/expenses/{expense}', [SiteLogController::class, 'updateExpense'])->whereNumber('expense')->name('construction.expenses.update');
+            Route::delete('construction/expenses/{expense}', [SiteLogController::class, 'destroyExpense'])->whereNumber('expense')->name('construction.expenses.destroy');
+
+            Route::get('construction/materials', [MaterialController::class, 'index'])->name('construction.materials.index');
+            Route::post('construction/materials', [MaterialController::class, 'store'])->name('construction.materials.store');
+            Route::patch('construction/materials/{material}', [MaterialController::class, 'update'])->whereNumber('material')->name('construction.materials.update');
+            Route::delete('construction/materials/{material}', [MaterialController::class, 'destroy'])->whereNumber('material')->name('construction.materials.destroy');
+
+            Route::get('construction/stock', [StockController::class, 'index'])->name('construction.stock.index');
+            Route::get('construction/stock/{material}', [StockController::class, 'show'])->whereNumber('material')->name('construction.stock.show');
+            Route::post('construction/stock', [StockController::class, 'store'])->name('construction.stock.store');
+            Route::delete('construction/stock/{movement}', [StockController::class, 'destroy'])->whereNumber('movement')->name('construction.stock.destroy');
+
+            Route::get('construction/purchases', [PurchaseOrderController::class, 'index'])->name('construction.purchases.index');
+            Route::post('construction/purchases', [PurchaseOrderController::class, 'store'])->name('construction.purchases.store');
+            Route::patch('construction/purchases/{order}', [PurchaseOrderController::class, 'update'])->whereNumber('order')->name('construction.purchases.update');
+            Route::post('construction/purchases/{order}/send', [PurchaseOrderController::class, 'send'])->whereNumber('order')->name('construction.purchases.send');
+            Route::post('construction/purchases/{order}/cancel', [PurchaseOrderController::class, 'cancel'])->whereNumber('order')->name('construction.purchases.cancel');
+            Route::post('construction/purchases/{order}/receive', [PurchaseOrderController::class, 'receive'])->whereNumber('order')->name('construction.purchases.receive');
+            Route::delete('construction/purchases/{order}', [PurchaseOrderController::class, 'destroy'])->whereNumber('order')->name('construction.purchases.destroy');
         });
 
         Route::middleware('module:deals')->group(function () {

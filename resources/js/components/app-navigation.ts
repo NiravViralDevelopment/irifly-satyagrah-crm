@@ -6,6 +6,7 @@ import {
     FolderKanban,
     KeyRound,
     CalendarClock,
+    ClipboardList,
     Contact,
     FileText,
     Handshake,
@@ -14,8 +15,11 @@ import {
     MapPin,
     MessageSquareText,
     Network,
+    HardHat,
+    Milestone,
     ShieldCheck,
     TrendingUp,
+    Truck,
     UserCheck,
     Users,
     Wallet,
@@ -24,6 +28,10 @@ import { dashboard } from '@/routes';
 import { index as projectsIndex } from '@/routes/projects';
 import { index as subscriptionIndex } from '@/routes/subscription';
 import { index as bookingsIndex } from '@/routes/bookings';
+import { index as constructionIndex } from '@/routes/construction';
+import { index as siteLogIndex } from '@/routes/construction/log';
+import { index as milestonesIndex } from '@/routes/construction/milestones';
+import { index as partiesIndex } from '@/routes/construction/parties';
 import { index as salesIndex } from '@/routes/sales';
 import { index as tasksIndex } from '@/routes/tasks';
 import { index as customersIndex } from '@/routes/customers';
@@ -156,6 +164,35 @@ export const appNavigation: AppNavGroup[] = [
                 icon: ListTodo,
                 module: 'tasks',
                 badge: 'tasksDue',
+            },
+        ],
+    },
+    {
+        label: 'Construction',
+        items: [
+            {
+                title: 'Site overview',
+                href: constructionIndex().url,
+                icon: HardHat,
+                module: 'construction',
+            },
+            {
+                title: 'Site progress',
+                href: milestonesIndex().url,
+                icon: Milestone,
+                module: 'construction',
+            },
+            {
+                title: 'Site log',
+                href: siteLogIndex().url,
+                icon: ClipboardList,
+                module: 'construction',
+            },
+            {
+                title: 'Contractors',
+                href: partiesIndex().url,
+                icon: Truck,
+                module: 'construction',
             },
         ],
     },

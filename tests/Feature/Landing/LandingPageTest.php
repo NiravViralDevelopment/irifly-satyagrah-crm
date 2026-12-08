@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Landing;
 
+use App\Enums\Module;
 use App\Enums\UserRole;
 use App\Models\Company;
 use App\Models\DemoRequest;
@@ -10,6 +11,7 @@ use App\Models\User;
 use App\Notifications\DemoRequested;
 use App\Support\Platform;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -35,6 +37,38 @@ class LandingPageTest extends TestCase
                 ->where('contact.email', 'hello@irifly.in')
                 ->where('heroPhoto', null)
                 ->has('teamSizes', 4));
+    }
+
+    public function test_every_module_has_a_name_on_the_pricing_table(): void
+    {
+        // A module put on a plan without a short name here used to break the
+        // whole public page with an undefined array key.
+        Plan::query()->where('code', 'enterprise')->update([
+            'is_public' => true,
+            'modules' => array_column(Module::cases(), 'value'),
+        ]);
+
+        $named = [];
+        // The fluent assertion hands a Collection to the closure, not an array.
+        $collect = function (mixed $names) use (&$named): bool {
+            $named = [...$named, ...Collection::wrap($names)->all()];
+
+            return true;
+        };
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('welcome')
+                ->where('plans.2.code', 'enterprise')
+                ->where('plans.2.modules', fn (mixed $names): bool => Collection::wrap($names)->contains('Construction') && $collect($names))
+                ->where('plans.2.upcoming', $collect));
+
+        $this->assertCount(count(Module::cases()), $named);
+
+        foreach ($named as $name) {
+            $this->assertNotSame('', trim((string) $name));
+        }
     }
 
     public function test_a_demo_request_is_saved_and_emailed_to_the_super_admins(): void
