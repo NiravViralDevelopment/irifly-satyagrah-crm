@@ -615,3 +615,59 @@ export type RecordTasks = {
     items: Task[];
     options: TaskOptions;
 };
+
+/** A sale: one unit, one customer, the money agreed. */
+export interface Booking {
+    id: number;
+    reference: string;
+    status: { value: string; label: string; tone: Tone };
+    bookedOn: string;
+    project: { id: number; name: string } | null;
+    unit: {
+        id: number;
+        reference: string;
+        name: string;
+        unitNumber: string | null;
+        locality: string;
+    } | null;
+    customer: { id: number; name: string; mobile: string } | null;
+    agreementValue: number;
+    discount: number;
+    otherCharges: number;
+    netValue: number;
+    tokenAmount: number | null;
+    assignee: Agent | null;
+    createdAt: string;
+}
+
+export interface BookingDetail extends Booking {
+    leadId: number | null;
+    discountReason: string | null;
+    tokenPaidOn: string | null;
+    tokenMode: { value: string; label: string } | null;
+    tokenReference: string | null;
+    agreementOn: string | null;
+    agreementNumber: string | null;
+    registeredOn: string | null;
+    cancelledOn: string | null;
+    cancellationReason: string | null;
+    refundAmount: number | null;
+    refundedOn: string | null;
+    notes: string | null;
+    creator: Agent | null;
+    updatedAt: string;
+}
+
+export interface BookingActivity {
+    id: number;
+    type: string;
+    title: string;
+    body: string | null;
+    by: string | null;
+    at: string;
+}
+
+export interface BookingOptions {
+    statuses: Option[];
+    modes: Option[];
+}

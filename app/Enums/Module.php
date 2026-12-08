@@ -35,7 +35,7 @@ enum Module: string
             self::FollowUps => 'Follow-up management',
             self::SiteVisits => 'Site visit management',
             self::Agents => 'Agent management',
-            self::Deals => 'Deal management',
+            self::Deals => 'Sales and booking management',
             self::Tasks => 'Task management',
             self::Documents => 'Document management',
             self::Expenses => 'Expense management',
@@ -56,7 +56,7 @@ enum Module: string
             self::FollowUps => 'Schedule follow-ups, record calls and notes, and set reminders.',
             self::SiteVisits => 'Schedule property visits, assign agents and record outcomes.',
             self::Agents => 'Sales agents, teams, assignments and performance.',
-            self::Deals => 'Negotiation, booking, deal stages and closures.',
+            self::Deals => 'Bookings, token payments, agreements, cancellations and refunds.',
             self::Tasks => 'Tasks with deadlines, priorities, owners and completion status.',
             self::Documents => 'Agreements, identity documents and property files.',
             self::Expenses => 'Business expenses and expense categories.',
@@ -69,7 +69,7 @@ enum Module: string
     /** Modules whose screens exist today; the rest show an "on the way" page. */
     public function isBuilt(): bool
     {
-        return in_array($this, [self::Dashboard, self::Leads, self::Customers, self::Properties, self::Inquiries, self::FollowUps, self::Tasks], true);
+        return in_array($this, [self::Dashboard, self::Leads, self::Customers, self::Properties, self::Inquiries, self::FollowUps, self::Tasks, self::Deals], true);
     }
 
     /**

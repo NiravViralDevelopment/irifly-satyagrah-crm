@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\PasswordCodeController;
+use App\Http\Controllers\Bookings\BookingController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\Customers\CustomerActivityController;
 use App\Http\Controllers\Customers\CustomerAssignmentController;
@@ -158,6 +159,14 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::patch('follow-ups/{followUp}', [FollowUpController::class, 'update'])->whereNumber('followUp')->name('followups.update');
             Route::post('follow-ups/{followUp}/done', [FollowUpController::class, 'complete'])->whereNumber('followUp')->name('followups.complete');
             Route::delete('follow-ups/{followUp}', [FollowUpController::class, 'destroy'])->whereNumber('followUp')->name('followups.destroy');
+        });
+
+        Route::middleware('module:deals')->group(function () {
+            Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
+            Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
+            Route::get('bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking')->name('bookings.show');
+            Route::patch('bookings/{booking}', [BookingController::class, 'update'])->whereNumber('booking')->name('bookings.update');
+            Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->whereNumber('booking')->name('bookings.cancel');
         });
 
         Route::middleware('module:tasks')->group(function () {

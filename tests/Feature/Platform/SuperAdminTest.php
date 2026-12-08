@@ -103,7 +103,7 @@ class SuperAdminTest extends TestCase
 
         // The owner can sign straight in and use a Business module.
         $this->actingAs($owner)->get(route('dashboard'))->assertOk();
-        $this->actingAs($owner)->get('/deals')->assertInertia(fn (Assert $page) => $page->component('coming-soon'));
+        $this->actingAs($owner)->get(route('bookings.index'))->assertInertia(fn (Assert $page) => $page->component('bookings/index'));
     }
 
     public function test_group_creation_is_validated(): void
@@ -124,7 +124,7 @@ class SuperAdminTest extends TestCase
         $group = Company::factory()->onPlan('starter')->create();
         $owner = User::factory()->inCompany($group, UserRole::Owner)->create();
 
-        $this->actingAs($owner)->get('/deals')
+        $this->actingAs($owner)->get(route('bookings.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('module-locked')
@@ -146,7 +146,7 @@ class SuperAdminTest extends TestCase
 
         // The test reuses one User object across requests; a real request loads it fresh.
         $owner->refresh();
-        $this->actingAs($owner)->get('/deals')->assertInertia(fn (Assert $page) => $page->component('coming-soon'));
+        $this->actingAs($owner)->get(route('bookings.index'))->assertInertia(fn (Assert $page) => $page->component('bookings/index'));
     }
 
     public function test_module_switches_override_the_plan_for_one_group(): void
@@ -158,7 +158,7 @@ class SuperAdminTest extends TestCase
             'overrides' => ['deals' => 'on', 'inquiries' => 'off', 'leads' => 'plan'],
         ])->assertSessionHasNoErrors();
 
-        $this->actingAs($owner)->get('/deals')->assertInertia(fn (Assert $page) => $page->component('coming-soon'));
+        $this->actingAs($owner)->get(route('bookings.index'))->assertInertia(fn (Assert $page) => $page->component('bookings/index'));
         $this->actingAs($owner)->get(route('inquiries.index'))->assertInertia(fn (Assert $page) => $page->component('module-locked'));
         $this->actingAs($owner)->get(route('leads.index'))->assertInertia(fn (Assert $page) => $page->component('leads/index'));
     }

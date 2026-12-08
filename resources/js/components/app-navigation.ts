@@ -22,6 +22,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as projectsIndex } from '@/routes/projects';
 import { index as subscriptionIndex } from '@/routes/subscription';
+import { index as bookingsIndex } from '@/routes/bookings';
 import { index as tasksIndex } from '@/routes/tasks';
 import { index as customersIndex } from '@/routes/customers';
 import { index as followUpsIndex } from '@/routes/followups';
@@ -95,8 +96,8 @@ export const appNavigation: AppNavGroup[] = [
                 module: 'site_visits',
             },
             {
-                title: 'Deals',
-                href: '/deals',
+                title: 'Bookings',
+                href: bookingsIndex().url,
                 icon: Handshake,
                 module: 'deals',
             },

@@ -20,7 +20,6 @@ class ComingSoonController extends Controller
     public const MAP = [
         'site-visits' => Module::SiteVisits,
         'agents' => Module::Agents,
-        'deals' => Module::Deals,
         'documents' => Module::Documents,
         'expenses' => Module::Expenses,
         'reports' => Module::Reports,
@@ -28,7 +27,7 @@ class ComingSoonController extends Controller
         'branches' => Module::Branches,
     ];
 
-    public const SLUGS = ['site-visits', 'agents', 'deals', 'documents', 'expenses', 'reports', 'roles', 'branches'];
+    public const SLUGS = ['site-visits', 'agents', 'documents', 'expenses', 'reports', 'roles', 'branches'];
 
     public function __invoke(Request $request, string $module): Response|HttpResponse
     {

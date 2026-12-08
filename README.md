@@ -350,3 +350,32 @@ PHPStan (level 7) had 193 errors, almost all pre-existing. Fixed in groups:
 - Assorted type hints: `$meta`, `relate()`, `TaskRequest::deadline()`, `User::$last_login_at`, raw dashboard rows.
 
 Delete `routes/demo.php` if your copy still has it. It refers to a class that no longer exists, and nothing loads it.
+
+## m22 — Sales and bookings (module 9)
+
+The Deals placeholder is now a working module, covering items 38 to 47 of the
+sales list. Everything is additive: no existing table or row changes.
+
+- `bookings` and `booking_activities` (migration `2026_12_08_100000`).
+- A sale ties one unit to one customer, with the agreement value, discount and
+  reason, other charges, and the net value kept in paise.
+- Token payment: amount, date, mode (cash, cheque, UPI, transfer, card, draft,
+  loan) and the cheque or transaction number.
+- Agreement date and number, registry date, and a stage path from Booked to
+  Agreement to Registered.
+- Cancellation with a reason, an optional refund, and the unit freed for sale.
+- One live sale per unit, so two agents cannot sell the same flat. Cancelling
+  releases it.
+- The unit follows the sale: booking marks it Booked against that customer,
+  registering marks it Sold, cancelling marks it Available.
+- Visibility matches leads: managers see every sale in their projects, agents
+  see their own.
+- Sold on the Business plan and up, as Deals already was.
+
+Fixed after the first test run: money was being saved as rupees rather than
+paise (the request now has a `bookingData()` method like listings do), the
+cancel form rejected "1,50,000", and three platform tests still expected
+`/deals` to be a placeholder.
+
+Still to come in this group: the sales dashboard (38), sales targets (48) and
+team performance (49).
