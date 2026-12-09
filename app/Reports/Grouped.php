@@ -15,6 +15,8 @@ final class Grouped
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $query
+     * @param  literal-string  $column
+     * @param  literal-string|null  $sum
      * @return array<int|string, array{n: int, total: int}>
      */
     public static function by(Builder $query, string $column, ?string $sum = null): array
@@ -39,6 +41,8 @@ final class Grouped
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $query
+     * @param  literal-string  $first
+     * @param  literal-string  $second
      * @return array<string, array<string, int>> first => second => count
      */
     public static function pairs(Builder $query, string $first, string $second): array

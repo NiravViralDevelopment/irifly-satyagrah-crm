@@ -124,6 +124,7 @@ final class TeamReport
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $query
+     * @param  literal-string  $column
      * @return array<int, int> person id => count
      */
     private static function count(Builder $query, string $column): array
