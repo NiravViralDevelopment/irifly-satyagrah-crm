@@ -37,6 +37,7 @@ import { index as materialsIndex } from '@/routes/construction/materials';
 import { index as milestonesIndex } from '@/routes/construction/milestones';
 import { index as partiesIndex } from '@/routes/construction/parties';
 import { index as purchasesIndex } from '@/routes/construction/purchases';
+import { index as reportsIndex } from '@/routes/reports';
 import { index as stockIndex } from '@/routes/construction/stock';
 import { index as salesIndex } from '@/routes/sales';
 import { index as tasksIndex } from '@/routes/tasks';
@@ -231,7 +232,7 @@ export const appNavigation: AppNavGroup[] = [
             },
             {
                 title: 'Reports',
-                href: '/reports',
+                href: reportsIndex().url,
                 icon: BarChart3,
                 module: 'reports',
             },

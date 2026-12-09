@@ -57,6 +57,7 @@ use App\Http\Controllers\Properties\PropertyImageController;
 use App\Http\Controllers\Properties\PropertyNameController;
 use App\Http\Controllers\Properties\PropertyNumberController;
 use App\Http\Controllers\Properties\PropertyStatusController;
+use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\Tasks\TaskController;
 use App\Http\Controllers\Team\TeamController;
 use App\Http\Controllers\WelcomeController;
@@ -256,6 +257,13 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::put('projects/{project}/members', [ProjectController::class, 'members'])->whereNumber('project')->name('projects.members');
         Route::post('projects/{project}/units', [ProjectController::class, 'units'])->whereNumber('project')->name('projects.units');
         Route::post('current-project', [ProjectController::class, 'switch'])->name('projects.choose');
+
+        Route::middleware('module:reports')->group(function () {
+            Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+            Route::get('reports/download/{export}', [ReportController::class, 'export'])
+                ->whereIn('export', array_keys(ReportController::EXPORTS))
+                ->name('reports.download');
+        });
 
         // Modules from the product plan whose screens are not built yet.
         Route::get('{module}', ComingSoonController::class)

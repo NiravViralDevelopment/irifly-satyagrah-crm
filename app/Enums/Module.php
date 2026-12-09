@@ -73,7 +73,7 @@ enum Module: string
     public function isBuilt(): bool
     {
         return in_array($this, [self::Dashboard, self::Leads, self::Customers, self::Properties, self::Inquiries, self::FollowUps, self::Tasks, self::Deals,
-            self::Construction], true);
+            self::Construction, self::Reports], true);
     }
 
     /**

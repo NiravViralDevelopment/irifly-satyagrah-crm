@@ -157,7 +157,7 @@ These sample accounts are for your own computer only. On a real server, create p
 The project folder is `C:\Users\anshp\Projects\irifly-real-estate-crm`. Each version can add database tables; your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m26b.zip" -DestinationPath "$HOME\Projects" -Force
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m27.zip" -DestinationPath "$HOME\Projects" -Force
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 npm install
 php artisan migrate
@@ -224,7 +224,7 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m26b.zip" -DestinationPath "$HOME\Projects"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m27.zip" -DestinationPath "$HOME\Projects"
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install
@@ -532,3 +532,39 @@ reads properly there now instead of "deals".
 Placing a purchase order failed on the server: a new order did not carry its
 status when its lines were totalled. It now starts as a draft in code rather than
 relying on the database default.
+
+## m27 — Reports
+
+Six reports at `/reports`, on the **Business and Enterprise** plans (they were
+already in those plans; Starter groups see the upgrade page). Every report
+follows the project switcher and the period picker (this month, last month,
+last 30 days, this quarter, this financial year), and every one downloads as a
+CSV that opens cleanly in Excel: UTF-8, money in rupees with two decimals, and
+any cell starting with `=`, `+`, `-` or `@` made safe so it cannot run as a
+formula.
+
+| Report       | What it shows                                                                                                                                                                                                                                 | Download                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Leads        | New leads, conversions, losses and win rate against the period before; leads by source with how many converted; where the period's leads stand now; why leads were lost                                                                       | Leads by source                              |
+| Sales        | Sales booked and their value against the period before, the average sale, discounts, cancellations and refunds; by project; by sales person; the list of sales                                                                                | Every sale in the period                     |
+| Collections  | Money received, cheques awaiting clearance and bounced payments; received by mode; money owed today and how much falls due in 30 days; overdue money aged 1 to 30, 31 to 60, 61 to 90 and over 90 days; the overdue sales, longest late first | Receipts in the period; all dues today, aged |
+| Inventory    | Units per project by status, with unsold stock and booked or sold units at listed prices. Always as of today                                                                                                                                  | Units by project                             |
+| Team         | Per person: new leads, conversions, open leads, follow-ups done and overdue, tasks done, sales and their value. Agents see only their own row                                                                                                 | The team table                               |
+| Construction | Enterprise, for everyone but agents. Cost of work per project (labour, site expenses and material issued at its average cost), purchase orders placed, progress today, and site expenses by kind                                              | Cost by project                              |
+
+Each report appears only when the plan has the module it reads from: no Sales
+or Collections without sales and bookings, no Inventory without properties.
+
+A few definitions, so the numbers can be explained:
+
+- **Win rate** is leads converted divided by leads converted plus leads lost, in
+  the period.
+- **Leads by source** follows the leads that came in during the period, and
+  where each one stands today.
+- **Overdue** money is what is still owed on instalments whose due date has
+  passed. Payments settle the oldest instalment first. Money owed on a sale with
+  no schedule cannot be aged and is shown separately.
+- **Cost of work** counts material when it is issued to the work. Material
+  bought and still in the store is stock, not cost.
+
+No migration in this release.

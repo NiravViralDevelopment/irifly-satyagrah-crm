@@ -22,12 +22,11 @@ class ComingSoonController extends Controller
         'agents' => Module::Agents,
         'documents' => Module::Documents,
         'expenses' => Module::Expenses,
-        'reports' => Module::Reports,
         'roles' => Module::UsersRoles,
         'branches' => Module::Branches,
     ];
 
-    public const SLUGS = ['site-visits', 'agents', 'documents', 'expenses', 'reports', 'roles', 'branches'];
+    public const SLUGS = ['site-visits', 'agents', 'documents', 'expenses', 'roles', 'branches'];
 
     public function __invoke(Request $request, string $module): Response|HttpResponse
     {
