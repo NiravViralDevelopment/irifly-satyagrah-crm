@@ -64,7 +64,11 @@ class LeadSeeder extends Seeder
                 default => now()->addDays(1 + $i % 6)->setTime(10 + $i % 7, 0),
             };
 
-            $lead = Lead::factory()->forCompany($company)->create([
+            // Built by hand, not with the factory: production installs have
+            // no Faker, and this seeder also fills the live demo group.
+            $lead = new Lead;
+            $lead->forceFill([
+                'company_id' => $company->id,
                 'name' => $name,
                 'mobile' => '+91'.(9_800_000_000 + $i * 7_919_311 % 199_999_999),
                 'email' => $i % 3 === 0 ? null : strtolower(str_replace(' ', '.', $name)).'@example.in',
@@ -83,7 +87,7 @@ class LeadSeeder extends Seeder
                 'lost_reason' => $status === LeadStatus::Lost ? 'Bought a resale flat elsewhere' : null,
                 'created_at' => $created,
                 'updated_at' => $created,
-            ]);
+            ])->save();
 
             $lead->activities()->create(['company_id' => $company->id, 'user_id' => $owner->id, 'type' => ActivityType::Created, 'created_at' => $created]);
 

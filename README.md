@@ -157,7 +157,7 @@ These sample accounts are for your own computer only. On a real server, create p
 The project folder is `C:\Users\anshp\Projects\irifly-real-estate-crm`. Each version can add database tables; your existing data stays. Stop `composer run dev` with Ctrl+C, then:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m27b.zip" -DestinationPath "$HOME\Projects" -Force
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m28.zip" -DestinationPath "$HOME\Projects" -Force
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 npm install
 php artisan migrate
@@ -224,7 +224,7 @@ git --version
 ### 2. Install the project
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m27b.zip" -DestinationPath "$HOME\Projects"
+Expand-Archive -Path "$HOME\Downloads\irifly-real-estate-crm-m28.zip" -DestinationPath "$HOME\Projects"
 Set-Location "$HOME\Projects\irifly-real-estate-crm"
 
 composer install
@@ -574,3 +574,36 @@ No migration in this release.
 Static analysis requires a fixed string in `selectRaw()`. The report helpers'
 column parameters are now typed `literal-string`, which every caller already
 passes. No behaviour changed.
+
+## m28 — Demo data for every section
+
+One command fills a demo group so every screen looks like a CRM in use:
+
+```bash
+php artisan irifly:demo-data demo@irifly.com
+```
+
+It shows what the group has now, asks before changing anything, then fills
+each section that is empty and leaves alone any section that already has data.
+Running it twice adds nothing twice.
+
+| Section                                                | What it adds                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Team                                                   | A sales manager and three agents. Each has a long random password, so none of them can be signed in to                                                                                                                                                                     |
+| Leads                                                  | 60 leads over the last six weeks, every stage from new to converted and lost, with their call and status history                                                                                                                                                           |
+| Customers, properties, inquiries, projects, follow-ups | The same sample sets as the local seeders, with three projects and their units                                                                                                                                                                                             |
+| Tasks                                                  | 14 tasks: some late, several due today, the rest this week, a few done                                                                                                                                                                                                     |
+| Sales and payments                                     | 11 sales across the three projects: on-time buyers, buyers behind by weeks or months, a cheque waiting to clear, a bounced cheque, a sale paid by a home loan and registered, a sale with no schedule yet, and a cancellation with a refund                                |
+| Sales targets                                          | Monthly targets for each person, this month and the two before                                                                                                                                                                                                             |
+| Construction                                           | Contractors and vendors, 16 stages over two sites with progress reports (one running late), six weeks of labour, site expenses, quality checks, a materials catalogue, purchase orders in every state, deliveries, material issued to the work, a return and a stock count |
+
+Every date is relative to the day it runs, so the dashboard, reports and
+overdue lists all look current.
+
+It refuses a group whose name and owner email do not contain "demo", so sample
+records never mix with a real customer's data; `--any-group` overrides that.
+Construction, tasks and reports only show if the group's plan includes them:
+put the demo group on Enterprise in the super admin to show everything.
+
+The lead seeder no longer uses the model factory, because production installs
+have no Faker.
