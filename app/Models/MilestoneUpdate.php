@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $company_id
  * @property int $milestone_id
  * @property CarbonInterface $reported_on
- * @property int $progress  0 to 100, as at that date
+ * @property int $progress 0 to 100, as at that date
  * @property string|null $note
  * @property int|null $created_by
  * @property CarbonInterface $created_at

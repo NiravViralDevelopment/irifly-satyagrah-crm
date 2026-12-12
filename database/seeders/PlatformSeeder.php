@@ -4,13 +4,13 @@ namespace Database\Seeders;
 
 use App\Actions\Platform\CreateGroup;
 use App\Actions\Projects\GenerateUnits;
-use App\Enums\PropertyStatus;
-use App\Models\Property;
 use App\Enums\ProjectStatus;
 use App\Enums\ProjectType;
+use App\Enums\PropertyStatus;
 use App\Models\Company;
 use App\Models\Plan;
 use App\Models\Project;
+use App\Models\Property;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 

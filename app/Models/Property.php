@@ -13,6 +13,7 @@ use App\Enums\PropertyStatus;
 use App\Enums\PropertyType;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\BelongsToProject;
+use Carbon\CarbonInterface;
 use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,7 +22,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Carbon\CarbonInterface;
 
 /**
  * A listing: a property the company is selling, renting out or leasing.
@@ -31,14 +31,14 @@ use Carbon\CarbonInterface;
  * @property int|null $project_id
  * @property string $reference
  * @property string $name
- * @property string|null $unit_number  the unit's number in its project, e.g. 12 or P2324
+ * @property string|null $unit_number the unit's number in its project, e.g. 12 or P2324
  * @property ListingType $listing_type
  * @property PropertyCategory $property_category
  * @property PropertyType $property_type
  * @property PropertyStatus $status
- * @property int $price  paise; per month for rent and lease
+ * @property int $price paise; per month for rent and lease
  * @property bool $price_negotiable
- * @property int|null $deposit  paise
+ * @property int|null $deposit paise
  * @property string|null $area
  * @property AreaUnit $area_unit
  * @property int|null $area_sq_ft

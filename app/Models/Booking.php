@@ -27,12 +27,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $lead_id
  * @property BookingStatus $status
  * @property CarbonInterface $booked_on
- * @property int $agreement_value  paise
- * @property int $discount  paise
+ * @property int $agreement_value paise
+ * @property int $discount paise
  * @property string|null $discount_reason
- * @property int $other_charges  paise
- * @property int $net_value  paise
- * @property int|null $token_amount  paise
+ * @property int $other_charges paise
+ * @property int $net_value paise
+ * @property int|null $token_amount paise
  * @property CarbonInterface|null $token_paid_on
  * @property PaymentMode|null $token_mode
  * @property string|null $token_reference
@@ -41,7 +41,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonInterface|null $registered_on
  * @property CarbonInterface|null $cancelled_on
  * @property string|null $cancellation_reason
- * @property int|null $refund_amount  paise
+ * @property int|null $refund_amount paise
  * @property CarbonInterface|null $refunded_on
  * @property string|null $notes
  * @property int|null $assigned_to

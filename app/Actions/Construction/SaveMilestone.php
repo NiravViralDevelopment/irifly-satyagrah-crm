@@ -86,7 +86,7 @@ final class SaveMilestone
      */
     public function reorder(int $projectId, array $ids, User $by): void
     {
-        DB::transaction(function () use ($projectId, $ids, $by): void {
+        DB::transaction(function () use ($projectId, $ids): void {
             foreach ($ids as $position => $id) {
                 ConstructionMilestone::query()
                     ->where('project_id', $projectId)

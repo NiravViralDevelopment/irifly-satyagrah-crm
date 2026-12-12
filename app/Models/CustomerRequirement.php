@@ -8,9 +8,9 @@ use App\Enums\RequirementIntent;
 use App\Enums\RequirementStatus;
 use App\Enums\RequirementTimeline;
 use App\Models\Concerns\BelongsToCompany;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Carbon\CarbonInterface;
 
 /**
  * Something a customer wants: to buy, rent, sell or rent out a property.
@@ -23,10 +23,10 @@ use Carbon\CarbonInterface;
  * @property PropertyCategory|null $property_category
  * @property PropertyType|null $property_type
  * @property int|null $bedrooms
- * @property int|null $budget_from  paise
- * @property int|null $budget_to  paise
- * @property int|null $area_from  sq ft
- * @property int|null $area_to  sq ft
+ * @property int|null $budget_from paise
+ * @property int|null $budget_to paise
+ * @property int|null $area_from sq ft
+ * @property int|null $area_to sq ft
  * @property string|null $locations
  * @property RequirementTimeline|null $timeline
  * @property bool|null $loan_required

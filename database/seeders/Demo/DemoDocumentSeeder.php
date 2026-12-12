@@ -91,7 +91,7 @@ final class DemoDocumentSeeder
             '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
             '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
             '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-            '<< /Length '.strlen($stream)." >>\nstream\n".$stream."endstream",
+            '<< /Length '.strlen($stream)." >>\nstream\n".$stream.'endstream',
         ];
 
         $pdf = "%PDF-1.4\n";

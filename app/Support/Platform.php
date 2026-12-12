@@ -77,8 +77,6 @@ final class Platform
         return max(0, (int) self::get('grace_days'));
     }
 
-
-
     public static function signupsOpen(): bool
     {
         return self::get('allow_signups') === '1';

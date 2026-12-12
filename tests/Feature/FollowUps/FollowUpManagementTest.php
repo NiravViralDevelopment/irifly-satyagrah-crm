@@ -289,4 +289,3 @@ class FollowUpManagementTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('module-locked'));
     }
 }
-

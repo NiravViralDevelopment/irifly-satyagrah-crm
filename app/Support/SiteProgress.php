@@ -10,7 +10,7 @@ final class SiteProgress
 {
     /**
      * @param  list<array{progress: int, weight: int}>  $milestones
-     * @return int  0 to 100
+     * @return int 0 to 100
      */
     public static function overall(array $milestones): int
     {

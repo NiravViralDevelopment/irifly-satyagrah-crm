@@ -3,6 +3,7 @@
 namespace Tests\Feature\Leads;
 
 use App\Enums\ActivityType;
+use App\Enums\GroupStatus;
 use App\Enums\LeadStatus;
 use App\Enums\UserRole;
 use App\Models\Company;
@@ -320,6 +321,6 @@ class LeadManagementTest extends TestCase
 
         $this->assertNotNull($user->fresh()->company_id);
         $this->assertSame(UserRole::Owner, $user->fresh()->role);
-        $this->assertSame(\App\Enums\GroupStatus::Pending, $user->fresh()->company->status);
+        $this->assertSame(GroupStatus::Pending, $user->fresh()->company->status);
     }
 }

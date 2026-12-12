@@ -19,9 +19,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonInterface $worked_on
  * @property int $skilled
  * @property int $unskilled
- * @property int $skilled_rate  paise a head a day
- * @property int $unskilled_rate  paise a head a day
- * @property int $amount  paise
+ * @property int $skilled_rate paise a head a day
+ * @property int $unskilled_rate paise a head a day
+ * @property int $amount paise
  * @property string|null $notes
  * @property int|null $created_by
  * @property CarbonInterface $created_at

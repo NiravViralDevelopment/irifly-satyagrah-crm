@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $company_id
  * @property int $user_id
- * @property string $month  first day of the month, Y-m-d
- * @property int $target_value  paise
+ * @property string $month first day of the month, Y-m-d
+ * @property int $target_value paise
  * @property int $target_units
  * @property int|null $created_by
  */

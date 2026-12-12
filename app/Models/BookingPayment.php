@@ -16,11 +16,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $company_id
  * @property int $booking_id
- * @property string $reference  receipt number
- * @property int $amount  paise
+ * @property string $reference receipt number
+ * @property int $amount paise
  * @property CarbonInterface $paid_on
  * @property PaymentMode $mode
- * @property string|null $instrument  cheque, UTR or transaction number
+ * @property string|null $instrument cheque, UTR or transaction number
  * @property string|null $bank
  * @property ReceiptStatus $status
  * @property bool $is_token

@@ -43,7 +43,7 @@ final class SavePurchaseOrder
      */
     public function update(PurchaseOrder $order, array $data, User $by): PurchaseOrder
     {
-        return DB::transaction(function () use ($order, $data, $by): PurchaseOrder {
+        return DB::transaction(function () use ($order, $data): PurchaseOrder {
             $this->fill($order, $data);
             $order->save();
 

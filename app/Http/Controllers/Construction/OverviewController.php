@@ -17,7 +17,9 @@ use App\Support\CurrentCompany;
 use App\Support\CurrentProject;
 use App\Support\SiteProgress;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -95,7 +97,7 @@ class OverviewController extends Controller
     /**
      * Progress per project, weighted by each stage's weight.
      *
-     * @param  \Illuminate\Support\Collection<int, ConstructionMilestone>  $milestones
+     * @param  Collection<int, ConstructionMilestone>  $milestones
      * @return list<array<string, mixed>>
      */
     private function projects($milestones, string $today): array
@@ -120,7 +122,7 @@ class OverviewController extends Controller
     }
 
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<SiteExpense>  $expenses
+     * @param  Builder<SiteExpense>  $expenses
      * @return list<array{value: string, label: string, amount: int}>
      */
     private function spendByCategory($expenses): array

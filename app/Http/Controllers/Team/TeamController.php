@@ -38,7 +38,6 @@ class TeamController extends Controller
             ->orderBy('name')
             ->get();
 
-
         return Inertia::render('users/index', [
             'users' => $users->map(fn (User $u): array => [
                 'id' => $u->id,

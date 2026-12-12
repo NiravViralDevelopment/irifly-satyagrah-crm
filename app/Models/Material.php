@@ -22,8 +22,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property MaterialUnit $unit
  * @property MaterialCategory $category
  * @property string|null $hsn
- * @property int $rate  paise per unit
- * @property int $reorder_level  thousandths
+ * @property int $rate paise per unit
+ * @property int $reorder_level thousandths
  * @property string|null $notes
  * @property bool $is_active
  * @property int|null $created_by
