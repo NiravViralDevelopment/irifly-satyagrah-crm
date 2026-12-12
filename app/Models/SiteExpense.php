@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $reference
  * @property SiteExpenseCategory $category
  * @property string $title
- * @property int $amount paise
+ * @property int $amount  paise
  * @property CarbonInterface $spent_on
  * @property PaymentMode|null $paid_mode
  * @property string|null $bill_number

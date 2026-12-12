@@ -24,10 +24,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property PurchaseOrderStatus $status
  * @property CarbonInterface $ordered_on
  * @property CarbonInterface|null $expected_on
- * @property int $items_total paise
- * @property int $tax paise
- * @property int $other_charges paise
- * @property int $total paise
+ * @property int $items_total  paise
+ * @property int $tax  paise
+ * @property int $other_charges  paise
+ * @property int $total  paise
  * @property string|null $delivery_to
  * @property string|null $terms
  * @property string|null $notes

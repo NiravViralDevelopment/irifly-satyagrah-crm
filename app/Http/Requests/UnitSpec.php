@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
 final class UnitSpec
 {
     /**
-     * @return array{unit_type: string, unit_count: int}|null null when no units were asked for
+     * @return array{unit_type: string, unit_count: int}|null  null when no units were asked for
      */
     public static function validate(Request $request, bool $required): ?array
     {

@@ -9,14 +9,12 @@ use App\Enums\InquiryStatus;
 use App\Enums\LeadSource;
 use App\Enums\RequirementIntent;
 use App\Http\Controllers\Controller;
-use App\Http\Presenters\FollowUpPresenter;
 use App\Http\Presenters\InquiryPresenter;
 use App\Http\Presenters\LeadPresenter;
 use App\Http\Presenters\PropertyPresenter;
 use App\Http\Requests\InquiryRequest;
 use App\Models\Inquiry;
 use App\Models\InquiryActivity;
-use App\Support\CurrentProject;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -25,6 +23,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\CurrentProject;
+use App\Http\Presenters\FollowUpPresenter;
 
 /**
  * Inquiry management (module 5).

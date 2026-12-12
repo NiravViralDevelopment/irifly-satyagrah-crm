@@ -27,9 +27,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use Inertia\Inertia;
 use Inertia\Response;
-use InvalidArgumentException;
 
 /**
  * Module 6: every follow-up with leads, customers and inquiries in one place,

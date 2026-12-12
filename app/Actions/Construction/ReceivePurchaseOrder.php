@@ -25,7 +25,7 @@ final class ReceivePurchaseOrder
     /**
      * @param  list<array{item_id: int, quantity: int}>  $lines  what arrived, by order line
      * @param  array<string, mixed>  $details  happened_on, challan, notes
-     * @return int how many materials were taken in
+     * @return int  how many materials were taken in
      */
     public function receive(PurchaseOrder $order, array $lines, array $details, User $by): int
     {

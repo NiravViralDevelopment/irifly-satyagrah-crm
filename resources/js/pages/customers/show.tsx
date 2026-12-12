@@ -10,6 +10,8 @@ import {
     ClipboardList,
     FileUp,
     Link2,
+    MapPin,
+    MapPinCheck,
     Mail,
     MessageCircle,
     MoreHorizontal,
@@ -69,10 +71,14 @@ import type {
     PropertyMatch,
     Requirement,
     SubjectFollowUps,
+    SubjectSiteVisits,
+    RecordDocuments,
     RecordTasks,
 } from '@/types/crm';
 import { SubjectFollowUpsPanel } from '@/components/follow-ups/subject-follow-ups';
 import { RecordTasksPanel } from '@/components/tasks/record-tasks';
+import { RecordDocumentsPanel } from '@/components/documents/record-documents';
+import { SubjectVisitsPanel } from '@/components/site-visits/subject-visits';
 
 type Props = {
     inquiries: Inquiry[];
@@ -88,6 +94,8 @@ type Props = {
     leads: LinkedLead[];
     followUps: SubjectFollowUps;
     tasks: RecordTasks;
+    siteVisits: SubjectSiteVisits;
+    documents: RecordDocuments;
     team: Agent[];
     options: CustomerOptions;
     can: { update: boolean; delete: boolean; assign: boolean };
@@ -110,6 +118,8 @@ const activityIcons: Record<CustomerActivityType, LucideIcon> = {
     follow_up_scheduled: CalendarClock,
     follow_up_done: CalendarCheck,
     property_deal: Building2,
+    site_visit_scheduled: MapPin,
+    site_visit_done: MapPinCheck,
 };
 
 export default function CustomerShow({
@@ -123,6 +133,8 @@ export default function CustomerShow({
     leads,
     followUps,
     tasks,
+    siteVisits,
+    documents,
     team,
     options,
     can,
@@ -544,6 +556,29 @@ export default function CustomerShow({
                             tasks={tasks}
                             team={team}
                             canAssign={can.assign}
+                            canAdd={can.update}
+                        />
+                        <SubjectVisitsPanel
+                            subject={{
+                                kind: 'customer',
+                                id: customer.id,
+                                name: customer.name,
+                                mobile: customer.mobile,
+                                label: `Customer, ${customer.type.label.toLowerCase()}`,
+                            }}
+                            visits={siteVisits}
+                            team={team}
+                            canSchedule={can.update}
+                        />
+                        <RecordDocumentsPanel
+                            record={{
+                                kind: 'customer',
+                                id: customer.id,
+                                name: customer.name,
+                                mobile: customer.mobile,
+                                label: `Customer, ${customer.type.label.toLowerCase()}`,
+                            }}
+                            documents={documents}
                             canAdd={can.update}
                         />
                         {can.assign && (

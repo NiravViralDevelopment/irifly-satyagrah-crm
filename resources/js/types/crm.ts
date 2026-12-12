@@ -72,7 +72,9 @@ export type ActivityType =
     | 'follow_up_done'
     | 'customer_linked'
     | 'inquiry_received'
-    | 'added_from_customer';
+    | 'added_from_customer'
+    | 'site_visit_scheduled'
+    | 'site_visit_done';
 
 export type Activity = {
     id: number;
@@ -297,7 +299,9 @@ export type CustomerActivityType =
     | 'follow_up_done'
     | 'lead_linked'
     | 'inquiry_received'
-    | 'property_deal';
+    | 'property_deal'
+    | 'site_visit_scheduled'
+    | 'site_visit_done';
 
 export type CustomerActivity = Omit<Activity, 'type'> & {
     type: CustomerActivityType;
@@ -913,3 +917,102 @@ export interface MaterialChoice {
     rate: number;
     inHand: number;
 }
+
+/** Someone a site visit, document or follow-up is about; bookings only for documents. */
+export type RecordRef = {
+    kind: 'lead' | 'customer' | 'inquiry' | 'property' | 'booking';
+    id: number;
+    name: string;
+    mobile: string | null;
+    label: string;
+};
+
+export type ToneOption = { value: string; label: string; tone: Tone };
+
+/** A lead or customer coming to see a project or unit (app/Http/Presenters/SiteVisitPresenter.php). */
+export type SiteVisit = {
+    id: number;
+    status: ToneOption;
+    scheduledAt: string;
+    needsUpdate: boolean;
+    visitors: number | null;
+    pickup: boolean;
+    notes: string | null;
+    interest: ToneOption | null;
+    feedback: string | null;
+    cancelReason: string | null;
+    completedAt: string | null;
+    completedBy: string | null;
+    assignee: Agent | null;
+    project: { id: number; name: string } | null;
+    property: { id: number; name: string; reference: string } | null;
+    subject: FollowUpSubject | null;
+};
+
+export type SiteVisitOptions = { interests: ToneOption[] };
+
+export type SubjectSiteVisits = {
+    enabled: boolean;
+    items: SiteVisit[];
+    options: SiteVisitOptions;
+};
+
+/** A file on a record or for the whole group (app/Http/Presenters/DocumentPresenter.php). */
+export type DocumentFile = {
+    id: number;
+    name: string;
+    category: { value: string; label: string; short: string };
+    originalName: string;
+    kind: 'pdf' | 'image' | 'sheet' | 'doc' | 'other';
+    size: number;
+    inline: boolean;
+    expiresOn: string | null;
+    expired: boolean;
+    notes: string | null;
+    uploadedBy: string | null;
+    uploadedById: number | null;
+    createdAt: string;
+    project: { id: number; name: string } | null;
+    record: RecordRef | null;
+    canEdit: boolean;
+};
+
+export type DocumentOptions = {
+    categories: Option[];
+    maxMb: number;
+    accept: string;
+};
+
+export type RecordDocuments = {
+    enabled: boolean;
+    items: DocumentFile[];
+    options: DocumentOptions;
+};
+
+/** Office and sales spending (app/Http/Presenters/ExpensePresenter.php). Amounts in paise. */
+export type Expense = {
+    id: number;
+    reference: string;
+    spentOn: string;
+    category: Option;
+    title: string;
+    paidTo: string | null;
+    amount: number;
+    paidMode: Option | null;
+    billNumber: string | null;
+    notes: string | null;
+    status: ToneOption;
+    reviewNote: string | null;
+    reviewedBy: string | null;
+    reviewedAt: string | null;
+    receipt: { name: string | null } | null;
+    project: { id: number; name: string } | null;
+    createdBy: { id: number; name: string } | null;
+    can: { update: boolean; review: boolean };
+};
+
+export type ExpenseOptions = {
+    categories: Option[];
+    statuses: ToneOption[];
+    modes: Option[];
+};

@@ -6,13 +6,13 @@ use App\Actions\Properties\ImportProperties;
 use App\Http\Controllers\Controller;
 use App\Models\Property;
 use App\Support\CurrentCompany;
-use App\Support\CurrentProject;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\CurrentProject;
 
 /** Export listings to CSV, import listings from CSV, and download the import template. */
 class PropertyCsvController extends Controller

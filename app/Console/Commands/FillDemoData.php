@@ -8,17 +8,23 @@ use App\Models\Booking;
 use App\Models\Company;
 use App\Models\ConstructionMilestone;
 use App\Models\Customer;
+use App\Models\Document;
+use App\Models\Expense;
 use App\Models\FollowUp;
 use App\Models\Inquiry;
 use App\Models\Lead;
 use App\Models\Material;
 use App\Models\Project;
 use App\Models\Property;
+use App\Models\SiteVisit;
 use App\Models\Task;
 use App\Models\User;
 use Database\Seeders\CustomerSeeder;
 use Database\Seeders\Demo\DemoBookingSeeder;
 use Database\Seeders\Demo\DemoConstructionSeeder;
+use Database\Seeders\Demo\DemoDocumentSeeder;
+use Database\Seeders\Demo\DemoExpenseSeeder;
+use Database\Seeders\Demo\DemoSiteVisitSeeder;
 use Database\Seeders\Demo\DemoTargetSeeder;
 use Database\Seeders\Demo\DemoTaskSeeder;
 use Database\Seeders\Demo\DemoTeamSeeder;
@@ -53,7 +59,7 @@ class FillDemoData extends Command
         {--yes : Do not ask for confirmation}';
 
     /** @var string */
-    protected $description = 'Fill a demo group with sample leads, sales, payments, tasks and construction data';
+    protected $description = 'Fill a demo group with sample leads, sales, payments, site visits, documents, expenses, tasks and construction data';
 
     public function handle(): int
     {
@@ -107,7 +113,7 @@ class FillDemoData extends Command
         $this->newLine();
         $this->table(['Section', 'Records now'], $this->counts($company->id));
 
-        $locked = array_filter([Module::Deals, Module::Tasks, Module::Construction, Module::Reports], fn (Module $m): bool => ! $company->hasModule($m));
+        $locked = array_filter([Module::Deals, Module::Tasks, Module::SiteVisits, Module::Documents, Module::Expenses, Module::Construction, Module::Reports], fn (Module $m): bool => ! $company->hasModule($m));
         if ($locked !== []) {
             $this->warn('On this plan these stay locked: '.implode(', ', array_map(fn (Module $m): string => $m->label(), $locked)).'. Move the group to Enterprise in the super admin to show everything.');
         }
@@ -139,6 +145,9 @@ class FillDemoData extends Command
         $this->step('Tasks', app(DemoTaskSeeder::class)->run($company, $owner, $agents));
         $this->step('Sales and payments', app(DemoBookingSeeder::class)->run($company, $owner, $agents), 'sales');
         $this->step('Sales targets', app(DemoTargetSeeder::class)->run($company, $owner, $agents), 'targets');
+        $this->step('Site visits', app(DemoSiteVisitSeeder::class)->run($company, $owner, $agents), 'visits');
+        $this->step('Documents', app(DemoDocumentSeeder::class)->run($company, $owner), 'sample files');
+        $this->step('Expenses', app(DemoExpenseSeeder::class)->run($company, $owner, $agents), 'expenses');
 
         $site = app(DemoConstructionSeeder::class)->run($company, $owner);
         if ($site === []) {
@@ -188,6 +197,9 @@ class FillDemoData extends Command
             ['Follow-ups', self::total(FollowUp::class, $companyId)],
             ['Tasks', self::total(Task::class, $companyId)],
             ['Sales', self::total(Booking::class, $companyId)],
+            ['Site visits', self::total(SiteVisit::class, $companyId)],
+            ['Documents', self::total(Document::class, $companyId)],
+            ['Expenses', self::total(Expense::class, $companyId)],
             ['Construction stages', self::total(ConstructionMilestone::class, $companyId)],
             ['Materials', self::total(Material::class, $companyId)],
         ];

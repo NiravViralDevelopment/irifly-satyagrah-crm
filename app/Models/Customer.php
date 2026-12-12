@@ -9,7 +9,6 @@ use App\Enums\PreferredContact;
 use App\Enums\RequirementStatus;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\BelongsToProject;
-use Carbon\CarbonInterface;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Carbon\CarbonInterface;
 
 /**
  * A buyer, seller, investor, tenant or landlord the business works with.
@@ -26,8 +26,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $project_id
  * @property CustomerType $type
  * @property string $name
- * @property string $mobile E.164
- * @property string|null $alternate_mobile E.164
+ * @property string $mobile  E.164
+ * @property string|null $alternate_mobile  E.164
  * @property string|null $email
  * @property PreferredContact $preferred_contact
  * @property string|null $address

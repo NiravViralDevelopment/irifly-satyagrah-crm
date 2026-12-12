@@ -13,10 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $company_id
  * @property int $purchase_order_id
  * @property int $material_id
- * @property int $quantity thousandths ordered
- * @property int $received thousandths delivered so far
- * @property int $rate paise per unit
- * @property int $amount paise
+ * @property int $quantity  thousandths ordered
+ * @property int $received  thousandths delivered so far
+ * @property int $rate  paise per unit
+ * @property int $amount  paise
  * @property string|null $note
  * @property int $position
  */

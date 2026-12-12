@@ -1,5 +1,5 @@
 import { ArrowUpRight, BellRing, Phone } from 'lucide-react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppWordmark from '@/components/app-wordmark';
 
 /**
  * The right half of the sign-in pages: the Irifly brand, a welcome line and
@@ -31,17 +31,10 @@ export function WelcomePanel({
             )}
 
             <div className="relative flex items-center gap-3.5 p-10">
-                <span className="flex size-12 items-center justify-center rounded-xl bg-white shadow-[0_0_0_4px_rgba(18,196,161,0.22)]">
-                    <AppLogoIcon className="size-9" />
+                <span className="flex items-center rounded-xl bg-white px-3 py-2 shadow-[0_0_0_4px_rgba(18,196,161,0.22)]">
+                    <AppWordmark className="h-12" alt={name} />
                 </span>
-                <span>
-                    <span className="block text-2xl leading-none font-semibold tracking-[-0.025em]">
-                        {name}
-                    </span>
-                    <span className="mt-1 block text-sm text-white/75">
-                        Real estate CRM
-                    </span>
-                </span>
+                <span className="text-sm text-white/75">Real estate CRM</span>
             </div>
 
             {image ? (

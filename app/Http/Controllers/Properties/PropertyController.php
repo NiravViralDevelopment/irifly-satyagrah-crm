@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Properties;
 
+use App\Http\Presenters\DocumentPresenter;
 use App\Actions\Properties\PropertyMatcher;
 use App\Actions\Properties\SaveProperty;
 use App\Actions\Properties\StorePropertyImages;
@@ -13,7 +14,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Presenters\InquiryPresenter;
 use App\Http\Presenters\LeadPresenter;
 use App\Http\Presenters\PropertyPresenter;
-use App\Http\Presenters\TaskPresenter;
 use App\Http\Requests\PropertyRequest;
 use App\Models\Customer;
 use App\Models\Inquiry;
@@ -22,7 +22,6 @@ use App\Models\Property;
 use App\Models\PropertyActivity;
 use App\Models\PropertyImage;
 use App\Models\User;
-use App\Support\CurrentProject;
 use App\Support\IndianInput;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,6 +30,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\CurrentProject;
+use App\Http\Presenters\TaskPresenter;
 
 /**
  * Property management (module 4): listings for sale, rent and lease.
@@ -108,6 +109,7 @@ class PropertyController extends Controller
         return Inertia::render('properties/show', [
             'property' => PropertyPresenter::detail($property),
             'tasks' => TaskPresenter::forRecord($property, $request->user()),
+            'documents' => DocumentPresenter::forRecord($property, $request->user()),
             'images' => $property->images()->get()->map(fn (PropertyImage $i): array => PropertyPresenter::image($i))->all(),
             'activities' => $property->activities()->with('user')->limit(100)->get()
                 ->map(fn (PropertyActivity $a): array => PropertyPresenter::activity($a))->all(),

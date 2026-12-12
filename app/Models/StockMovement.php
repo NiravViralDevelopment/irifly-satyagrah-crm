@@ -19,9 +19,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $project_id
  * @property int $material_id
  * @property StockMovementKind $kind
- * @property int $quantity thousandths, signed: in is positive, out is negative
- * @property int $rate paise per unit
- * @property int $amount paise, signed like the quantity
+ * @property int $quantity  thousandths, signed: in is positive, out is negative
+ * @property int $rate  paise per unit
+ * @property int $amount  paise, signed like the quantity
  * @property CarbonInterface $happened_on
  * @property int|null $purchase_order_id
  * @property int|null $milestone_id

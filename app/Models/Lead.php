@@ -8,7 +8,6 @@ use App\Enums\LeadStatus;
 use App\Enums\PropertyCategory;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\BelongsToProject;
-use Carbon\CarbonInterface;
 use Database\Factories\LeadFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Carbon\CarbonInterface;
 
 /**
  * @property int $id
@@ -24,11 +24,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $customer_id
  * @property int|null $property_id
  * @property string $name
- * @property string $mobile E.164, e.g. +919820041123
+ * @property string $mobile  E.164, e.g. +919820041123
  * @property string|null $email
  * @property string|null $interested_property
- * @property int|null $budget_from paise
- * @property int|null $budget_to paise
+ * @property int|null $budget_from  paise
+ * @property int|null $budget_to  paise
  * @property string|null $preferred_location
  * @property PropertyCategory|null $property_category
  * @property LeadSource $source

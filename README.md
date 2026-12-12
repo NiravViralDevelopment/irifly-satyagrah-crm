@@ -607,3 +607,96 @@ put the demo group on Enterprise in the super admin to show everything.
 
 The lead seeder no longer uses the model factory, because production installs
 have no Faker.
+
+## m29 — Site visits, documents and expenses; agent module removed
+
+Three modules from the plan are now built. "Agent management" is taken off
+the product for now: it no longer appears in the menu, on the pricing table,
+in the plan editor or on the subscription page, and a migration removes it
+from every plan and group switch. Nothing else in the plans changes.
+
+### Site visits (Business and Enterprise)
+
+`/site-visits`: today, upcoming, "to update" (time passed, nothing
+recorded), visited and missed. Schedule a visit for a lead or customer,
+optionally for a particular unit, with the number of people, whether we pick
+them up, and who takes them. Afterwards record "Visited" with how keen they
+were (ready to book, interested, still deciding, not interested) and what they
+said, or mark that they did not come or that it was cancelled.
+
+- Each step goes on the lead's or customer's timeline.
+- A lead that has visited moves to the "Site visit" stage, unless it is
+  already in negotiation, converted or lost.
+- Lead and customer pages have a Site visits panel to schedule from there.
+- Agents see and record their own visits; managers see everyone's.
+
+### Documents (Business and Enterprise)
+
+`/documents`, plus a Documents panel on every lead, customer, listing and
+sale. Upload a PDF, photo, Word, Excel, CSV or text file up to 10 MB, give it a
+kind (agreement, identity proof, receipt, approval, plan and so on) and an
+optional "valid till" date; expired documents are flagged.
+
+- Files are stored on the private disk (`storage/app/private/documents/{group}/`)
+  under random names, never in `public/`. They are opened through the app,
+  which checks the person may see the record first.
+- Agents see files on their own leads, customers and sales, every listing's
+  files and group files. Group-wide files (no record) are added by managers.
+- Removing a document deletes the file from disk.
+- Hosting limit: PHP `upload_max_filesize` and `post_max_size` must be at
+  least 12M for 10 MB files. Check them in hPanel > Advanced > PHP
+  configuration if uploads fail.
+
+### Expenses (Enterprise)
+
+`/expenses`: office, marketing, brokerage, rent, travel and other spending,
+month by month, with the bill attached. Site costs stay in Construction.
+
+- A manager's or owner's expense is approved as it is saved. A sales agent's
+  claim waits for a manager, who approves it or rejects it with a reason; the
+  agent can fix a rejected claim and it goes back for approval.
+- Totals for the month count approved expenses only, compared with the month
+  before, with a breakdown by category.
+- "Download CSV" exports the list as filtered on screen.
+
+### Demo data
+
+`irifly:demo-data` now also adds 15 site visits, sample PDF documents (each
+marked as a sample) and three months of expenses with two claims waiting for
+approval.
+
+### Tests
+
+`tests/Feature/SiteVisits/SiteVisitTest.php`,
+`tests/Feature/Documents/DocumentTest.php`,
+`tests/Feature/Expenses/ExpenseTest.php`, and the demo-data test counts the
+new sections.
+
+## m30 — New logo everywhere, and the unit grid
+
+### Logo
+
+The full Irifly Technologies logo (`public/images/irifly-logo.png`, made
+transparent from the supplied artwork) replaces the bird-plus-name everywhere:
+the menu, the super admin console, sign-in pages, the landing page header,
+hero and footer, and payment receipts. On dark grounds it sits on a white tile
+so the navy lettering stays readable. When the menu is folded to icons, the
+bird alone is shown. Favicons keep the bird.
+
+### Unit grid (`/units`, with Properties)
+
+Every unit of a project on one screen, coloured by status: available (blue),
+booked (amber), sold (green), rented, withdrawn (grey).
+
+- Units are grouped by block, read from the unit number ("B-101", "B101" and
+  "B 101" are block B; "T2/1203" is T2). Numbers without a block are grouped
+  by unit type.
+- Where most units in a block have a floor set, the block is drawn floor by
+  floor, top floor first, like the building.
+- Each tile shows the number, BHK or type, and the price, or the customer for
+  booked and sold units.
+- Click a status to fade the rest; search by unit number or customer name.
+- Click a unit for its details, its sale, a link to the listing, and
+  "Record a sale for this unit", which opens the sale form with the unit
+  already chosen.
+- Choosing a project on the grid also switches the project in the switcher.

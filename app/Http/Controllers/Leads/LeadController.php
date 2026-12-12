@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Leads;
 
+use App\Http\Presenters\DocumentPresenter;
+use App\Http\Presenters\SiteVisitPresenter;
 use App\Actions\Leads\SaveLead;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
@@ -10,14 +12,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Presenters\InquiryPresenter;
 use App\Http\Presenters\LeadPresenter;
 use App\Http\Presenters\PropertyPresenter;
-use App\Http\Presenters\TaskPresenter;
 use App\Http\Requests\LeadRequest;
 use App\Models\Customer;
 use App\Models\Inquiry;
 use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Support\CurrentCompany;
-use App\Support\CurrentProject;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\CurrentProject;
+use App\Http\Presenters\TaskPresenter;
 
 class LeadController extends Controller
 {
@@ -99,6 +101,8 @@ class LeadController extends Controller
         return Inertia::render('leads/show', [
             'lead' => LeadPresenter::detail($lead),
             'tasks' => TaskPresenter::forRecord($lead, $request->user()),
+            'siteVisits' => SiteVisitPresenter::forSubject($lead, $request->user()),
+            'documents' => DocumentPresenter::forRecord($lead, $request->user()),
             'activities' => $activities,
             'inquiries' => $lead->inquiries()->visibleTo($user)->with(['assignee', 'property'])->latest('received_at')->limit(10)->get()
                 ->map(fn (Inquiry $i): array => InquiryPresenter::summary($i))->all(),

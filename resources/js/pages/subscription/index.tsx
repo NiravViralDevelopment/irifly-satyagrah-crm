@@ -46,7 +46,6 @@ const moduleLabels: Record<ModuleValue, string> = {
     inquiries: 'Inquiries',
     follow_ups: 'Follow-ups',
     site_visits: 'Site visits',
-    agents: 'Agents',
     deals: 'Sales and bookings',
     tasks: 'Tasks',
     documents: 'Documents',

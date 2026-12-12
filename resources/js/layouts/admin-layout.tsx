@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import AppWordmark from '@/components/app-wordmark';
 import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
@@ -93,16 +94,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                                 className="hover:bg-transparent"
                             >
                                 <Link href={adminDashboard()} prefetch>
-                                    <span className="flex aspect-square size-8 items-center justify-center rounded-md bg-white">
+                                    <span className="flex items-center rounded-md bg-white px-2 py-1 group-data-[collapsible=icon]:hidden">
+                                        <AppWordmark className="h-7" />
+                                    </span>
+                                    <span className="hidden aspect-square size-8 items-center justify-center rounded-md bg-white group-data-[collapsible=icon]:flex">
                                         <AppLogoIcon className="size-7" />
                                     </span>
-                                    <span className="ml-1 grid flex-1 text-left leading-tight">
-                                        <span className="truncate text-base font-semibold text-white">
-                                            Irifly
-                                        </span>
-                                        <span className="truncate text-xs text-white/70">
-                                            Platform console
-                                        </span>
+                                    <span className="ml-1 truncate text-xs text-white/70 group-data-[collapsible=icon]:hidden">
+                                        Platform console
                                     </span>
                                 </Link>
                             </SidebarMenuButton>

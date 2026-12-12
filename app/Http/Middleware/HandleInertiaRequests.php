@@ -4,8 +4,6 @@ namespace App\Http\Middleware;
 
 use App\Enums\Module;
 use App\Enums\PaymentStatus;
-use App\Http\Controllers\FollowUps\FollowUpController;
-use App\Http\Controllers\Tasks\TaskController;
 use App\Models\DemoRequest;
 use App\Models\Payment;
 use App\Models\Project;
@@ -13,6 +11,8 @@ use App\Support\CurrentProject;
 use App\Support\Platform;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use App\Http\Controllers\FollowUps\FollowUpController;
+use App\Http\Controllers\Tasks\TaskController;
 
 class HandleInertiaRequests extends Middleware
 {

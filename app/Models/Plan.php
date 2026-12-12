@@ -14,10 +14,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $code
  * @property string $name
  * @property string|null $description
- * @property int $monthly_price paise
- * @property int|null $yearly_price paise
+ * @property int $monthly_price  paise
+ * @property int|null $yearly_price  paise
  * @property int $user_limit
- * @property int|null $project_limit null = unlimited
+ * @property int|null $project_limit  null = unlimited
  * @property list<string> $modules
  * @property bool $is_active
  * @property bool $is_public

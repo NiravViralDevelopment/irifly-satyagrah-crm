@@ -3,13 +3,13 @@
 namespace App\Http\Presenters;
 
 use App\Enums\FollowUpOutcome;
-use App\Enums\FollowUpStatus;
 use App\Enums\FollowUpType;
-use App\Enums\Module;
 use App\Models\Customer;
 use App\Models\FollowUp;
 use App\Models\Inquiry;
 use App\Models\Lead;
+use App\Enums\FollowUpStatus;
+use App\Enums\Module;
 use App\Models\User;
 use App\Support\ProjectNames;
 use App\Support\RecordLookup;

@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Printer } from 'lucide-react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppWordmark from '@/components/app-wordmark';
 import { Button } from '@/components/ui/button';
 import { formatDate, formatINR, rupeesInWords } from '@/lib/format';
 import type { ReceiptProps } from '@/types/platform';
@@ -51,9 +51,7 @@ export function Receipt({
                 <article className="mx-auto max-w-3xl rounded-lg border border-line bg-surface p-8 text-ink print:max-w-none print:border-0 print:p-0">
                     <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
                         <div className="flex items-start gap-3">
-                            <span className="flex size-10 items-center justify-center rounded-md border border-line bg-white">
-                                <AppLogoIcon className="size-8" />
-                            </span>
+                            <AppWordmark className="h-12" />
                             <div>
                                 <p className="text-lg font-semibold">
                                     {seller.name}

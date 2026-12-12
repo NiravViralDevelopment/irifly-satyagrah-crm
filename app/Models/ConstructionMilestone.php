@@ -20,8 +20,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property string|null $description
  * @property MilestoneStatus $status
- * @property int $progress 0 to 100
- * @property int $weight share of the project
+ * @property int $progress  0 to 100
+ * @property int $weight  share of the project
  * @property CarbonInterface|null $planned_start
  * @property CarbonInterface|null $planned_end
  * @property CarbonInterface|null $actual_start

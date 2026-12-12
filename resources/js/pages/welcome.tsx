@@ -12,7 +12,7 @@ import {
     ScrollText,
     Smartphone,
 } from 'lucide-react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppWordmark from '@/components/app-wordmark';
 import { DayPlan } from '@/components/landing/day-plan';
 import { DemoForm } from '@/components/landing/demo-form';
 import { Pricing } from '@/components/landing/pricing';
@@ -147,11 +147,8 @@ export default function Welcome({
                             className="flex items-center gap-3"
                             aria-label={`${name}, home`}
                         >
-                            <span className="flex size-10 items-center justify-center rounded-lg bg-white shadow-[0_0_0_3px_rgba(18,196,161,0.25)]">
-                                <AppLogoIcon className="size-8" />
-                            </span>
-                            <span className="text-xl font-semibold tracking-[-0.02em]">
-                                {name}
+                            <span className="flex items-center rounded-lg bg-white px-2.5 py-1.5 shadow-[0_0_0_3px_rgba(18,196,161,0.25)]">
+                                <AppWordmark className="h-9" alt={name} />
                             </span>
                         </Link>
                         <nav
@@ -199,15 +196,15 @@ export default function Welcome({
 
                     <div className="relative mx-auto grid w-full max-w-content items-center gap-10 px-6 pt-6 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:gap-6 lg:px-8 lg:pt-10 lg:pb-20">
                         <div className="max-w-xl">
-                            <div className="flex items-center gap-4 sm:gap-5">
-                                <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-white shadow-[0_0_0_6px_rgba(18,196,161,0.2),0_16px_48px_rgba(18,196,161,0.28)] sm:size-[5.5rem]">
-                                    <AppLogoIcon className="size-12 sm:size-[4.25rem]" />
+                            <div className="flex flex-col items-start gap-3">
+                                <span className="flex items-center rounded-2xl bg-white px-4 py-3 shadow-[0_0_0_6px_rgba(18,196,161,0.2),0_16px_48px_rgba(18,196,161,0.28)]">
+                                    <AppWordmark
+                                        className="h-16 sm:h-20"
+                                        alt={name}
+                                    />
                                 </span>
                                 <div>
-                                    <p className="text-[2.75rem] leading-none font-semibold tracking-[-0.035em] sm:text-[3.75rem]">
-                                        {name}
-                                    </p>
-                                    <p className="mt-2 flex items-center gap-1.5 text-sm text-white/80 sm:text-base">
+                                    <p className="flex items-center gap-1.5 text-sm text-white/80 sm:text-base">
                                         <Building2
                                             className="size-4 shrink-0 text-shoal"
                                             aria-hidden="true"
@@ -583,8 +580,8 @@ export default function Welcome({
                 <footer className="bg-[#031634] text-white/70">
                     <div className="mx-auto flex w-full max-w-content flex-col gap-4 px-6 py-8 text-sm sm:flex-row sm:items-center sm:justify-between lg:px-8">
                         <div className="flex items-center gap-2.5">
-                            <span className="flex size-7 items-center justify-center rounded bg-white">
-                                <AppLogoIcon className="size-5" />
+                            <span className="flex items-center rounded bg-white px-1.5 py-1">
+                                <AppWordmark className="h-6" />
                             </span>
                             <span>
                                 © {new Date().getFullYear()} {contact.business}

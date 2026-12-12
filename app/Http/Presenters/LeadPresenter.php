@@ -132,6 +132,8 @@ final class LeadPresenter
             ActivityType::Assigned => isset($meta['to']) && $meta['to'] ? 'Assigned to '.$meta['to'] : 'Unassigned',
             ActivityType::FollowUpScheduled => 'Follow-up scheduled',
             ActivityType::FollowUpDone => 'Follow-up done',
+            ActivityType::SiteVisitScheduled => 'Site visit scheduled'.(isset($meta['where']) ? ' at '.$meta['where'] : ''),
+            ActivityType::SiteVisitDone => CustomerPresenter::visitTitle($meta),
             ActivityType::AddedFromCustomer => 'Added from Customers',
             ActivityType::InquiryReceived => ($meta['created'] ?? false) ? 'Lead created from inquiry '.($meta['reference'] ?? '') : 'New inquiry '.($meta['reference'] ?? ''),
             ActivityType::CustomerLinked => ($meta['created'] ?? false) ? 'Customer profile created' : 'Linked to customer '.($meta['customer'] ?? ''),

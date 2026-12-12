@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Customers;
 
+use App\Http\Presenters\DocumentPresenter;
+use App\Http\Presenters\SiteVisitPresenter;
 use App\Actions\Customers\SaveCustomer;
 use App\Actions\Properties\PropertyMatcher;
 use App\Enums\CustomerType;
@@ -9,11 +11,9 @@ use App\Enums\LeadSource;
 use App\Enums\RequirementStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\CustomerPresenter;
-use App\Http\Presenters\FollowUpPresenter;
 use App\Http\Presenters\InquiryPresenter;
 use App\Http\Presenters\LeadPresenter;
 use App\Http\Presenters\PropertyPresenter;
-use App\Http\Presenters\TaskPresenter;
 use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
 use App\Models\CustomerActivity;
@@ -29,6 +29,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Http\Presenters\FollowUpPresenter;
+use App\Http\Presenters\TaskPresenter;
 
 /**
  * Customer management (module 3): buyer, seller, investor, tenant and landlord profiles.
@@ -124,6 +126,8 @@ class CustomerController extends Controller
             'customer' => CustomerPresenter::detail($customer),
             'followUps' => FollowUpPresenter::forSubject($customer, $request->user()),
             'tasks' => TaskPresenter::forRecord($customer, $request->user()),
+            'siteVisits' => SiteVisitPresenter::forSubject($customer, $request->user()),
+            'documents' => DocumentPresenter::forRecord($customer, $request->user()),
             'matches' => (object) $matches->all(),
             'properties' => $customer->properties()->with('cover')->latest()->limit(20)->get()
                 ->map(fn (Property $p): array => PropertyPresenter::summary($p))->all(),

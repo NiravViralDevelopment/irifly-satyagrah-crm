@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Bookings;
 
+use App\Http\Presenters\DocumentPresenter;
 use App\Actions\Bookings\SaveBooking;
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
@@ -123,6 +124,7 @@ class BookingController extends Controller
             'units' => self::unitChoices($user, $booking),
             'customers' => self::customerChoices($user),
             'options' => BookingPresenter::options(),
+            'documents' => DocumentPresenter::forRecord($booking, $user),
             'can' => [
                 'update' => $user->can('update', $booking),
                 'cancel' => $user->can('cancel', $booking),

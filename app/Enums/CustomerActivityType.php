@@ -20,4 +20,6 @@ enum CustomerActivityType: string
     case FollowUpScheduled = 'follow_up_scheduled';
     case FollowUpDone = 'follow_up_done';
     case PropertyDeal = 'property_deal';
+    case SiteVisitScheduled = 'site_visit_scheduled';
+    case SiteVisitDone = 'site_visit_done';
 }

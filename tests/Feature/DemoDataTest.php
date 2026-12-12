@@ -7,16 +7,20 @@ use App\Models\Booking;
 use App\Models\BookingPayment;
 use App\Models\Company;
 use App\Models\ConstructionMilestone;
+use App\Models\Document;
+use App\Models\Expense;
 use App\Models\Lead;
 use App\Models\Material;
 use App\Models\PurchaseOrder;
 use App\Models\SalesTarget;
+use App\Models\SiteVisit;
 use App\Models\StockMovement;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -32,6 +36,7 @@ class DemoDataTest extends TestCase
     {
         parent::setUp();
 
+        Storage::fake('local');
         $this->company = Company::factory()->onPlan('enterprise')->create(['name' => 'Irifly Demo', 'timezone' => 'Asia/Kolkata']);
         $this->owner = User::factory()->inCompany($this->company, UserRole::Owner)->create(['email' => 'demo@irifly.com']);
     }
@@ -56,6 +61,9 @@ class DemoDataTest extends TestCase
             'materials' => Material::query()->count(),
             'orders' => PurchaseOrder::query()->count(),
             'stock' => StockMovement::query()->count(),
+            'visits' => SiteVisit::query()->count(),
+            'documents' => Document::query()->count(),
+            'expenses' => Expense::query()->count(),
         ];
     }
 
@@ -74,6 +82,9 @@ class DemoDataTest extends TestCase
         $this->assertSame(10, $first['materials']);
         $this->assertGreaterThanOrEqual(11, $first['orders']);
         $this->assertGreaterThan(20, $first['stock']);
+        $this->assertSame(15, $first['visits']);
+        $this->assertGreaterThanOrEqual(10, $first['documents']);
+        $this->assertSame(18, $first['expenses']);
 
         $this->fill();
         $this->assertSame($first, $this->counts());

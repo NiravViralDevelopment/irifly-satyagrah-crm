@@ -13,7 +13,6 @@ export type ModuleValue =
     | 'inquiries'
     | 'follow_ups'
     | 'site_visits'
-    | 'agents'
     | 'deals'
     | 'tasks'
     | 'documents'

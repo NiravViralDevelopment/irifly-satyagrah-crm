@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $company_id
  * @property int $booking_id
  * @property string $label
- * @property int $amount paise
+ * @property int $amount  paise
  * @property CarbonInterface|null $due_on
  * @property int $position
  */

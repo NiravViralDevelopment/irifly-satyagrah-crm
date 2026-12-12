@@ -2,17 +2,16 @@
 
 namespace App\Models;
 
-use App\Actions\StoreProfileImage;
 use App\Enums\BillingCycle;
 use App\Enums\GroupStatus;
 use App\Enums\Module;
 use App\Support\Subscription;
-use Carbon\CarbonInterface;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Carbon\CarbonInterface;
 
 /**
  * A group: one client of the Irifly platform (a tenant), such as "Bhavya Group".
@@ -43,7 +42,7 @@ class Company extends Model
     /** The group's logo, or null. */
     public function logoUrl(): ?string
     {
-        return StoreProfileImage::url($this->logo_path);
+        return \App\Actions\StoreProfileImage::url($this->logo_path);
     }
 
     /** @use HasFactory<CompanyFactory> */

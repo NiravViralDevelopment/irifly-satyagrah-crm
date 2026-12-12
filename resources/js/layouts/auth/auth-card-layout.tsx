@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppWordmark from '@/components/app-wordmark';
 import {
     Card,
     CardContent,
@@ -27,7 +27,7 @@ export default function AuthCardLayout({
                     className="flex items-center gap-2 self-center font-medium"
                 >
                     <div className="flex h-9 w-9 items-center justify-center">
-                        <AppLogoIcon className="size-10 rounded-md dark:bg-white dark:p-1" />
+                        <AppWordmark className="h-12 rounded-md dark:bg-white dark:px-2 dark:py-1" />
                     </div>
                 </Link>
 

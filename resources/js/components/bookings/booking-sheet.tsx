@@ -15,6 +15,7 @@ export function BookingSheet({
     customers,
     team,
     options,
+    defaultUnitId = '',
 }: {
     open: boolean;
     onClose: () => void;
@@ -23,6 +24,8 @@ export function BookingSheet({
     customers: Option[];
     team: Agent[];
     options: BookingOptions;
+    /** Chosen in advance, as when coming from the unit grid. */
+    defaultUnitId?: string;
 }) {
     const editing = booking !== null;
     const [value, setValue] = useState<number | null>(
@@ -74,7 +77,9 @@ export function BookingSheet({
                                 options={units}
                                 placeholder="Choose a unit…"
                                 defaultValue={
-                                    booking?.unit ? String(booking.unit.id) : ''
+                                    booking?.unit
+                                        ? String(booking.unit.id)
+                                        : defaultUnitId
                                 }
                                 invalid={Boolean(errors.property_id)}
                             />

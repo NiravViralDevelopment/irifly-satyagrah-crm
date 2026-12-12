@@ -1,20 +1,20 @@
-import { usePage } from '@inertiajs/react';
-
 import AppLogoIcon from '@/components/app-logo-icon';
+import AppWordmark from '@/components/app-wordmark';
 
+/**
+ * The logo at the top of the menu: the full logo when the menu is open, the
+ * bird alone when it is folded to icons. On the dark theme it sits on a
+ * white tile so the navy lettering stays readable.
+ */
 export default function AppLogo() {
-    const { name } = usePage().props;
-
     return (
         <>
-            <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-white">
-                <AppLogoIcon className="size-7" />
-            </div>
-            <div className="ml-1 grid flex-1 text-left">
-                <span className="truncate text-base leading-tight font-semibold text-ink">
-                    {name}
-                </span>
-            </div>
+            <span className="flex items-center rounded-md group-data-[collapsible=icon]:hidden dark:bg-white dark:px-2 dark:py-1">
+                <AppWordmark className="h-10" />
+            </span>
+            <span className="hidden aspect-square size-8 items-center justify-center rounded-md bg-white group-data-[collapsible=icon]:flex">
+                <AppLogoIcon className="size-7" alt="Irifly" />
+            </span>
         </>
     );
 }

@@ -4,9 +4,9 @@ namespace App\Models;
 
 use App\Enums\CustomerActivityType;
 use App\Models\Concerns\BelongsToCompany;
-use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Carbon\CarbonInterface;
 
 /**
  * One entry in a customer's timeline. Append-only.

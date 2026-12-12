@@ -172,6 +172,21 @@ final class CustomerPresenter
             CustomerActivityType::FollowUpScheduled => 'Follow-up scheduled',
             CustomerActivityType::FollowUpDone => 'Follow-up done',
             CustomerActivityType::PropertyDeal => trim(($meta['label'] ?? 'Property').' '.($meta['property'] ?? '')),
+            CustomerActivityType::SiteVisitScheduled => 'Site visit scheduled'.(isset($meta['where']) ? ' at '.$meta['where'] : ''),
+            CustomerActivityType::SiteVisitDone => self::visitTitle($meta),
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $meta
+     */
+    public static function visitTitle(array $meta): string
+    {
+        $title = match ($meta['status'] ?? 'done') {
+            'no_show' => 'Did not come for the site visit',
+            default => 'Visited the site',
+        };
+
+        return $title.(isset($meta['where']) ? ' at '.$meta['where'] : '').(isset($meta['interest']) ? ': '.mb_strtolower((string) $meta['interest']) : '');
     }
 }

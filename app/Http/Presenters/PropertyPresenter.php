@@ -16,8 +16,8 @@ use App\Models\Property;
 use App\Models\PropertyActivity;
 use App\Models\PropertyImage;
 use App\Models\User;
-use App\Support\ProjectNames;
 use Illuminate\Support\Facades\Auth;
+use App\Support\ProjectNames;
 
 /**
  * Shapes listings for the React pages (resources/js/types/crm.ts).

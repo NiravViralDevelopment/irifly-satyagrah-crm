@@ -16,4 +16,6 @@ enum ActivityType: string
     case CustomerLinked = 'customer_linked';
     case InquiryReceived = 'inquiry_received';
     case AddedFromCustomer = 'added_from_customer';
+    case SiteVisitScheduled = 'site_visit_scheduled';
+    case SiteVisitDone = 'site_visit_done';
 }

@@ -9,6 +9,7 @@ import {
     SchedulePanel,
 } from '@/components/bookings/payments-panel';
 import { ScheduleSheet } from '@/components/bookings/schedule-sheet';
+import { RecordDocumentsPanel } from '@/components/documents/record-documents';
 import { FormDialog } from '@/components/platform/form-sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +35,7 @@ import type {
     BookingOptions,
     BookingPayment,
     Option,
+    RecordDocuments,
 } from '@/types/crm';
 
 type Props = {
@@ -45,6 +47,7 @@ type Props = {
     units: Option[];
     customers: Option[];
     options: BookingOptions;
+    documents: RecordDocuments;
     can: { update: boolean; cancel: boolean; removePayments: boolean };
 };
 
@@ -57,6 +60,7 @@ export default function BookingShow({
     units,
     customers,
     options,
+    documents,
     can,
 }: Props) {
     const [editing, setEditing] = useState(false);
@@ -307,6 +311,19 @@ export default function BookingShow({
                                 </li>
                             </ul>
                         </Panel>
+
+                        <RecordDocumentsPanel
+                            record={{
+                                kind: 'booking',
+                                id: booking.id,
+                                name:
+                                    booking.customer?.name ?? booking.reference,
+                                mobile: null,
+                                label: `Sale ${booking.reference}`,
+                            }}
+                            documents={documents}
+                            canAdd={can.update}
+                        />
 
                         <Panel title="History">
                             <ul className="divide-y divide-line">

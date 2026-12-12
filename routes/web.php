@@ -1,5 +1,41 @@
 <?php
 
+use App\Http\Controllers\Customers\CustomerActivityController;
+use App\Http\Controllers\Customers\CustomerAssignmentController;
+use App\Http\Controllers\Customers\CustomerBulkController;
+use App\Http\Controllers\Customers\CustomerController;
+use App\Http\Controllers\Customers\CustomerCsvController;
+use App\Http\Controllers\Customers\CustomerRequirementController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FollowUps\FollowUpController;
+use App\Http\Controllers\Tasks\TaskController;
+use App\Http\Controllers\Documents\DocumentController;
+use App\Http\Controllers\Expenses\ExpenseController;
+use App\Http\Controllers\SiteVisits\SiteVisitController;
+use App\Http\Controllers\Inquiries\InquiryActivityController;
+use App\Http\Controllers\Inquiries\InquiryBulkController;
+use App\Http\Controllers\Inquiries\InquiryController;
+use App\Http\Controllers\Inquiries\InquiryCsvController;
+use App\Http\Controllers\Inquiries\InquiryRequirementController;
+use App\Http\Controllers\Inquiries\InquiryStatusController;
+use App\Http\Controllers\Properties\PropertyActivityController;
+use App\Http\Controllers\Properties\PropertyBulkController;
+use App\Http\Controllers\Properties\PropertyController;
+use App\Http\Controllers\Properties\PropertyCsvController;
+use App\Http\Controllers\Properties\PropertyImageController;
+use App\Http\Controllers\Properties\PropertyNameController;
+use App\Http\Controllers\Properties\PropertyNumberController;
+use App\Http\Controllers\Properties\PropertyStatusController;
+use App\Http\Controllers\Properties\UnitGridController;
+use App\Http\Controllers\Leads\LeadActivityController;
+use App\Http\Controllers\Leads\LeadAssignmentController;
+use App\Http\Controllers\Leads\LeadBulkController;
+use App\Http\Controllers\Leads\LeadController;
+use App\Http\Controllers\Leads\LeadConversionController;
+use App\Http\Controllers\Leads\LeadCsvController;
+use App\Http\Controllers\Leads\LeadFollowUpController;
+use App\Http\Controllers\Leads\LeadBoardController;
+use App\Http\Controllers\Leads\LeadStatusController;
 use App\Http\Controllers\Account\ProjectController;
 use App\Http\Controllers\Account\SubscriptionController;
 use App\Http\Controllers\Admin\AdminDashboardController;
@@ -26,41 +62,9 @@ use App\Http\Controllers\Construction\PartyController;
 use App\Http\Controllers\Construction\PurchaseOrderController;
 use App\Http\Controllers\Construction\SiteLogController;
 use App\Http\Controllers\Construction\StockController;
-use App\Http\Controllers\Customers\CustomerActivityController;
-use App\Http\Controllers\Customers\CustomerAssignmentController;
-use App\Http\Controllers\Customers\CustomerBulkController;
-use App\Http\Controllers\Customers\CustomerController;
-use App\Http\Controllers\Customers\CustomerCsvController;
-use App\Http\Controllers\Customers\CustomerRequirementController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FollowUps\FollowUpController;
-use App\Http\Controllers\Inquiries\InquiryActivityController;
-use App\Http\Controllers\Inquiries\InquiryBulkController;
-use App\Http\Controllers\Inquiries\InquiryController;
-use App\Http\Controllers\Inquiries\InquiryCsvController;
-use App\Http\Controllers\Inquiries\InquiryRequirementController;
-use App\Http\Controllers\Inquiries\InquiryStatusController;
-use App\Http\Controllers\Leads\LeadActivityController;
-use App\Http\Controllers\Leads\LeadAssignmentController;
-use App\Http\Controllers\Leads\LeadBoardController;
-use App\Http\Controllers\Leads\LeadBulkController;
-use App\Http\Controllers\Leads\LeadController;
-use App\Http\Controllers\Leads\LeadConversionController;
-use App\Http\Controllers\Leads\LeadCsvController;
-use App\Http\Controllers\Leads\LeadFollowUpController;
-use App\Http\Controllers\Leads\LeadStatusController;
-use App\Http\Controllers\Properties\PropertyActivityController;
-use App\Http\Controllers\Properties\PropertyBulkController;
-use App\Http\Controllers\Properties\PropertyController;
-use App\Http\Controllers\Properties\PropertyCsvController;
-use App\Http\Controllers\Properties\PropertyImageController;
-use App\Http\Controllers\Properties\PropertyNameController;
-use App\Http\Controllers\Properties\PropertyNumberController;
-use App\Http\Controllers\Properties\PropertyStatusController;
 use App\Http\Controllers\Reports\ReportController;
-use App\Http\Controllers\Tasks\TaskController;
-use App\Http\Controllers\Team\TeamController;
 use App\Http\Controllers\WelcomeController;
+use App\Http\Controllers\Team\TeamController;
 use App\Http\Middleware\EnsureUserHasCompany;
 use Illuminate\Support\Facades\Route;
 
@@ -132,6 +136,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
         Route::middleware('module:properties')->group(function () {
             // Property management (module 4).
+            Route::get('units', UnitGridController::class)->name('units.grid');
             Route::get('properties/csv/template', [PropertyCsvController::class, 'template'])->name('properties.csv.template');
             Route::get('properties/csv', [PropertyCsvController::class, 'download'])->name('properties.csv.download');
             Route::post('properties/csv', [PropertyCsvController::class, 'upload'])->name('properties.csv.upload');
@@ -263,6 +268,38 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::get('reports/download/{export}', [ReportController::class, 'export'])
                 ->whereIn('export', array_keys(ReportController::EXPORTS))
                 ->name('reports.download');
+        });
+
+        Route::middleware('module:site_visits')->group(function () {
+            // Site visit management.
+            Route::get('site-visits', [SiteVisitController::class, 'index'])->name('sitevisits.index');
+            Route::get('site-visits/lookup', [SiteVisitController::class, 'lookup'])->name('sitevisits.lookup');
+            Route::get('site-visits/properties', [SiteVisitController::class, 'properties'])->name('sitevisits.properties');
+            Route::post('site-visits', [SiteVisitController::class, 'store'])->name('sitevisits.store');
+            Route::patch('site-visits/{siteVisit}', [SiteVisitController::class, 'update'])->whereNumber('siteVisit')->name('sitevisits.update');
+            Route::post('site-visits/{siteVisit}/done', [SiteVisitController::class, 'complete'])->whereNumber('siteVisit')->name('sitevisits.complete');
+            Route::post('site-visits/{siteVisit}/close', [SiteVisitController::class, 'close'])->whereNumber('siteVisit')->name('sitevisits.close');
+        });
+
+        Route::middleware('module:documents')->group(function () {
+            // Document management.
+            Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
+            Route::get('documents/lookup', [DocumentController::class, 'lookup'])->name('documents.lookup');
+            Route::post('documents', [DocumentController::class, 'store'])->name('documents.store');
+            Route::patch('documents/{document}', [DocumentController::class, 'update'])->whereNumber('document')->name('documents.update');
+            Route::get('documents/{document}/file', [DocumentController::class, 'file'])->whereNumber('document')->name('documents.file');
+            Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->whereNumber('document')->name('documents.destroy');
+        });
+
+        Route::middleware('module:expenses')->group(function () {
+            // Expense management.
+            Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+            Route::get('expenses/export', [ExpenseController::class, 'export'])->name('expenses.download');
+            Route::post('expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+            Route::post('expenses/{expense}', [ExpenseController::class, 'update'])->whereNumber('expense')->name('expenses.update');
+            Route::post('expenses/{expense}/review', [ExpenseController::class, 'review'])->whereNumber('expense')->name('expenses.review');
+            Route::get('expenses/{expense}/receipt', [ExpenseController::class, 'receipt'])->whereNumber('expense')->name('expenses.receipt');
+            Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->whereNumber('expense')->name('expenses.destroy');
         });
 
         // Modules from the product plan whose screens are not built yet.

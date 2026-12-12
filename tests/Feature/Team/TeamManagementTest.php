@@ -3,10 +3,10 @@
 namespace Tests\Feature\Team;
 
 use App\Enums\LeadStatus;
+use App\Models\Plan;
 use App\Enums\UserRole;
 use App\Models\Company;
 use App\Models\Lead;
-use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;

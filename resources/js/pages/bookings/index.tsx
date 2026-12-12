@@ -70,6 +70,19 @@ export default function BookingsIndex({
 }: Props) {
     const [term, setTerm] = useState(filters.q ?? '');
     const [adding, setAdding] = useState(false);
+    const [unitId, setUnitId] = useState('');
+
+    // From the unit grid: /bookings?new=1&unit=12 opens the form with the unit chosen.
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+
+        if (params.get('new') === '1') {
+            const unit = params.get('unit') ?? '';
+            setUnitId(units.some((u) => u.value === unit) ? unit : '');
+            setAdding(true);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const apply = (next: Filters) =>
         router.get(
@@ -334,6 +347,7 @@ export default function BookingsIndex({
                 open={adding}
                 onClose={() => setAdding(false)}
                 units={units}
+                defaultUnitId={unitId}
                 customers={customers}
                 team={team}
                 options={options}

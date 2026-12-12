@@ -6,12 +6,12 @@ use App\Actions\Inquiries\ImportInquiries;
 use App\Http\Controllers\Controller;
 use App\Models\Inquiry;
 use App\Support\CurrentCompany;
-use App\Support\CurrentProject;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\CurrentProject;
 
 /** Export inquiries, import them (for example from a property portal), and download the template. */
 class InquiryCsvController extends Controller

@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Carbon\CarbonInterface;
 
 /**
  * Someone on the landing page asked for a demo. Belongs to no group: only
@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property string $name
- * @property string $mobile E.164, +91XXXXXXXXXX
+ * @property string $mobile  E.164, +91XXXXXXXXXX
  * @property string|null $email
  * @property string|null $business
  * @property string|null $city

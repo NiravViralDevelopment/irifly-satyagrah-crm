@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Actions\Platform\StartGroup;
 use App\Enums\UserRole;
+use App\Actions\Platform\StartGroup;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

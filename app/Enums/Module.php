@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * The 15 modules from the Irifly product plan. A group can use the modules its
+ * The modules from the Irifly product plan. A group can use the modules its
  * plan includes, plus any the super admin switches on for that group.
  */
 enum Module: string
@@ -15,7 +15,6 @@ enum Module: string
     case Inquiries = 'inquiries';
     case FollowUps = 'follow_ups';
     case SiteVisits = 'site_visits';
-    case Agents = 'agents';
     case Deals = 'deals';
     case Tasks = 'tasks';
     case Documents = 'documents';
@@ -35,7 +34,6 @@ enum Module: string
             self::Inquiries => 'Inquiry management',
             self::FollowUps => 'Follow-up management',
             self::SiteVisits => 'Site visit management',
-            self::Agents => 'Agent management',
             self::Deals => 'Sales and booking management',
             self::Tasks => 'Task management',
             self::Documents => 'Document management',
@@ -57,11 +55,10 @@ enum Module: string
             self::Inquiries => 'Property inquiries, customer requirements and inquiry status.',
             self::FollowUps => 'Schedule follow-ups, record calls and notes, and set reminders.',
             self::SiteVisits => 'Schedule property visits, assign agents and record outcomes.',
-            self::Agents => 'Sales agents, teams, assignments and performance.',
             self::Deals => 'Bookings, token payments, agreements, cancellations and refunds.',
             self::Tasks => 'Tasks with deadlines, priorities, owners and completion status.',
             self::Documents => 'Agreements, identity documents and property files.',
-            self::Expenses => 'Business expenses and expense categories.',
+            self::Expenses => 'Office and sales expenses by category, with approvals and receipts.',
             self::Reports => 'Lead performance, sales, revenue and team activity.',
             self::UsersRoles => 'Custom roles and permission levels.',
             self::Branches => 'Several offices or branches under one group.',
@@ -73,7 +70,7 @@ enum Module: string
     public function isBuilt(): bool
     {
         return in_array($this, [self::Dashboard, self::Leads, self::Customers, self::Properties, self::Inquiries, self::FollowUps, self::Tasks, self::Deals,
-            self::Construction, self::Reports], true);
+            self::Construction, self::Reports, self::SiteVisits, self::Documents, self::Expenses], true);
     }
 
     /**

@@ -5,9 +5,9 @@ namespace App\Models;
 use App\Enums\BillingCycle;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
-use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Carbon\CarbonInterface;
 
 /**
  * A subscription payment from a group to Irifly. Not scoped to the signed-in
@@ -21,8 +21,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $plan_name
  * @property BillingCycle $billing_cycle
  * @property int $months
- * @property int $amount paise
- * @property int $total paise, the same as the amount
+ * @property int $amount  paise
+ * @property int $total  paise, the same as the amount
  * @property PaymentMethod $method
  * @property PaymentStatus $status
  * @property string|null $transaction_reference

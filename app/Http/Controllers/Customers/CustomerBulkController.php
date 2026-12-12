@@ -7,12 +7,12 @@ use App\Actions\Customers\SaveCustomer;
 use App\Enums\CustomerType;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
-use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use App\Models\Project;
 use Illuminate\Validation\Rule;
 
 /** Assign, change type, move to a project or delete many customers at once. Managers and above only. */

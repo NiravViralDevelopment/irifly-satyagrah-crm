@@ -21,6 +21,7 @@ export function SubjectPicker({
     typeName = 'subject_type',
     idName = 'subject_id',
     optional = false,
+    inputId = 'fu-subject',
 }: {
     value: FollowUpSubject | null;
     onChange: (subject: FollowUpSubject | null) => void;
@@ -32,6 +33,8 @@ export function SubjectPicker({
     typeName?: string;
     idName?: string;
     optional?: boolean;
+    /** Needed when a form has two pickers. */
+    inputId?: string;
 }) {
     const [q, setQ] = useState('');
     const [results, setResults] = useState<FollowUpSubject[]>([]);
@@ -119,7 +122,7 @@ export function SubjectPicker({
     return (
         <div className="flex flex-col gap-1.5">
             <label
-                htmlFor="fu-subject"
+                htmlFor={inputId}
                 className="text-xs font-medium text-ink-muted"
             >
                 {label}
@@ -137,14 +140,14 @@ export function SubjectPicker({
                     aria-hidden="true"
                 />
                 <Input
-                    id="fu-subject"
+                    id={inputId}
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
                     placeholder={placeholder}
                     autoComplete="off"
                     className="pl-8"
                     aria-invalid={error ? true : undefined}
-                    aria-describedby="fu-subject-help"
+                    aria-describedby={`${inputId}-help`}
                 />
                 {loading && (
                     <Spinner className="absolute top-1/2 right-2.5 -translate-y-1/2" />
@@ -186,7 +189,7 @@ export function SubjectPicker({
                 </ul>
             )}
             <p
-                id="fu-subject-help"
+                id={`${inputId}-help`}
                 className={
                     error || failed
                         ? 'text-xs text-coral-ink'

@@ -6,6 +6,7 @@ import {
     CreditCard,
     FolderKanban,
     KeyRound,
+    LayoutGrid,
     CalendarClock,
     ClipboardList,
     Contact,
@@ -23,7 +24,6 @@ import {
     ShoppingCart,
     TrendingUp,
     Truck,
-    UserCheck,
     Users,
     Wallet,
 } from 'lucide-react';
@@ -46,6 +46,7 @@ import { index as followUpsIndex } from '@/routes/followups';
 import { index as inquiriesIndex } from '@/routes/inquiries';
 import { index as leadsIndex } from '@/routes/leads';
 import { index as propertiesIndex } from '@/routes/properties';
+import { grid as unitGrid } from '@/routes/units';
 import { index as usersIndex } from '@/routes/users';
 import type { ModuleValue } from '@/types/platform';
 
@@ -144,6 +145,12 @@ export const appNavigation: AppNavGroup[] = [
                 module: 'properties',
             },
             {
+                title: 'Unit grid',
+                href: unitGrid().url,
+                icon: LayoutGrid,
+                module: 'properties',
+            },
+            {
                 title: 'Documents',
                 href: '/documents',
                 icon: FileText,
@@ -159,12 +166,6 @@ export const appNavigation: AppNavGroup[] = [
     {
         label: 'Team',
         items: [
-            {
-                title: 'Agents',
-                href: '/agents',
-                icon: UserCheck,
-                module: 'agents',
-            },
             {
                 title: 'Tasks',
                 href: tasksIndex().url,

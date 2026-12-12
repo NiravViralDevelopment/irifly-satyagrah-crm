@@ -60,8 +60,10 @@ import type {
     PropertyDetail,
     PropertyImage,
     PropertyOptions,
+    RecordDocuments,
     RecordTasks,
 } from '@/types/crm';
+import { RecordDocumentsPanel } from '@/components/documents/record-documents';
 import { RecordTasksPanel } from '@/components/tasks/record-tasks';
 
 type Props = {
@@ -72,6 +74,7 @@ type Props = {
     matches: CustomerMatch[];
     leads: Lead[];
     tasks: RecordTasks;
+    documents: RecordDocuments;
     team: Agent[];
     owners: Option[];
     /** Customers who can take this listing. */
@@ -101,6 +104,7 @@ export default function PropertyShow({
     matches,
     leads,
     tasks,
+    documents,
     team,
     owners,
     customers,
@@ -417,6 +421,17 @@ export default function PropertyShow({
                             tasks={tasks}
                             team={team}
                             canAssign={can.assign}
+                            canAdd={can.update}
+                        />
+                        <RecordDocumentsPanel
+                            record={{
+                                kind: 'property',
+                                id: p.id,
+                                name: p.name,
+                                mobile: null,
+                                label: `Listing ${p.reference}`,
+                            }}
+                            documents={documents}
                             canAdd={can.update}
                         />
 

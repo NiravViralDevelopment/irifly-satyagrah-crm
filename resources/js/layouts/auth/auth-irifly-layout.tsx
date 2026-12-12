@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppWordmark from '@/components/app-wordmark';
 import { WelcomePanel } from '@/components/auth/welcome-panel';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
@@ -23,12 +23,7 @@ export default function AuthIriflyLayout({
                     className="flex items-center gap-2.5 self-start"
                     aria-label={`${name}, home`}
                 >
-                    <span className="flex size-9 items-center justify-center rounded-lg border border-line bg-white">
-                        <AppLogoIcon className="size-7" />
-                    </span>
-                    <span className="text-lg font-semibold tracking-[-0.02em] text-ink">
-                        {name}
-                    </span>
+                    <AppWordmark className="h-11" alt={name} />
                 </Link>
 
                 <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 py-12">

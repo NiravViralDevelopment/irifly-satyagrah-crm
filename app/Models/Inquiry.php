@@ -10,7 +10,6 @@ use App\Enums\PropertyType;
 use App\Enums\RequirementIntent;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\BelongsToProject;
-use Carbon\CarbonInterface;
 use Database\Factories\InquiryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Carbon\CarbonInterface;
 
 /**
  * One request from someone: about a listing, or what they are looking for.
@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $project_id
  * @property string $reference
  * @property string $name
- * @property string $mobile E.164
+ * @property string $mobile  E.164
  * @property string|null $email
  * @property LeadSource $channel
  * @property CarbonInterface $received_at
@@ -39,8 +39,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property PropertyCategory|null $property_category
  * @property PropertyType|null $property_type
  * @property int|null $bedrooms
- * @property int|null $budget_from paise
- * @property int|null $budget_to paise
+ * @property int|null $budget_from  paise
+ * @property int|null $budget_to  paise
  * @property string|null $locations
  * @property InquiryStatus $status
  * @property CarbonInterface|null $responded_at

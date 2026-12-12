@@ -7,6 +7,8 @@ import {
     CalendarClock,
     Contact,
     FileUp,
+    MapPin,
+    MapPinCheck,
     UserRoundPlus,
     MessageCircle,
     Pencil,
@@ -64,8 +66,12 @@ import type {
     Inquiry,
     LeadOptions,
     Option,
+    RecordDocuments,
     RecordTasks,
+    SubjectSiteVisits,
 } from '@/types/crm';
+import { RecordDocumentsPanel } from '@/components/documents/record-documents';
+import { SubjectVisitsPanel } from '@/components/site-visits/subject-visits';
 import { RecordTasksPanel } from '@/components/tasks/record-tasks';
 
 type Props = {
@@ -74,6 +80,8 @@ type Props = {
     lead: LeadDetail;
     activities: Activity[];
     tasks: RecordTasks;
+    siteVisits: SubjectSiteVisits;
+    documents: RecordDocuments;
     team: Agent[];
     options: LeadOptions;
     can: {
@@ -96,6 +104,8 @@ const activityIcons: Record<ActivityType, LucideIcon> = {
     assigned: UserRoundCheck,
     follow_up_scheduled: CalendarClock,
     follow_up_done: CalendarCheck,
+    site_visit_scheduled: MapPin,
+    site_visit_done: MapPinCheck,
     customer_linked: Contact,
     inquiry_received: MessageSquareText,
     added_from_customer: Contact,
@@ -108,6 +118,8 @@ export default function LeadShow({
     inquiries,
     activities,
     tasks,
+    siteVisits,
+    documents,
     team,
     options,
     propertyChoices,
@@ -117,6 +129,13 @@ export default function LeadShow({
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [converting, setConverting] = useState(false);
     const canConvert = can.convert && lead.customer === null;
+    const subjectRef = {
+        kind: 'lead' as const,
+        id: lead.id,
+        name: lead.name,
+        mobile: lead.mobile,
+        label: `Lead, ${lead.status.label.toLowerCase()}`,
+    };
 
     const convertToCustomer = () => {
         setConverting(true);
@@ -358,6 +377,17 @@ export default function LeadShow({
                             tasks={tasks}
                             team={team}
                             canAssign={can.assign}
+                            canAdd={can.update}
+                        />
+                        <SubjectVisitsPanel
+                            subject={subjectRef}
+                            visits={siteVisits}
+                            team={team}
+                            canSchedule={can.update}
+                        />
+                        <RecordDocumentsPanel
+                            record={subjectRef}
+                            documents={documents}
                             canAdd={can.update}
                         />
                         {can.assign && <AssignPanel lead={lead} team={team} />}
