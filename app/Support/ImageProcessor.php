@@ -53,7 +53,7 @@ final class ImageProcessor
         } catch (Throwable) {
             return null;
         } finally {
-            ini_set('memory_limit', $previousLimit);
+            self::restoreMemoryLimit($previousLimit);
         }
     }
 
@@ -144,19 +144,39 @@ final class ImageProcessor
     {
         $current = ini_get('memory_limit');
 
-        if ($current === '-1') {
+        if ($current === false || $current === '-1') {
             return;
         }
 
-        $bytes = static fn (string $v): int => (int) $v * match (strtolower(substr($v, -1))) {
+        if (self::bytes($current) < self::bytes($to)) {
+            ini_set('memory_limit', $to);
+        }
+    }
+
+    /**
+     * Put the limit back after a photo. PHP refuses a limit below what the
+     * request already uses, so in that case the raised limit stays until the
+     * request ends rather than failing the upload.
+     */
+    private static function restoreMemoryLimit(string|false $limit): void
+    {
+        if ($limit === false || $limit === '-1' || ini_get('memory_limit') === $limit) {
+            return;
+        }
+
+        if (memory_get_usage(true) < self::bytes($limit)) {
+            @ini_set('memory_limit', $limit);
+        }
+    }
+
+    /** "512M" -> 536870912. */
+    private static function bytes(string $value): int
+    {
+        return (int) $value * match (strtolower(substr($value, -1))) {
             'g' => 1024 ** 3,
             'm' => 1024 ** 2,
             'k' => 1024,
             default => 1,
         };
-
-        if ($bytes($current) < $bytes($to)) {
-            ini_set('memory_limit', $to);
-        }
     }
 }
