@@ -144,7 +144,7 @@ final class ImageProcessor
     {
         $current = ini_get('memory_limit');
 
-        if ($current === false || $current === '-1') {
+        if ($current === '-1') {
             return;
         }
 
