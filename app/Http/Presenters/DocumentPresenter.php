@@ -55,7 +55,7 @@ final class DocumentPresenter
             return [
                 'kind' => 'booking',
                 'id' => $record->id,
-                'name' => $record->customer?->name ?? $record->reference,
+                'name' => $record->customer->name ?? $record->reference,
                 'mobile' => null,
                 'label' => 'Sale '.$record->reference,
             ];

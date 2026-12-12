@@ -50,7 +50,7 @@ final class StoreDocument
         ]);
         $document->forceFill([
             'company_id' => $by->company_id,
-            'project_id' => $record?->project_id ?? CurrentProject::id(),
+            'project_id' => $record->project_id ?? CurrentProject::id(),
             'lead_id' => $record instanceof Lead ? $record->id : null,
             'customer_id' => $record instanceof Customer ? $record->id : null,
             'property_id' => $record instanceof Property ? $record->id : null,

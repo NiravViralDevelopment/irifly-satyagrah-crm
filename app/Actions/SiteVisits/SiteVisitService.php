@@ -47,7 +47,7 @@ final class SiteVisitService
             ]);
             $visit->forceFill([
                 'company_id' => $subject->company_id,
-                'project_id' => $property?->project_id ?? $subject->project_id ?? CurrentProject::id(),
+                'project_id' => $property->project_id ?? $subject->project_id ?? CurrentProject::id(),
                 'lead_id' => $subject instanceof Lead ? $subject->id : null,
                 'customer_id' => $subject instanceof Customer ? $subject->id : null,
                 'property_id' => $property?->id,
@@ -83,7 +83,7 @@ final class SiteVisitService
 
             foreach (['visitors', 'notes'] as $field) {
                 if (array_key_exists($field, $details)) {
-                    $visit->{$field} = $details[$field];
+                    $visit->setAttribute($field, $details[$field]);
                 }
             }
 

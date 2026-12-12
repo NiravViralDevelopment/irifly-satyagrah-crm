@@ -186,7 +186,7 @@ class ExpenseController extends Controller
                 Csv::cell((string) $e->bill_number),
                 ProjectNames::ref($e->project_id)['name'] ?? '',
                 $e->status->label(),
-                $e->creator?->name ?? '',
+                $e->creator->name ?? '',
             ];
         }
 

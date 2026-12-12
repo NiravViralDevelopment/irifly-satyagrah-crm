@@ -63,7 +63,7 @@ final class DemoSiteVisitSeeder
         $added = 0;
 
         foreach (self::VISITS as $i => [$days, $hour, $status, $interest, $visitors, $pickup, $text]) {
-            $lead = $leads->get($i % $leads->count());
+            $lead = $leads[$i % $leads->count()];
             $unit = $units->isEmpty() || $i % 3 === 2 ? null : $units->get($i % $units->count());
             $at = $today->addDays($days)->setTime($hour, 0);
             $closed = $status !== SiteVisitStatus::Scheduled;
@@ -71,8 +71,8 @@ final class DemoSiteVisitSeeder
             $visit = new SiteVisit;
             $visit->forceFill([
                 'company_id' => $company->id,
-                'project_id' => $unit?->project_id ?? $lead?->project_id,
-                'lead_id' => $lead?->id,
+                'project_id' => $unit->project_id ?? $lead->project_id,
+                'lead_id' => $lead->id,
                 'property_id' => $unit?->id,
                 'scheduled_at' => $at->utc(),
                 'status' => $status,

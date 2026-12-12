@@ -105,14 +105,14 @@ class UnitGridController extends Controller
                 'facing' => $p->facing?->label(),
                 'price' => $p->price,
                 'status' => $p->status->value,
-                'customer' => $sale?->customer?->name ?? $p->dealCustomer?->name,
+                'customer' => $sale->customer->name ?? $p->dealCustomer?->name,
                 'sale' => $sale === null ? null : ['id' => $sale->id, 'reference' => $sale->reference],
             ];
         })->all();
 
         usort($rows, fn (array $a, array $b): int => strnatcasecmp((string) $a['number'], (string) $b['number']));
 
-        return array_values($rows);
+        return $rows;
     }
 
     /**
