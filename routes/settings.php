@@ -37,12 +37,3 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/group/logo', [GroupSettingsController::class, 'updateLogo'])->middleware('throttle:20,1')->name('group.logo.update');
     Route::delete('settings/group/logo', [GroupSettingsController::class, 'destroyLogo'])->name('group.logo.destroy');
 });
-
-/* @chisel-passkeys */
-Route::get('.well-known/passkey-endpoints', function () {
-    return response()->json([
-        'enroll' => route('security.edit'),
-        'manage' => route('security.edit'),
-    ]);
-})->name('well-known.passkeys');
-/* @end-chisel-passkeys */

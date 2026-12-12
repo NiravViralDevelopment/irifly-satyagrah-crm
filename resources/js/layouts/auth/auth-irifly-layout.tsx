@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import AppWordmark from '@/components/app-wordmark';
+import { BackLink } from '@/components/auth/back-link';
 import { WelcomePanel } from '@/components/auth/welcome-panel';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
@@ -12,6 +13,7 @@ export default function AuthIriflyLayout({
     children,
     title,
     description,
+    back,
 }: AuthLayoutProps) {
     const { name, loginImage } = usePage().props;
 
@@ -28,6 +30,9 @@ export default function AuthIriflyLayout({
 
                 <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 py-12">
                     <div className="flex flex-col gap-2">
+                        {back && (
+                            <BackLink href={back.href}>{back.label}</BackLink>
+                        )}
                         <h1 className="text-2xl font-semibold tracking-[-0.015em] text-ink">
                             {title}
                         </h1>

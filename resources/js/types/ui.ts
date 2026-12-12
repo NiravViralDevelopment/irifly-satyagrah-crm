@@ -18,4 +18,6 @@ export type AuthLayoutProps = {
     name?: string;
     title?: string;
     description?: string;
+    /** A way back above the heading, such as "Back to log in". */
+    back?: { href: string; label: string };
 };

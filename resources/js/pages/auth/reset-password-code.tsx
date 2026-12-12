@@ -89,3 +89,8 @@ export default function ResetPasswordCode({ email }: { email: string }) {
         </>
     );
 }
+
+ResetPasswordCode.layout = {
+    title: 'Set a new password',
+    back: { href: request().url, label: 'Use a different email' },
+};
