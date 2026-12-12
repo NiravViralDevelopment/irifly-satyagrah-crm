@@ -136,7 +136,7 @@ final class DemoBookingSeeder
 
             if (isset($extra['cancel'])) {
                 $cancelledOn = $bookedOn->addDays($extra['cancel']);
-                $this->bookings->cancel($booking, 'Buyer moved to another city for work.', (int) ($extra['refund'] ?? 0) * 100, $cancelledOn->addDays(5)->toDateString(), $owner);
+                $this->bookings->cancel($booking, 'Buyer moved to another city for work.', $extra['refund'] * 100, $cancelledOn->addDays(5)->toDateString(), $owner);
                 $booking->forceFill(['cancelled_on' => $cancelledOn])->save();
             }
 
