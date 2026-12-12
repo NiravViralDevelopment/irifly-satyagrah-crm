@@ -31,9 +31,7 @@ export function WelcomePanel({
             )}
 
             <div className="relative flex items-center gap-3.5 p-10">
-                <span className="flex items-center rounded-xl bg-white px-3 py-2 shadow-[0_0_0_4px_rgba(18,196,161,0.22)]">
-                    <AppWordmark className="h-12" alt={name} />
-                </span>
+                <AppWordmark className="h-14" alt={name} onDark />
                 <span className="text-sm text-white/75">Real estate CRM</span>
             </div>
 

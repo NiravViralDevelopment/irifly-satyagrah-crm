@@ -27,7 +27,7 @@ export default function AuthCardLayout({
                     className="flex items-center gap-2 self-center font-medium"
                 >
                     <div className="flex h-9 w-9 items-center justify-center">
-                        <AppWordmark className="h-12 rounded-md dark:bg-white dark:px-2 dark:py-1" />
+                        <AppWordmark className="h-12" />
                     </div>
                 </Link>
 

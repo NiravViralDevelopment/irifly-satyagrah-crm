@@ -17,7 +17,7 @@ export default function AuthSimpleLayout({
                             href={home()}
                             className="flex flex-col items-center gap-2 font-medium"
                         >
-                            <div className="mb-1 flex items-center justify-center rounded-md dark:bg-white dark:px-2 dark:py-1">
+                            <div className="mb-1 flex items-center justify-center">
                                 <AppWordmark className="h-12" />
                             </div>
                             <span className="sr-only">{title}</span>

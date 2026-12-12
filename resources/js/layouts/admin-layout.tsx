@@ -94,10 +94,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                                 className="hover:bg-transparent"
                             >
                                 <Link href={adminDashboard()} prefetch>
-                                    <span className="flex items-center rounded-md bg-white px-2 py-1 group-data-[collapsible=icon]:hidden">
-                                        <AppWordmark className="h-7" />
+                                    <span className="flex items-center group-data-[collapsible=icon]:hidden">
+                                        <AppWordmark className="h-8" onDark />
                                     </span>
-                                    <span className="hidden aspect-square size-8 items-center justify-center rounded-md bg-white group-data-[collapsible=icon]:flex">
+                                    <span className="hidden aspect-square size-8 items-center justify-center group-data-[collapsible=icon]:flex">
                                         <AppLogoIcon className="size-7" />
                                     </span>
                                     <span className="ml-1 truncate text-xs text-white/70 group-data-[collapsible=icon]:hidden">

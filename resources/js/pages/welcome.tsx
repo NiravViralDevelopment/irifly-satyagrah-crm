@@ -147,9 +147,7 @@ export default function Welcome({
                             className="flex items-center gap-3"
                             aria-label={`${name}, home`}
                         >
-                            <span className="flex items-center rounded-lg bg-white px-2.5 py-1.5 shadow-[0_0_0_3px_rgba(18,196,161,0.25)]">
-                                <AppWordmark className="h-9" alt={name} />
-                            </span>
+                            <AppWordmark className="h-11" alt={name} onDark />
                         </Link>
                         <nav
                             aria-label="Main"
@@ -197,12 +195,11 @@ export default function Welcome({
                     <div className="relative mx-auto grid w-full max-w-content items-center gap-10 px-6 pt-6 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:gap-6 lg:px-8 lg:pt-10 lg:pb-20">
                         <div className="max-w-xl">
                             <div className="flex flex-col items-start gap-3">
-                                <span className="flex items-center rounded-2xl bg-white px-4 py-3 shadow-[0_0_0_6px_rgba(18,196,161,0.2),0_16px_48px_rgba(18,196,161,0.28)]">
-                                    <AppWordmark
-                                        className="h-16 sm:h-20"
-                                        alt={name}
-                                    />
-                                </span>
+                                <AppWordmark
+                                    className="h-20 sm:h-24"
+                                    alt={name}
+                                    onDark
+                                />
                                 <div>
                                     <p className="flex items-center gap-1.5 text-sm text-white/80 sm:text-base">
                                         <Building2
@@ -580,9 +577,7 @@ export default function Welcome({
                 <footer className="bg-[#031634] text-white/70">
                     <div className="mx-auto flex w-full max-w-content flex-col gap-4 px-6 py-8 text-sm sm:flex-row sm:items-center sm:justify-between lg:px-8">
                         <div className="flex items-center gap-2.5">
-                            <span className="flex items-center rounded bg-white px-1.5 py-1">
-                                <AppWordmark className="h-6" />
-                            </span>
+                            <AppWordmark className="h-8" onDark />
                             <span>
                                 © {new Date().getFullYear()} {contact.business}
                             </span>
