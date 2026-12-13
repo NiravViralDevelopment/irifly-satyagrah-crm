@@ -26,6 +26,8 @@ export type Call = {
     project: { id: number; name: string } | null;
     /** The campaign whose own number the customer rang. */
     campaign: { id: number; name: string } | null;
+    /** A sample call in a demo group, not a real one. */
+    demo: boolean;
     recording: { status: CallStepValue | null; url: string | null };
     transcript: {
         status: CallStepValue | null;

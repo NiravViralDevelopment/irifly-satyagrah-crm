@@ -24,3 +24,7 @@ Schedule::command('irifly:whatsapp-visit-reminders')->dailyAt('18:00')->timezone
 // long-running worker, the minute-by-minute scheduler drains the queue; a real worker
 // (php artisan queue:work) can run instead, and this then finds nothing to do.
 Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
+
+// Demo groups only: sample ad leads now and then through the working day, and each day's sample ad spend.
+Schedule::command('irifly:ads-demo')->hourly()->between('9:00', '21:00')->timezone('Asia/Kolkata');
+Schedule::command('irifly:ads-demo --spend')->dailyAt('23:30')->timezone('Asia/Kolkata');

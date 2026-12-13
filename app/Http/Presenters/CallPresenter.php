@@ -37,6 +37,7 @@ final class CallPresenter
             'project' => ProjectNames::ref($c->project_id),
             // The campaign whose own number the customer rang.
             'campaign' => $c->campaign_id !== null && $c->campaign !== null ? ['id' => $c->campaign->id, 'name' => $c->campaign->name] : null,
+            'demo' => $c->provider === 'demo',
             'recording' => [
                 'status' => $c->recording_status?->value,
                 'url' => $c->hasRecording() ? route('calls.recording', $c->id) : null,

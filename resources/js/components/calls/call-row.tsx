@@ -176,6 +176,9 @@ export function CallRow({
                                 {call.interest.label}
                             </StatusBadge>
                         )}
+                        {call.demo && (
+                            <StatusBadge tone="amber">Demo</StatusBadge>
+                        )}
                         {call.campaign && (
                             <StatusBadge tone="tide">
                                 Via {call.campaign.name}

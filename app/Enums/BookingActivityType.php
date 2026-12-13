@@ -18,4 +18,7 @@ enum BookingActivityType: string
     case PaymentStatusChanged = 'payment_status_changed';
     case PaymentRemoved = 'payment_removed';
     case ScheduleChanged = 'schedule_changed';
+    case SignatureRequested = 'signature_requested';
+    case Signed = 'signed';
+    case SignatureCancelled = 'signature_cancelled';
 }

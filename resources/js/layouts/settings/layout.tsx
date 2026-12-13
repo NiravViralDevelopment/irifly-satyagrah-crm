@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn, toUrl } from '@/lib/utils';
+import { edit as editAdLeads } from '@/routes/ad-leads';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editGroup } from '@/routes/group';
 import { edit as editLeadAssignment } from '@/routes/lead-assignment';
@@ -46,6 +47,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                             href: editLeadAssignment(),
                             icon: null,
                         },
+                        { title: 'Ad leads', href: editAdLeads(), icon: null },
                     ]
                   : []),
               ...(auth.company.modules.includes('telephony')

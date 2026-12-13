@@ -183,6 +183,9 @@ final class BookingPresenter
             BookingActivityType::PaymentStatusChanged => ($meta['reference'] ?? 'Receipt').' marked '.mb_strtolower(ReceiptStatus::tryFrom((string) ($meta['to'] ?? ''))?->label() ?? 'changed'),
             BookingActivityType::PaymentRemoved => ($meta['reference'] ?? 'Receipt').' removed',
             BookingActivityType::ScheduleChanged => 'Payment schedule set: '.((int) ($meta['instalments'] ?? 0)).' instalments',
+            BookingActivityType::SignatureRequested => 'Booking form sent to '.($meta['to'] ?? 'the buyer').' to sign'.(($meta['whatsapp'] ?? false) ? ' on WhatsApp' : ''),
+            BookingActivityType::Signed => 'Booking form signed by '.($meta['name'] ?? 'the buyer'),
+            BookingActivityType::SignatureCancelled => 'Signing link cancelled',
         };
     }
 }

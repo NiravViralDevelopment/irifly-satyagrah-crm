@@ -209,7 +209,8 @@ class CallController extends Controller
         abort_unless($call->hasRecording() && $disk->exists((string) $call->recording_path), 404);
 
         return response()->file($disk->path((string) $call->recording_path), [
-            'Content-Type' => 'audio/mpeg',
+            // Exotel sends MP3; demo recordings are WAV.
+            'Content-Type' => str_ends_with((string) $call->recording_path, '.wav') ? 'audio/wav' : 'audio/mpeg',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
         ]);

@@ -73,6 +73,7 @@ final class RecordEnquiry
             $s === '' => LeadSource::Website,
             str_contains($s, 'facebook') || in_array($s, ['fb', 'meta'], true) => LeadSource::Facebook,
             str_contains($s, 'instagram') || $s === 'ig' => LeadSource::Instagram,
+            str_contains($s, 'google') || $s === 'adwords' => LeadSource::GoogleAds,
             str_contains($s, 'whatsapp') || $s === 'wa' => LeadSource::WhatsApp,
             str_contains($s, '99acres') || str_contains($s, 'magicbricks') || str_contains($s, 'housing') || str_contains($s, 'nobroker') || str_contains($s, 'squareyards') => LeadSource::PropertyPortal,
             str_contains($s, 'mail') || $s === 'newsletter' => LeadSource::Email,

@@ -12,10 +12,14 @@ use App\Http\Controllers\Admin\GroupPeopleController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Ads\AdLeadSettingsController;
+use App\Http\Controllers\Ads\GoogleAdsWebhookController;
 use App\Http\Controllers\Auth\PasswordCodeController;
 use App\Http\Controllers\Bookings\BookingController;
 use App\Http\Controllers\Bookings\BookingFormController;
 use App\Http\Controllers\Bookings\BookingPaymentController;
+use App\Http\Controllers\Bookings\BookingSignatureController;
+use App\Http\Controllers\Bookings\PublicSignatureController;
 use App\Http\Controllers\Bookings\SalesOverviewController;
 use App\Http\Controllers\Bookings\SalesTargetController;
 use App\Http\Controllers\Campaigns\CampaignController;
@@ -103,6 +107,14 @@ Route::get('prices/{token}/brochures/{document}', [PublicPriceListController::cl
 Route::get('enquire/{company}', [EnquiryController::class, 'show'])->where('company', '[A-Za-z0-9-]+')->middleware('throttle:60,1')->name('enquiry.show');
 Route::post('enquire/{company}', [EnquiryController::class, 'store'])->where('company', '[A-Za-z0-9-]+')->middleware('throttle:6,1')->name('enquiry.store');
 
+// The buyer's page for signing a booking form on screen; the token in the link is the key.
+Route::get('sign/{token}', [PublicSignatureController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:60,1')->name('signatures.show');
+Route::post('sign/{token}', [PublicSignatureController::class, 'store'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:10,1')->name('signatures.store');
+Route::get('sign/{token}/pdf', [PublicSignatureController::class, 'pdf'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:20,1')->name('signatures.pdf');
+
+// Google Ads lead form webhook; the key in the body identifies the group.
+Route::post('webhooks/google-ads', GoogleAdsWebhookController::class)->middleware('throttle:120,1')->name('ads.webhooks.google');
+
 /*
 | Cloud telephony webhooks. No sign-in: the secret token in the URL identifies the group.
 | Exempt from CSRF in bootstrap/app.php.
@@ -159,6 +171,10 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::post('leads/{lead}/suggestion', LeadSuggestionController::class)->whereNumber('lead')->middleware('throttle:20,1')->name('leads.suggestion');
             Route::get('leaderboard', LeaderboardController::class)->name('leaderboard');
             Route::resource('campaigns', CampaignController::class)->only(['index', 'store', 'update', 'destroy'])->where(['campaign' => '[0-9]+']);
+            Route::get('settings/ad-leads', [AdLeadSettingsController::class, 'edit'])->name('ad-leads.edit');
+            Route::put('settings/ad-leads/{platform}', [AdLeadSettingsController::class, 'update'])->where('platform', 'google_ads|meta')->name('ad-leads.update');
+            Route::post('settings/ad-leads/google_ads/key', [AdLeadSettingsController::class, 'newKey'])->name('ad-leads.key');
+            Route::post('settings/ad-leads/{platform}/demo-lead', [AdLeadSettingsController::class, 'demoLead'])->where('platform', 'google_ads|meta')->middleware('throttle:20,1')->name('ad-leads.demo-lead');
             Route::get('settings/lead-assignment', [LeadAssignmentSettingsController::class, 'edit'])->name('lead-assignment.edit');
             Route::put('settings/lead-assignment', [LeadAssignmentSettingsController::class, 'update'])->name('lead-assignment.update');
             Route::post('leads/{lead}/activities', LeadActivityController::class)->whereNumber('lead')->name('leads.activities.store');
@@ -282,6 +298,9 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
             Route::get('bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking')->name('bookings.show');
             Route::get('bookings/{booking}/form', BookingFormController::class)->whereNumber('booking')->name('bookings.form');
+            Route::post('bookings/{booking}/signature', [BookingSignatureController::class, 'store'])->whereNumber('booking')->middleware('throttle:20,1')->name('bookings.signature.store');
+            Route::delete('bookings/{booking}/signature', [BookingSignatureController::class, 'destroy'])->whereNumber('booking')->name('bookings.signature.destroy');
+            Route::get('bookings/{booking}/signature/pdf', [BookingSignatureController::class, 'pdf'])->whereNumber('booking')->name('bookings.signature.pdf');
             Route::patch('bookings/{booking}', [BookingController::class, 'update'])->whereNumber('booking')->name('bookings.update');
             Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->whereNumber('booking')->name('bookings.cancel');
             Route::post('bookings/{booking}/payments', [BookingPaymentController::class, 'store'])->whereNumber('booking')->name('bookings.payments.store');

@@ -20,7 +20,9 @@ use App\Models\SiteVisit;
 use App\Models\Task;
 use App\Models\User;
 use Database\Seeders\CustomerSeeder;
+use Database\Seeders\Demo\DemoAdsSeeder;
 use Database\Seeders\Demo\DemoBookingSeeder;
+use Database\Seeders\Demo\DemoCallSeeder;
 use Database\Seeders\Demo\DemoConstructionSeeder;
 use Database\Seeders\Demo\DemoDocumentSeeder;
 use Database\Seeders\Demo\DemoExpenseSeeder;
@@ -154,6 +156,8 @@ class FillDemoData extends Command
         $this->step('Expenses', app(DemoExpenseSeeder::class)->run($company, $owner, $agents), 'expenses');
 
         $this->step('WhatsApp', app(DemoWhatsAppSeeder::class)->run($company, $owner, $agents), 'demo messages');
+        $this->step('Ad leads', app(DemoAdsSeeder::class)->run($company, $owner), 'demo leads from ads');
+        $this->step('Calls', app(DemoCallSeeder::class)->run($company, $owner, $agents), 'demo calls');
 
         $site = app(DemoConstructionSeeder::class)->run($company, $owner);
         if ($site === []) {

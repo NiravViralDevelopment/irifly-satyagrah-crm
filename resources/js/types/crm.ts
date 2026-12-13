@@ -122,6 +122,7 @@ export type ActivityType =
     | 'visit_feedback'
     | 'merged'
     | 'web_enquiry'
+    | 'ad_lead'
     | 'shared'
     | 'whatsapp';
 
@@ -166,6 +167,12 @@ export type Campaign = {
     notes: string | null;
     /** The campaign's own ExoPhone, +91 form, for call tracking. */
     phoneNumber: string | null;
+    /** The ad platform that runs it, whose lead forms come in on their own. */
+    adPlatform: Option | null;
+    /** The campaign's ID in the ad platform. */
+    adCampaignId: string | null;
+    /** Spend arrives day by day from the ad platform, so it is not typed in. */
+    spendSynced: boolean;
     link: string;
     leads: number;
     hot: number;

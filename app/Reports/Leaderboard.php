@@ -34,7 +34,7 @@ final class Leaderboard
     ];
 
     /** Timeline entries that are not someone working the lead. */
-    private const NOT_WORK = [ActivityType::Created, ActivityType::Imported, ActivityType::Assigned, ActivityType::WebEnquiry, ActivityType::Merged];
+    private const NOT_WORK = [ActivityType::Created, ActivityType::Imported, ActivityType::Assigned, ActivityType::WebEnquiry, ActivityType::AdLead, ActivityType::Merged];
 
     /**
      * @return list<string> the measures this group's plan has

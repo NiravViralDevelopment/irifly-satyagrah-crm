@@ -25,4 +25,5 @@ enum ActivityType: string
     case WebEnquiry = 'web_enquiry';
     case Shared = 'shared';
     case WhatsApp = 'whatsapp';
+    case AdLead = 'ad_lead';
 }

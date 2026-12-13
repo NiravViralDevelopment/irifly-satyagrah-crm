@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\AdLead;
 use App\Models\Booking;
 use App\Models\BookingPayment;
+use App\Models\Call;
+use App\Models\CampaignSpend;
 use App\Models\Company;
 use App\Models\ConstructionMilestone;
 use App\Models\Document;
@@ -67,6 +70,9 @@ class DemoDataTest extends TestCase
             'documents' => Document::query()->count(),
             'expenses' => Expense::query()->count(),
             'whatsapp' => WhatsAppMessage::query()->count(),
+            'adLeads' => AdLead::query()->count(),
+            'calls' => Call::query()->count(),
+            'spendDays' => CampaignSpend::query()->count(),
         ];
     }
 
@@ -92,6 +98,19 @@ class DemoDataTest extends TestCase
         $this->assertTrue(WhatsAppMessage::query()->where('is_demo', false)->doesntExist(), 'Every sample WhatsApp message is marked as demo.');
         $this->assertTrue($this->company->refresh()->is_demo);
         $this->assertTrue(WhatsAppSetting::forCompany($this->company->id)->isReady());
+        $this->assertSame(24, $first['adLeads']);
+        $this->assertSame(90, $first['spendDays'], 'Thirty days of spend on each of the three ad campaigns.');
+        $this->assertTrue(AdLead::query()->where('is_demo', false)->doesntExist(), 'Every sample ad lead is marked as demo.');
+        $this->assertSame(20, $first['calls']);
+        $this->assertTrue(Call::query()->where('provider', '!=', 'demo')->doesntExist(), 'Every sample call is marked as demo.');
+        $recorded = Call::query()->whereNotNull('recording_path')->get();
+        $this->assertCount(6, $recorded);
+        foreach ($recorded as $call) {
+            $this->assertTrue($call->hasRecording());
+            $this->assertNotNull($call->summary);
+            Storage::disk('local')->assertExists((string) $call->recording_path);
+        }
+        $this->assertSame(6, Call::query()->whereNotNull('campaign_id')->where('direction', 'inbound')->count(), 'Incoming calls came in on the ad campaigns\' own numbers.');
 
         $this->fill();
         $this->assertSame($first, $this->counts());
@@ -106,7 +125,7 @@ class DemoDataTest extends TestCase
             'dashboard', 'leads.index', 'customers.index', 'properties.index', 'inquiries.index', 'projects.index',
             'followups.index', 'tasks.index', 'bookings.index', 'sales.index',
             'construction.index', 'construction.milestones.index', 'construction.log.index', 'construction.parties.index',
-            'construction.materials.index', 'construction.stock.index', 'construction.purchases.index', 'whatsapp.index', 'whatsapp.settings.edit',
+            'construction.materials.index', 'construction.stock.index', 'construction.purchases.index', 'whatsapp.index', 'whatsapp.settings.edit', 'ad-leads.edit', 'campaigns.index', 'calls.index',
         ] as $route) {
             $this->get(route($route))->assertOk();
         }

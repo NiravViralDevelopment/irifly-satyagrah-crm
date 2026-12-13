@@ -6,6 +6,7 @@ use App\Actions\Bookings\SaveBooking;
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\BookingPresenter;
+use App\Http\Presenters\BookingSignaturePresenter;
 use App\Http\Presenters\DocumentPresenter;
 use App\Http\Presenters\LeadPresenter;
 use App\Http\Requests\BookingRequest;
@@ -14,6 +15,7 @@ use App\Models\BookingInstallment;
 use App\Models\Customer;
 use App\Models\Property;
 use App\Models\User;
+use App\Models\WhatsAppSetting;
 use App\Support\BookingLedger;
 use App\Support\CurrentCompany;
 use App\Support\CurrentProject;
@@ -125,6 +127,8 @@ class BookingController extends Controller
             'customers' => self::customerChoices($user),
             'options' => BookingPresenter::options(),
             'documents' => DocumentPresenter::forRecord($booking, $user),
+            'signature' => BookingSignaturePresenter::forBooking($booking),
+            'whatsappReady' => WhatsAppSetting::forCompany((int) $booking->company_id)->isReady(),
             'can' => [
                 'update' => $user->can('update', $booking),
                 'cancel' => $user->can('cancel', $booking),

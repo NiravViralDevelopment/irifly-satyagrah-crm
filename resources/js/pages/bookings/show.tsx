@@ -9,6 +9,8 @@ import {
     SchedulePanel,
 } from '@/components/bookings/payments-panel';
 import { ScheduleSheet } from '@/components/bookings/schedule-sheet';
+import { SignaturePanel } from '@/components/bookings/signature-panel';
+import type { BookingSignatureInfo } from '@/components/bookings/signature-panel';
 import { RecordDocumentsPanel } from '@/components/documents/record-documents';
 import { FormDialog } from '@/components/platform/form-sheet';
 import { Button } from '@/components/ui/button';
@@ -51,6 +53,8 @@ type Props = {
     customers: Option[];
     options: BookingOptions;
     documents: RecordDocuments;
+    signature: BookingSignatureInfo | null;
+    whatsappReady: boolean;
     can: { update: boolean; cancel: boolean; removePayments: boolean };
 };
 
@@ -64,6 +68,8 @@ export default function BookingShow({
     customers,
     options,
     documents,
+    signature,
+    whatsappReady,
     can,
 }: Props) {
     const [editing, setEditing] = useState(false);
@@ -320,6 +326,18 @@ export default function BookingShow({
                                 </li>
                             </ul>
                         </Panel>
+
+                        <SignaturePanel
+                            bookingId={booking.id}
+                            signature={signature}
+                            canSend={
+                                can.update &&
+                                !cancelled &&
+                                booking.customer !== null
+                            }
+                            whatsappReady={whatsappReady}
+                            buyerMobile={booking.customer?.mobile ?? null}
+                        />
 
                         <RecordDocumentsPanel
                             record={{

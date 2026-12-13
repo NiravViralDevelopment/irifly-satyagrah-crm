@@ -4,6 +4,7 @@ namespace App\Http\Presenters;
 
 use App\Actions\Leads\RateLead;
 use App\Enums\ActivityType;
+use App\Enums\AdPlatform;
 use App\Enums\LeadRating;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
@@ -172,6 +173,20 @@ final class LeadPresenter
         };
     }
 
+    /**
+     * "Lead created from a Google Ads lead form (Diwali search)", with "(demo)" for sample leads.
+     *
+     * @param  array<string, mixed>  $meta
+     */
+    private static function adLeadTitle(array $meta): string
+    {
+        $form = AdPlatform::tryFrom((string) ($meta['platform'] ?? ''))?->formLabel() ?? 'an ad lead form';
+        $title = ($meta['repeat'] ?? false) ? 'Enquired again through '.$form : 'Lead created from '.$form;
+        $extra = array_filter([isset($meta['campaign']) ? (string) $meta['campaign'] : null, ($meta['demo'] ?? false) ? 'demo' : null]);
+
+        return $title.($extra === [] ? '' : ' ('.implode(', ', $extra).')');
+    }
+
     private static function activityTitle(LeadActivity $a): string
     {
         $meta = $a->meta ?? [];
@@ -191,6 +206,7 @@ final class LeadPresenter
             ActivityType::WebEnquiry => ($meta['repeat'] ?? false)
                 ? 'Enquired again through the website form'.(isset($meta['campaign']) ? ' ('.$meta['campaign'].')' : '')
                 : 'Lead created from the website form'.(isset($meta['campaign']) ? ' ('.$meta['campaign'].')' : ''),
+            ActivityType::AdLead => self::adLeadTitle($meta),
             ActivityType::StatusChanged => 'Moved to '.(LeadStatus::tryFrom($meta['to'] ?? '')?->label() ?? 'a new status'),
             ActivityType::Assigned => isset($meta['to']) && $meta['to'] ? 'Assigned to '.$meta['to'].(($meta['auto'] ?? false) ? ' automatically' : '') : 'Unassigned',
             ActivityType::FollowUpScheduled => 'Follow-up scheduled',

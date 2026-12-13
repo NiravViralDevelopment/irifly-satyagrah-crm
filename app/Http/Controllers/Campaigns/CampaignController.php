@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Campaigns;
 
 use App\Actions\Campaigns\CampaignStats;
+use App\Enums\AdPlatform;
 use App\Enums\LeadSource;
 use App\Enums\Module;
 use App\Http\Controllers\Controller;
@@ -53,6 +54,9 @@ class CampaignController extends Controller
                 'isActive' => $c->is_active,
                 'notes' => $c->notes,
                 'phoneNumber' => $c->phone_number,
+                'adPlatform' => $c->ad_platform ? ['value' => $c->ad_platform->value, 'label' => $c->ad_platform->label()] : null,
+                'adCampaignId' => $c->ad_campaign_id,
+                'spendSynced' => $c->spend_synced_at !== null,
                 'link' => $base.'?c='.$c->code,
                 ...$s,
                 ...CampaignStats::ratios($c->spend, $s),
@@ -71,6 +75,8 @@ class CampaignController extends Controller
             'totals' => $totals + CampaignStats::ratios($totals['spend'], $totals),
             'formLink' => $base,
             'sources' => LeadSource::options(),
+            'adPlatforms' => AdPlatform::options(),
+            'canConnectAds' => $user->canManageTeam(),
             // Tracking numbers only mean something when calls go through the CRM.
             'telephony' => $user->company->hasModule(Module::Telephony),
             'projects' => Project::query()->when($user->restrictedProjectIds() !== null, fn ($q) => $q->whereIn('id', $user->restrictedProjectIds() ?? []))

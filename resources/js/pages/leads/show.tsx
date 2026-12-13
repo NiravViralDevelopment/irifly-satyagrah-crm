@@ -10,6 +10,7 @@ import {
     Flame,
     GitMerge,
     Globe,
+    Megaphone,
     Send,
     Star,
     MapPin,
@@ -132,6 +133,7 @@ const activityIcons: Record<ActivityType, LucideIcon> = {
     visit_feedback: Star,
     merged: GitMerge,
     web_enquiry: Globe,
+    ad_lead: Megaphone,
     shared: Send,
     whatsapp: MessageCircle,
 };

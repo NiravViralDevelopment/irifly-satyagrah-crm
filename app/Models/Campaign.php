@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AdPlatform;
 use App\Enums\LeadSource;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\BelongsToProject;
@@ -19,10 +20,13 @@ use Illuminate\Support\Str;
  * @property string $name
  * @property string $code lower-case letters, digits and hyphens
  * @property LeadSource $source
+ * @property AdPlatform|null $ad_platform
+ * @property string|null $ad_campaign_id the campaign's ID in the ad platform
  * @property string|null $phone_number a company number (ExoPhone) used only in this campaign's ads, +91 form
  * @property CarbonInterface|null $starts_on
  * @property CarbonInterface|null $ends_on
  * @property int $spend paise
+ * @property CarbonInterface|null $spend_synced_at set once spend comes in day by day from the ad platform
  * @property bool $is_active
  * @property string|null $notes
  * @property int|null $created_by
@@ -45,6 +49,8 @@ class Campaign extends Model
             'company_id' => 'integer',
             'project_id' => 'integer',
             'source' => LeadSource::class,
+            'ad_platform' => AdPlatform::class,
+            'spend_synced_at' => 'datetime',
             'starts_on' => 'date',
             'ends_on' => 'date',
             'spend' => 'integer',
@@ -67,6 +73,30 @@ class Campaign extends Model
     public function calls(): HasMany
     {
         return $this->hasMany(Call::class);
+    }
+
+    /**
+     * @return HasMany<CampaignSpend, $this>
+     */
+    public function spends(): HasMany
+    {
+        return $this->hasMany(CampaignSpend::class);
+    }
+
+    /** The campaign an ad platform's lead or spend belongs to, by the platform's campaign ID. Works without a signed-in user. */
+    public static function forAd(int $companyId, AdPlatform $platform, ?string $adCampaignId): ?self
+    {
+        if ($adCampaignId === null || trim($adCampaignId) === '') {
+            return null;
+        }
+
+        return self::query()->withoutGlobalScopes()
+            ->where('company_id', $companyId)
+            ->where('ad_platform', $platform->value)
+            ->where('ad_campaign_id', trim($adCampaignId))
+            ->orderByDesc('is_active')
+            ->latest('id')
+            ->first();
     }
 
     /** The active campaign whose own phone number was dialled, if any. Works without a signed-in user. */

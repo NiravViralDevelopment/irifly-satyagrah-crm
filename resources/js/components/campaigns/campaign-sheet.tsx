@@ -1,7 +1,9 @@
 import { FormSheet } from '@/components/platform/form-sheet';
 import { ToggleField } from '@/components/platform/toggle-field';
+import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Field, MoneyInput, SelectInput, TextArea } from '@/design-system';
+import { formatINR } from '@/lib/format';
 import { store, update } from '@/routes/campaigns';
 import type { Campaign, Option } from '@/types/crm';
 
@@ -12,6 +14,7 @@ export function CampaignSheet({
     campaign = null,
     sources,
     projects,
+    adPlatforms = [],
     telephony = false,
 }: {
     open: boolean;
@@ -19,10 +22,13 @@ export function CampaignSheet({
     campaign?: Campaign | null;
     sources: Option[];
     projects: Option[];
+    /** Ad platforms whose lead forms and spend can come in on their own. */
+    adPlatforms?: Option[];
     /** Whether the group calls through the CRM, so a tracking number is useful. */
     telephony?: boolean;
 }) {
     const editing = campaign !== null;
+    const synced = campaign?.spendSynced ?? false;
 
     return (
         <FormSheet
@@ -64,14 +70,36 @@ export function CampaignSheet({
                                 invalid={Boolean(errors.source)}
                             />
                         </Field>
-                        <MoneyInput
-                            label="Spent so far"
-                            name="spend"
-                            defaultValue={campaign?.spend ?? null}
-                            error={errors.spend}
-                            optional
-                        />
+                        {synced ? (
+                            <Field
+                                label="Spent so far"
+                                htmlFor="c-spend"
+                                hint={`Comes in day by day from ${campaign?.adPlatform?.label ?? 'the ad platform'}.`}
+                            >
+                                <Input
+                                    id="c-spend"
+                                    readOnly
+                                    value={formatINR(campaign?.spend ?? 0)}
+                                />
+                            </Field>
+                        ) : (
+                            <MoneyInput
+                                label="Spent so far"
+                                name="spend"
+                                defaultValue={campaign?.spend ?? null}
+                                error={errors.spend}
+                                optional
+                            />
+                        )}
                     </div>
+
+                    {adPlatforms.length > 0 && (
+                        <AdFields
+                            campaign={campaign}
+                            adPlatforms={adPlatforms}
+                            errors={errors}
+                        />
+                    )}
 
                     {projects.length > 0 && (
                         <Field
@@ -191,5 +219,59 @@ export function CampaignSheet({
                 </>
             )}
         </FormSheet>
+    );
+}
+
+/** The ad platform and its campaign ID; the ID field shows once a platform is chosen. */
+function AdFields({
+    campaign,
+    adPlatforms,
+    errors,
+}: {
+    campaign: Campaign | null;
+    adPlatforms: Option[];
+    errors: Partial<Record<string, string>>;
+}) {
+    const [platform, setPlatform] = useState(campaign?.adPlatform?.value ?? '');
+
+    return (
+        <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+                label="Ad platform"
+                htmlFor="c-platform"
+                error={errors.ad_platform}
+                hint="Its lead forms then come in on their own, tagged with this campaign."
+                optional
+            >
+                <SelectInput
+                    id="c-platform"
+                    name="ad_platform"
+                    options={adPlatforms}
+                    placeholder="None"
+                    value={platform}
+                    onChange={(e) => setPlatform(e.target.value)}
+                />
+            </Field>
+            {platform !== '' && (
+                <Field
+                    label="Campaign ID there"
+                    htmlFor="c-ad-id"
+                    error={errors.ad_campaign_id}
+                    hint="As the ad platform shows it, in the campaign's settings."
+                >
+                    <Input
+                        id="c-ad-id"
+                        name="ad_campaign_id"
+                        required
+                        maxLength={64}
+                        inputMode="numeric"
+                        defaultValue={campaign?.adCampaignId ?? ''}
+                        placeholder="21034567890"
+                        autoComplete="off"
+                        aria-invalid={errors.ad_campaign_id ? true : undefined}
+                    />
+                </Field>
+            )}
+        </div>
     );
 }

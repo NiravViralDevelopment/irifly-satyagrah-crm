@@ -9,6 +9,7 @@ enum LeadSource: string
     case Website = 'website';
     case Facebook = 'facebook';
     case Instagram = 'instagram';
+    case GoogleAds = 'google_ads';
     case Referral = 'referral';
     case PropertyPortal = 'property_portal';
     case WalkIn = 'walk_in';
@@ -23,6 +24,7 @@ enum LeadSource: string
             self::Website => 'Website',
             self::Facebook => 'Facebook',
             self::Instagram => 'Instagram',
+            self::GoogleAds => 'Google Ads',
             self::Referral => 'Referral',
             self::PropertyPortal => 'Property portal',
             self::WalkIn => 'Walk-in',

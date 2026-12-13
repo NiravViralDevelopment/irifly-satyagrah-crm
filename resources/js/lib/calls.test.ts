@@ -18,6 +18,7 @@ const call = (overrides: Partial<Call> = {}): Call => ({
     subject: null,
     agent: null,
     project: null,
+    demo: false,
     campaign: null,
     recording: { status: 'done', url: '/calls/1/recording' },
     transcript: {

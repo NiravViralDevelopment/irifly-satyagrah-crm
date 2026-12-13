@@ -1,5 +1,12 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Megaphone, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+    Megaphone,
+    MoreHorizontal,
+    Pencil,
+    PlugZap,
+    Plus,
+    Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { CampaignSheet } from '@/components/campaigns/campaign-sheet';
 import { CopyButton } from '@/components/campaigns/copy-button';
@@ -26,6 +33,7 @@ import {
     formatINRShort,
     formatPhoneIN,
 } from '@/lib/format';
+import { edit as adLeadsEdit } from '@/routes/ad-leads';
 import { destroy } from '@/routes/campaigns';
 import { index as leadsIndex } from '@/routes/leads';
 import type { Campaign, Option } from '@/types/crm';
@@ -50,6 +58,9 @@ type Props = {
     sources: Option[];
     projects: Option[];
     telephony: boolean;
+    adPlatforms: Option[];
+    /** Owners and admins, who can connect ad accounts in Settings. */
+    canConnectAds: boolean;
 };
 
 function runs(c: Campaign): string {
@@ -76,6 +87,8 @@ export default function CampaignsIndex({
     sources,
     projects,
     telephony,
+    adPlatforms,
+    canConnectAds,
 }: Props) {
     const [adding, setAdding] = useState(false);
     const [editing, setEditing] = useState<Campaign | null>(null);
@@ -99,6 +112,9 @@ export default function CampaignsIndex({
                     <span className="block truncate text-[13px] text-ink-muted">
                         {[
                             c.source.label,
+                            c.adPlatform
+                                ? `leads from ${c.adPlatform.label}`
+                                : null,
                             c.phoneNumber ? formatPhoneIN(c.phoneNumber) : null,
                             c.project?.name,
                             runs(c),
@@ -114,7 +130,14 @@ export default function CampaignsIndex({
             header: 'Spent',
             className: 'text-right',
             cell: (c) => (
-                <Num>{c.spend > 0 ? formatINRShort(c.spend) : '-'}</Num>
+                <Num>
+                    {c.spend > 0 ? formatINRShort(c.spend) : '-'}
+                    {c.spendSynced && (
+                        <span className="block text-[12px] text-ink-muted">
+                            synced daily
+                        </span>
+                    )}
+                </Num>
             ),
         },
         {
@@ -251,10 +274,20 @@ export default function CampaignsIndex({
                     title="Campaigns"
                     description="What each campaign cost and what it brought in: leads, site visits and bookings."
                     actions={
-                        <Button onClick={() => setAdding(true)}>
-                            <Plus />
-                            Add a campaign
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                            {canConnectAds && (
+                                <Button variant="outline" asChild>
+                                    <Link href={adLeadsEdit()}>
+                                        <PlugZap />
+                                        Ad leads
+                                    </Link>
+                                </Button>
+                            )}
+                            <Button onClick={() => setAdding(true)}>
+                                <Plus />
+                                Add a campaign
+                            </Button>
+                        </div>
                     }
                 />
 
@@ -357,6 +390,7 @@ export default function CampaignsIndex({
                 campaign={editing}
                 sources={sources}
                 projects={projects}
+                adPlatforms={adPlatforms}
                 telephony={telephony}
             />
 
