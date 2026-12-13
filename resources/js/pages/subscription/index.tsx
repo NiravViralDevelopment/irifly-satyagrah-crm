@@ -55,6 +55,7 @@ const moduleLabels: Record<ModuleValue, string> = {
     branches: 'Branches',
     construction: 'Construction',
     telephony: 'Cloud calling',
+    whatsapp: 'WhatsApp Business',
 };
 
 function OpenPayment({ payment }: { payment: Payment }) {

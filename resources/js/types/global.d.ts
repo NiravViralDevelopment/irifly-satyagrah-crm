@@ -1,5 +1,6 @@
 import type { Auth } from '@/types/auth';
 import type { SharedTelephony } from '@/types/calls';
+import type { SharedWhatsApp } from '@/types/whatsapp';
 import type { SharedGroup, SharedProjects } from '@/types/platform';
 
 declare module 'react' {
@@ -24,6 +25,8 @@ declare module '@inertiajs/core' {
             tasksDue: number;
             /** Cloud telephony: whether Call buttons dial through the CRM. */
             telephony: SharedTelephony;
+            /** WhatsApp Business: whether WhatsApp buttons send through the CRM. */
+            whatsapp: SharedWhatsApp;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

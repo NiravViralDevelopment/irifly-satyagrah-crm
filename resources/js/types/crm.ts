@@ -122,7 +122,8 @@ export type ActivityType =
     | 'visit_feedback'
     | 'merged'
     | 'web_enquiry'
-    | 'shared';
+    | 'shared'
+    | 'whatsapp';
 
 export type Activity = {
     id: number;
@@ -409,7 +410,8 @@ export type CustomerActivityType =
     | 'site_visit_scheduled'
     | 'site_visit_done'
     | 'call_summary'
-    | 'visit_feedback';
+    | 'visit_feedback'
+    | 'whatsapp';
 
 export type CustomerActivity = Omit<Activity, 'type'> & {
     type: CustomerActivityType;

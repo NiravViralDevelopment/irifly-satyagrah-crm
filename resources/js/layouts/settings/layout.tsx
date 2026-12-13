@@ -11,6 +11,7 @@ import { edit as editLeadAssignment } from '@/routes/lead-assignment';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import { edit as editTelephony } from '@/routes/telephony';
+import { edit as editWhatsApp } from '@/routes/whatsapp/settings';
 import type { NavItem } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
@@ -49,6 +50,9 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                   : []),
               ...(auth.company.modules.includes('telephony')
                   ? [{ title: 'Telephony', href: editTelephony(), icon: null }]
+                  : []),
+              ...(auth.company.modules.includes('whatsapp')
+                  ? [{ title: 'WhatsApp', href: editWhatsApp(), icon: null }]
                   : []),
           ]
         : sidebarNavItems;

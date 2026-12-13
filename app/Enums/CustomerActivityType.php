@@ -24,4 +24,5 @@ enum CustomerActivityType: string
     case SiteVisitDone = 'site_visit_done';
     case CallSummary = 'call_summary';
     case VisitFeedback = 'visit_feedback';
+    case WhatsApp = 'whatsapp';
 }

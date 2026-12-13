@@ -176,6 +176,7 @@ final class CustomerPresenter
             CustomerActivityType::SiteVisitScheduled => 'Site visit scheduled'.(isset($meta['where']) ? ' at '.$meta['where'] : ''),
             CustomerActivityType::SiteVisitDone => self::visitTitle($meta),
             CustomerActivityType::VisitFeedback => self::feedbackTitle($meta),
+            CustomerActivityType::WhatsApp => WhatsAppPresenter::timelineTitle($meta),
         };
     }
 

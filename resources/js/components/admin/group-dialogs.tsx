@@ -2,6 +2,7 @@ import { useState } from 'react';
 import PasswordInput from '@/components/password-input';
 import { FormDialog, FormSheet } from '@/components/platform/form-sheet';
 import { ProjectFields } from '@/components/platform/project-fields';
+import { ToggleField } from '@/components/platform/toggle-field';
 import { Input } from '@/components/ui/input';
 import {
     Field,
@@ -490,6 +491,12 @@ export function DetailsSheet({
                             defaultValue={group.adminNotes ?? ''}
                         />
                     </Field>
+                    <ToggleField
+                        name="is_demo"
+                        label="Demo group"
+                        hint="For showing the CRM. Allows demo integrations, such as WhatsApp messages that are recorded but not sent. Never tick this for a real client."
+                        defaultChecked={group.isDemo}
+                    />
                 </>
             )}
         </FormSheet>

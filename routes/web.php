@@ -80,6 +80,8 @@ use App\Http\Controllers\Telephony\CallController;
 use App\Http\Controllers\Telephony\TelephonySettingsController;
 use App\Http\Controllers\Telephony\TelephonyWebhookController;
 use App\Http\Controllers\WelcomeController;
+use App\Http\Controllers\WhatsApp\WhatsAppMessageController;
+use App\Http\Controllers\WhatsApp\WhatsAppSettingsController;
 use App\Http\Middleware\EnsureUserHasCompany;
 use Illuminate\Support\Facades\Route;
 
@@ -365,6 +367,21 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::get('settings/telephony', [TelephonySettingsController::class, 'edit'])->name('telephony.edit');
             Route::put('settings/telephony', [TelephonySettingsController::class, 'update'])->name('telephony.update');
             Route::post('settings/telephony/test', [TelephonySettingsController::class, 'test'])->middleware('throttle:10,1')->name('telephony.test');
+        });
+
+        Route::middleware('module:whatsapp')->group(function () {
+            // WhatsApp Business: messages from the CRM, automatic messages and their templates.
+            Route::get('whatsapp', [WhatsAppMessageController::class, 'index'])->name('whatsapp.index');
+            Route::get('whatsapp/compose', [WhatsAppMessageController::class, 'compose'])->name('whatsapp.compose');
+            Route::post('whatsapp/messages', [WhatsAppMessageController::class, 'store'])->middleware('throttle:30,1')->name('whatsapp.store');
+
+            Route::get('settings/whatsapp', [WhatsAppSettingsController::class, 'edit'])->name('whatsapp.settings.edit');
+            Route::put('settings/whatsapp', [WhatsAppSettingsController::class, 'update'])->name('whatsapp.settings.update');
+            Route::post('settings/whatsapp/test', [WhatsAppSettingsController::class, 'test'])->middleware('throttle:10,1')->name('whatsapp.settings.test');
+            Route::post('settings/whatsapp/templates', [WhatsAppSettingsController::class, 'storeTemplate'])->name('whatsapp.templates.store');
+            Route::put('settings/whatsapp/templates/{template}', [WhatsAppSettingsController::class, 'updateTemplate'])->whereNumber('template')->name('whatsapp.templates.update');
+            Route::post('settings/whatsapp/templates/{template}/reset', [WhatsAppSettingsController::class, 'resetTemplate'])->whereNumber('template')->name('whatsapp.templates.reset');
+            Route::delete('settings/whatsapp/templates/{template}', [WhatsAppSettingsController::class, 'destroyTemplate'])->whereNumber('template')->name('whatsapp.templates.destroy');
         });
 
         // Modules from the product plan whose screens are not built yet.

@@ -24,6 +24,7 @@ enum Module: string
     case Branches = 'branches';
     case Construction = 'construction';
     case Telephony = 'telephony';
+    case WhatsApp = 'whatsapp';
 
     public function label(): string
     {
@@ -44,6 +45,7 @@ enum Module: string
             self::Branches => 'Branch management',
             self::Construction => 'Construction management',
             self::Telephony => 'Cloud telephony',
+            self::WhatsApp => 'WhatsApp Business',
         };
     }
 
@@ -66,6 +68,7 @@ enum Module: string
             self::Branches => 'Several offices or branches under one group.',
             self::Construction => 'Site milestones, work progress, contractors, materials and site expenses.',
             self::Telephony => 'Click-to-call, call logs, recordings, transcripts and AI call summaries.',
+            self::WhatsApp => 'WhatsApp messages from the CRM, automatic visit, booking and payment messages, and the evening report.',
         };
     }
 
@@ -73,7 +76,7 @@ enum Module: string
     public function isBuilt(): bool
     {
         return in_array($this, [self::Dashboard, self::Leads, self::Customers, self::Properties, self::Inquiries, self::FollowUps, self::Tasks, self::Deals,
-            self::Construction, self::Reports, self::SiteVisits, self::Documents, self::Expenses, self::Telephony], true);
+            self::Construction, self::Reports, self::SiteVisits, self::Documents, self::Expenses, self::Telephony, self::WhatsApp], true);
     }
 
     /**

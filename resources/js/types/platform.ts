@@ -21,7 +21,8 @@ export type ModuleValue =
     | 'users_roles'
     | 'branches'
     | 'construction'
-    | 'telephony';
+    | 'telephony'
+    | 'whatsapp';
 
 export type ModuleOption = {
     value: ModuleValue;
@@ -89,6 +90,8 @@ export type GroupDetail = GroupSummary & {
     extraUsers: number;
     statusReason: string | null;
     adminNotes: string | null;
+    /** A sample-data group, allowed demo integrations. */
+    isDemo: boolean;
     moduleOverrides: Partial<Record<ModuleValue, boolean>>;
     modules: ModuleValue[];
 };

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Bookings;
 
+use App\Actions\WhatsApp\WhatsAppService;
 use App\Enums\BookingActivityType;
 use App\Enums\PaymentMode;
 use App\Enums\ReceiptStatus;
@@ -19,12 +20,14 @@ use Illuminate\Support\Facades\DB;
  */
 final class BookingPayments
 {
+    public function __construct(private WhatsAppService $whatsapp) {}
+
     /**
      * @param  array{amount: int, paid_on: string, mode: string, instrument?: string|null, bank?: string|null, status?: string|null, notes?: string|null}  $data  amount in paise
      */
     public function record(Booking $booking, array $data, User $by, bool $isToken = false): BookingPayment
     {
-        return DB::transaction(function () use ($booking, $data, $by, $isToken): BookingPayment {
+        $payment = DB::transaction(function () use ($booking, $data, $by, $isToken): BookingPayment {
             $payment = new BookingPayment([
                 'booking_id' => $booking->id,
                 'amount' => $data['amount'],
@@ -54,6 +57,13 @@ final class BookingPayments
 
             return $payment;
         });
+
+        // The token is part of the booking confirmation; later payments get their own receipt.
+        if (! $isToken) {
+            $this->whatsapp->paymentReceived($payment);
+        }
+
+        return $payment;
     }
 
     public function setStatus(BookingPayment $payment, ReceiptStatus $status, User $by): BookingPayment

@@ -124,6 +124,7 @@ class GroupController extends Controller
                 'extraUsers' => $group->extra_users,
                 'statusReason' => $group->status_reason,
                 'adminNotes' => $group->admin_notes,
+                'isDemo' => $group->is_demo,
                 'moduleOverrides' => (object) ($group->module_overrides ?? []),
                 'modules' => array_map(fn (Module $m): string => $m->value, $group->modules()),
             ],
@@ -168,9 +169,10 @@ class GroupController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'timezone' => ['required', 'timezone'],
             'admin_notes' => ['nullable', 'string', 'max:5000'],
+            'is_demo' => ['boolean'],
         ]);
 
-        $group->forceFill($data)->save();
+        $group->forceFill([...$data, 'is_demo' => (bool) ($data['is_demo'] ?? $group->is_demo)])->save();
         Audit::log('group.updated', "Details of {$group->name} updated", $group, ['fields' => array_keys($group->getChanges())]);
 
         $this->toast('Group details saved.');

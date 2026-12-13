@@ -186,6 +186,7 @@ final class LeadPresenter
             ActivityType::RatingChanged => self::ratingTitle($meta),
             ActivityType::VisitFeedback => CustomerPresenter::feedbackTitle($meta),
             ActivityType::Merged => 'Merged with '.($meta['name'] ?? 'a duplicate lead'),
+            ActivityType::WhatsApp => WhatsAppPresenter::timelineTitle($meta),
             ActivityType::Shared => 'Sent the price list '.($meta['title'] ?? '').' on WhatsApp',
             ActivityType::WebEnquiry => ($meta['repeat'] ?? false)
                 ? 'Enquired again through the website form'.(isset($meta['campaign']) ? ' ('.$meta['campaign'].')' : '')

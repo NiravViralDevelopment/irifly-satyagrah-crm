@@ -15,6 +15,7 @@ import {
     House,
     ListTodo,
     MapPin,
+    MessageCircle,
     Megaphone,
     Tags,
     MessageSquareText,
@@ -36,6 +37,7 @@ import { index as projectsIndex } from '@/routes/projects';
 import { index as subscriptionIndex } from '@/routes/subscription';
 import { index as bookingsIndex } from '@/routes/bookings';
 import { index as callsIndex } from '@/routes/calls';
+import { index as whatsappIndex } from '@/routes/whatsapp';
 import { index as campaignsIndex } from '@/routes/campaigns';
 import { index as constructionIndex } from '@/routes/construction';
 import { index as siteLogIndex } from '@/routes/construction/log';
@@ -126,6 +128,12 @@ export const appNavigation: AppNavGroup[] = [
                 href: callsIndex().url,
                 icon: PhoneCall,
                 module: 'telephony',
+            },
+            {
+                title: 'WhatsApp',
+                href: whatsappIndex().url,
+                icon: MessageCircle,
+                module: 'whatsapp',
             },
             {
                 title: 'Site visits',

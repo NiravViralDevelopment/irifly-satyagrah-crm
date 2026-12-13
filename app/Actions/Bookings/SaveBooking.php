@@ -3,6 +3,7 @@
 namespace App\Actions\Bookings;
 
 use App\Actions\Properties\ChangePropertyStatus;
+use App\Actions\WhatsApp\WhatsAppService;
 use App\Enums\BookingActivityType;
 use App\Enums\BookingStatus;
 use App\Enums\PropertyStatus;
@@ -23,6 +24,7 @@ final class SaveBooking
     public function __construct(
         private ChangePropertyStatus $propertyStatus,
         private BookingPayments $payments,
+        private WhatsAppService $whatsapp,
     ) {}
 
     /**
@@ -30,7 +32,7 @@ final class SaveBooking
      */
     public function create(array $data, User $by): Booking
     {
-        return DB::transaction(function () use ($data, $by): Booking {
+        $booking = DB::transaction(function () use ($data, $by): Booking {
             $property = Property::query()->visibleTo($by)->findOrFail((int) $data['property_id']);
 
             $booking = new Booking;
@@ -52,6 +54,10 @@ final class SaveBooking
 
             return $booking;
         });
+
+        $this->whatsapp->bookingConfirmed($booking);
+
+        return $booking;
     }
 
     /**

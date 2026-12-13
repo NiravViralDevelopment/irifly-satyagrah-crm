@@ -17,6 +17,8 @@ use App\Models\SiteVisit;
 use App\Models\StockMovement;
 use App\Models\Task;
 use App\Models\User;
+use App\Models\WhatsAppMessage;
+use App\Models\WhatsAppSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -64,6 +66,7 @@ class DemoDataTest extends TestCase
             'visits' => SiteVisit::query()->count(),
             'documents' => Document::query()->count(),
             'expenses' => Expense::query()->count(),
+            'whatsapp' => WhatsAppMessage::query()->count(),
         ];
     }
 
@@ -85,6 +88,10 @@ class DemoDataTest extends TestCase
         $this->assertSame(15, $first['visits']);
         $this->assertGreaterThanOrEqual(10, $first['documents']);
         $this->assertSame(18, $first['expenses']);
+        $this->assertGreaterThan(30, $first['whatsapp']);
+        $this->assertTrue(WhatsAppMessage::query()->where('is_demo', false)->doesntExist(), 'Every sample WhatsApp message is marked as demo.');
+        $this->assertTrue($this->company->refresh()->is_demo);
+        $this->assertTrue(WhatsAppSetting::forCompany($this->company->id)->isReady());
 
         $this->fill();
         $this->assertSame($first, $this->counts());
@@ -99,7 +106,7 @@ class DemoDataTest extends TestCase
             'dashboard', 'leads.index', 'customers.index', 'properties.index', 'inquiries.index', 'projects.index',
             'followups.index', 'tasks.index', 'bookings.index', 'sales.index',
             'construction.index', 'construction.milestones.index', 'construction.log.index', 'construction.parties.index',
-            'construction.materials.index', 'construction.stock.index', 'construction.purchases.index',
+            'construction.materials.index', 'construction.stock.index', 'construction.purchases.index', 'whatsapp.index', 'whatsapp.settings.edit',
         ] as $route) {
             $this->get(route($route))->assertOk();
         }

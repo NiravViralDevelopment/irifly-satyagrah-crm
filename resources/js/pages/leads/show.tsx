@@ -82,6 +82,7 @@ import type {
     SubjectSiteVisits,
 } from '@/types/crm';
 import type { SubjectCalls } from '@/types/calls';
+import { WhatsAppButton } from '@/components/whatsapp/whatsapp-button';
 import { CallButton } from '@/components/calls/call-button';
 import { SubjectCallsPanel } from '@/components/calls/subject-calls';
 import { RecordDocumentsPanel } from '@/components/documents/record-documents';
@@ -132,6 +133,7 @@ const activityIcons: Record<ActivityType, LucideIcon> = {
     merged: GitMerge,
     web_enquiry: Globe,
     shared: Send,
+    whatsapp: MessageCircle,
 };
 
 const visit = { preserveScroll: true } as const;
@@ -179,7 +181,6 @@ export default function LeadShow({
 
     const pipeline = options.statuses.filter((s) => s.value !== 'lost');
     const current = pipeline.findIndex((s) => s.value === lead.status.value);
-    const whatsapp = `https://wa.me/${lead.mobile.replace(/\D/g, '')}`;
 
     const details: { label: string; value: ReactNode }[] = [
         {
@@ -319,16 +320,10 @@ export default function LeadShow({
                                 subject={callSubject}
                                 mobile={lead.mobile}
                             />
-                            <Button variant="outline" asChild>
-                                <a
-                                    href={whatsapp}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    <MessageCircle />
-                                    WhatsApp
-                                </a>
-                            </Button>
+                            <WhatsAppButton
+                                subject={callSubject}
+                                mobile={lead.mobile}
+                            />
                             {can.update && (
                                 <SendPriceList lead={lead} lists={priceLists} />
                             )}
@@ -502,12 +497,11 @@ export default function LeadShow({
                 className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[1fr_3rem_1fr_1.25fr] gap-1.5 border-t border-line bg-surface px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:grid-cols-4 lg:hidden [&_a]:gap-1 [&_a]:px-1 [&_a]:text-[13px] [&_button]:gap-1 [&_button]:px-1 [&_button]:text-[13px]"
             >
                 <CallButton subject={callSubject} mobile={lead.mobile} />
-                <Button variant="outline" asChild>
-                    <a href={whatsapp} target="_blank" rel="noreferrer">
-                        <MessageCircle />
-                        <span className="sr-only sm:not-sr-only">WhatsApp</span>
-                    </a>
-                </Button>
+                <WhatsAppButton
+                    subject={callSubject}
+                    mobile={lead.mobile}
+                    variant="icon"
+                />
                 <Button variant="outline" asChild>
                     <a href="#lead-activity">
                         <NotebookPen />

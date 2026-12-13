@@ -24,4 +24,5 @@ enum ActivityType: string
     case Merged = 'merged';
     case WebEnquiry = 'web_enquiry';
     case Shared = 'shared';
+    case WhatsApp = 'whatsapp';
 }

@@ -79,6 +79,7 @@ import { SubjectFollowUpsPanel } from '@/components/follow-ups/subject-follow-up
 import { RecordTasksPanel } from '@/components/tasks/record-tasks';
 import { RecordDocumentsPanel } from '@/components/documents/record-documents';
 import { SubjectVisitsPanel } from '@/components/site-visits/subject-visits';
+import { WhatsAppButton } from '@/components/whatsapp/whatsapp-button';
 import { CallButton } from '@/components/calls/call-button';
 import { SubjectCallsPanel } from '@/components/calls/subject-calls';
 import type { SubjectCalls } from '@/types/calls';
@@ -126,6 +127,7 @@ const activityIcons: Record<CustomerActivityType, LucideIcon> = {
     site_visit_done: MapPinCheck,
     call_summary: Sparkles,
     visit_feedback: Star,
+    whatsapp: MessageCircle,
 };
 
 export default function CustomerShow({
@@ -182,7 +184,6 @@ export default function CustomerShow({
         id: customer.id,
         name: customer.name,
     };
-    const whatsapp = `https://wa.me/${customer.mobile.replace(/\D/g, '')}`;
     const open = requirements.filter((r) => r.status.value === 'active');
     const closed = requirements.filter((r) => r.status.value !== 'active');
 
@@ -444,16 +445,10 @@ export default function CustomerShow({
                                 subject={callSubject}
                                 mobile={customer.mobile}
                             />
-                            <Button variant="outline" asChild>
-                                <a
-                                    href={whatsapp}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    <MessageCircle />
-                                    WhatsApp
-                                </a>
-                            </Button>
+                            <WhatsAppButton
+                                subject={callSubject}
+                                mobile={customer.mobile}
+                            />
                             {customer.email && (
                                 <Button variant="outline" asChild>
                                     <a href={`mailto:${customer.email}`}>

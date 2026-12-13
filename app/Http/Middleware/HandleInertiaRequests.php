@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Http\Controllers\FollowUps\FollowUpController;
 use App\Http\Controllers\Tasks\TaskController;
 use App\Http\Presenters\CallPresenter;
+use App\Http\Presenters\WhatsAppPresenter;
 use App\Models\DemoRequest;
 use App\Models\Payment;
 use App\Models\Project;
@@ -69,6 +70,10 @@ class HandleInertiaRequests extends Middleware
             // Whether Call buttons place calls through the group's telephony account.
             'telephony' => fn (): ?array => $request->user() !== null && $request->user()->company_id !== null
                 ? CallPresenter::shared($request->user())
+                : null,
+            // Whether WhatsApp buttons send through the CRM, and whether it is the demo account.
+            'whatsapp' => fn (): ?array => $request->user() !== null && $request->user()->company_id !== null
+                ? WhatsAppPresenter::shared($request->user())
                 : null,
             'signupsOpen' => fn (): bool => Platform::signupsOpen(),
             // Drop a licensed photo at public/images/login-hero.jpg to show it beside the sign-in form.

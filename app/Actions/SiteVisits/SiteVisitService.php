@@ -5,6 +5,7 @@ namespace App\Actions\SiteVisits;
 use App\Actions\FollowUps\FollowUpService;
 use App\Actions\Leads\ChangeLeadStatus;
 use App\Actions\Leads\RateLead;
+use App\Actions\WhatsApp\WhatsAppService;
 use App\Enums\ActivityType;
 use App\Enums\CustomerActivityType;
 use App\Enums\FollowUpStatus;
@@ -45,6 +46,7 @@ final class SiteVisitService
         private ChangeLeadStatus $leadStatus,
         private RateLead $rate,
         private FollowUpService $followUps,
+        private WhatsAppService $whatsapp,
     ) {}
 
     /**
@@ -52,7 +54,7 @@ final class SiteVisitService
      */
     public function schedule(Lead|Customer $subject, CarbonInterface $at, User $by, array $details = []): SiteVisit
     {
-        return DB::transaction(function () use ($subject, $at, $by, $details): SiteVisit {
+        $visit = DB::transaction(function () use ($subject, $at, $by, $details): SiteVisit {
             $property = isset($details['property_id']) ? Property::query()->find($details['property_id']) : null;
 
             $visit = new SiteVisit([
@@ -76,6 +78,10 @@ final class SiteVisitService
 
             return $visit;
         });
+
+        $this->whatsapp->visitBooked($visit);
+
+        return $visit;
     }
 
     /**
@@ -85,8 +91,9 @@ final class SiteVisitService
     {
         $this->ensureScheduled($visit);
 
-        return DB::transaction(function () use ($visit, $at, $by, $details): SiteVisit {
-            $moved = ! $visit->scheduled_at->equalTo($at);
+        $moved = ! $visit->scheduled_at->equalTo($at);
+
+        DB::transaction(function () use ($visit, $at, $by, $details, $moved): void {
             $visit->scheduled_at = $at;
 
             if (array_key_exists('property_id', $details)) {
@@ -117,9 +124,14 @@ final class SiteVisitService
             if ($moved) {
                 $this->log($visit, $by, scheduled: true, rescheduled: true);
             }
-
-            return $visit;
         });
+
+        // A new time means a new confirmation, and tomorrow's reminder goes out again.
+        if ($moved) {
+            $this->whatsapp->visitBooked($visit);
+        }
+
+        return $visit;
     }
 
     /**

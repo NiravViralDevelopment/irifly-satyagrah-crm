@@ -28,6 +28,7 @@ use Database\Seeders\Demo\DemoSiteVisitSeeder;
 use Database\Seeders\Demo\DemoTargetSeeder;
 use Database\Seeders\Demo\DemoTaskSeeder;
 use Database\Seeders\Demo\DemoTeamSeeder;
+use Database\Seeders\Demo\DemoWhatsAppSeeder;
 use Database\Seeders\FollowUpSeeder;
 use Database\Seeders\InquirySeeder;
 use Database\Seeders\LeadSeeder;
@@ -123,6 +124,9 @@ class FillDemoData extends Command
 
     private function fill(Company $company, User $owner): void
     {
+        // Marks the group as a demo, which lets it use demo integrations such as the demo WhatsApp account.
+        $company->forceFill(['is_demo' => true])->save();
+
         $team = app(DemoTeamSeeder::class)->run($company, $owner);
         $this->step('Sales team', $team['added'], 'people');
         $agents = $team['team'] === [] ? [$owner] : $team['team'];
@@ -148,6 +152,8 @@ class FillDemoData extends Command
         $this->step('Site visits', app(DemoSiteVisitSeeder::class)->run($company, $owner, $agents), 'visits');
         $this->step('Documents', app(DemoDocumentSeeder::class)->run($company, $owner), 'sample files');
         $this->step('Expenses', app(DemoExpenseSeeder::class)->run($company, $owner, $agents), 'expenses');
+
+        $this->step('WhatsApp', app(DemoWhatsAppSeeder::class)->run($company, $owner, $agents), 'demo messages');
 
         $site = app(DemoConstructionSeeder::class)->run($company, $owner);
         if ($site === []) {
