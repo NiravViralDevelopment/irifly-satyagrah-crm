@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Actions\Construction\MoveStock;
 use App\Enums\StockMovementKind;
 use App\Models\User;
+use App\Support\CurrentCompany;
 use App\Support\IndianInput;
 use App\Support\Quantity;
 use Illuminate\Foundation\Http\FormRequest;
@@ -52,7 +53,7 @@ class StockMovementRequest extends FormRequest
             // kind decides which way the stock goes.
             'quantity' => ['required', 'integer', 'not_in:0', 'min:-'.Quantity::MAX, 'max:'.Quantity::MAX],
             'rate' => ['required', 'integer', 'min:0', 'max:99999999'],
-            'happened_on' => ['required', 'date', 'before_or_equal:today'],
+            'happened_on' => ['required', 'date', 'before_or_equal:'.CurrentCompany::today()],
             'milestone_id' => ['nullable', 'integer', $inCompany('construction_milestones')],
             'party_id' => ['nullable', 'integer', $inCompany('construction_parties')->whereNull('deleted_at')],
             'issued_to' => ['nullable', 'string', 'max:120'],

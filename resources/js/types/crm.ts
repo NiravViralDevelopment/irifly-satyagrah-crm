@@ -44,6 +44,10 @@ export type Lead = {
     category: Option | null;
     source: Option;
     status: StatusOption;
+    /** Hot, warm or cold; null until someone rates the lead. */
+    rating: ToneOption | null;
+    /** The marketing campaign the lead came from. */
+    campaign: { id: number; name: string } | null;
     assignee: Agent | null;
     nextFollowUpAt: string | null;
     createdAt: string;
@@ -58,6 +62,44 @@ export type LeadDetail = Lead & {
     updatedAt: string;
     customer: { id: number; name: string } | null;
     property: { id: number; reference: string; name: string } | null;
+    /** Who set the rating last: manual, visit, call or feedback. */
+    ratingSource: string | null;
+    ratingSetAt: string | null;
+    /** A cooler rating when nobody has spoken to them in three weeks. */
+    ratingSuggestion: ToneOption | null;
+    /** UTM tags of the link a web enquiry came from. */
+    utm: Partial<
+        Record<
+            | 'utm_source'
+            | 'utm_medium'
+            | 'utm_campaign'
+            | 'utm_term'
+            | 'utm_content',
+            string
+        >
+    > | null;
+};
+
+/** Other leads and customers who may be this person (app/Actions/Leads/FindDuplicates.php). */
+export type LeadDuplicates = {
+    leads: {
+        id: number;
+        name: string;
+        mobile: string;
+        email: string | null;
+        status: StatusOption;
+        assignee: string | null;
+        createdAt: string;
+        canOpen: boolean;
+        canMerge: boolean;
+    }[];
+    customers: {
+        id: number;
+        name: string;
+        mobile: string;
+        sameMobile: boolean;
+        canOpen: boolean;
+    }[];
 };
 
 export type ActivityType =
@@ -74,7 +116,13 @@ export type ActivityType =
     | 'inquiry_received'
     | 'added_from_customer'
     | 'site_visit_scheduled'
-    | 'site_visit_done';
+    | 'site_visit_done'
+    | 'call_summary'
+    | 'rating_changed'
+    | 'visit_feedback'
+    | 'merged'
+    | 'web_enquiry'
+    | 'shared';
 
 export type Activity = {
     id: number;
@@ -87,8 +135,49 @@ export type Activity = {
 
 export type LeadOptions = {
     statuses: StatusOption[];
+    ratings: ToneOption[];
     sources: Option[];
     categories: Option[];
+    /** Every campaign, active ones first, with the source each runs on. */
+    campaigns: (Option & { source: string; active: boolean })[];
+};
+
+/** A shareable price list (app/Http/Controllers/PriceLists/PriceListController.php). */
+export type PriceListRef = {
+    id: number;
+    title: string;
+    project: { id: number; name: string } | null;
+    url: string;
+    isActive: boolean;
+};
+
+/** A row on the Campaigns page (app/Http/Controllers/Campaigns/CampaignController.php). Money in paise. */
+export type Campaign = {
+    id: number;
+    name: string;
+    code: string;
+    source: Option;
+    project: { id: number; name: string } | null;
+    startsOn: string | null;
+    endsOn: string | null;
+    spend: number;
+    isActive: boolean;
+    notes: string | null;
+    /** The campaign's own ExoPhone, +91 form, for call tracking. */
+    phoneNumber: string | null;
+    link: string;
+    leads: number;
+    hot: number;
+    visits: number;
+    converted: number;
+    bookings: number;
+    bookedValue: number;
+    /** Incoming calls to the campaign's own number. */
+    calls: number;
+    costPerLead: number | null;
+    costPerBooking: number | null;
+    /** Booked value less spend, as a percentage of spend. */
+    roi: number | null;
 };
 
 export type LeadFilterKey =
@@ -96,6 +185,9 @@ export type LeadFilterKey =
     | 'status'
     | 'source'
     | 'category'
+    | 'rating'
+    | 'dup'
+    | 'campaign'
     | 'agent'
     | 'followup'
     | 'sort';
@@ -167,6 +259,18 @@ export type DashboardTeamRow = Agent & {
     overdue: number;
 };
 
+/** A lead that needs its salesperson today, and what to do (app/Actions/Leads/LeadPriorities.php). */
+export type LeadPriority = {
+    id: number;
+    name: string;
+    mobile: string;
+    status: string;
+    rating: { value: string; label: string; tone: Tone } | null;
+    kind: 'call' | 'visit' | 'price_list' | 'follow_up';
+    reason: string;
+    step: string;
+};
+
 export type DashboardProps = {
     greeting: string;
     period: {
@@ -183,6 +287,8 @@ export type DashboardProps = {
         followUps: { items: FollowUp[]; overdue: number; today: number } | null;
         tasks: { items: Task[]; overdue: number; today: number } | null;
     };
+    /** Null when the plan has no leads module. */
+    priorities: LeadPriority[] | null;
     inventory: DashboardInventory | null;
     trend: { week: string; leads: number; converted: number }[];
     pipeline: (StatusOption & { count: number })[];
@@ -301,7 +407,9 @@ export type CustomerActivityType =
     | 'inquiry_received'
     | 'property_deal'
     | 'site_visit_scheduled'
-    | 'site_visit_done';
+    | 'site_visit_done'
+    | 'call_summary'
+    | 'visit_feedback';
 
 export type CustomerActivity = Omit<Activity, 'type'> & {
     type: CustomerActivityType;
@@ -947,6 +1055,11 @@ export type SiteVisit = {
     project: { id: number; name: string } | null;
     property: { id: number; name: string; reference: string } | null;
     subject: FollowUpSubject | null;
+    /** 1 to 5, from the visitor's own feedback page. */
+    customerRating: number | null;
+    customerFeedback: string | null;
+    /** The link to send them for feedback, while it still works. */
+    feedbackUrl: string | null;
 };
 
 export type SiteVisitOptions = { interests: ToneOption[] };

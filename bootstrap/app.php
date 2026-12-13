@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // Telephony providers post call updates without a CSRF token; the secret in the URL identifies the group.
+        $middleware->validateCsrfTokens(except: ['webhooks/*']);
+
         $middleware->alias([
             'super-admin' => EnsureSuperAdmin::class,
             'subscription' => EnsureSubscriptionActive::class,

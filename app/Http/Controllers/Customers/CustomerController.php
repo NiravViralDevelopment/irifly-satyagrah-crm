@@ -8,6 +8,7 @@ use App\Enums\CustomerType;
 use App\Enums\LeadSource;
 use App\Enums\RequirementStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\CallPresenter;
 use App\Http\Presenters\CustomerPresenter;
 use App\Http\Presenters\DocumentPresenter;
 use App\Http\Presenters\FollowUpPresenter;
@@ -127,6 +128,7 @@ class CustomerController extends Controller
             'followUps' => FollowUpPresenter::forSubject($customer, $request->user()),
             'tasks' => TaskPresenter::forRecord($customer, $request->user()),
             'siteVisits' => SiteVisitPresenter::forSubject($customer, $request->user()),
+            'calls' => CallPresenter::forSubject($customer, $request->user()),
             'documents' => DocumentPresenter::forRecord($customer, $request->user()),
             'matches' => (object) $matches->all(),
             'properties' => $customer->properties()->with('cover')->latest()->limit(20)->get()

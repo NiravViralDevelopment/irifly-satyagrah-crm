@@ -5,6 +5,7 @@ namespace App\Http\Presenters;
 use App\Enums\Module;
 use App\Enums\SiteVisitStatus;
 use App\Enums\VisitInterest;
+use App\Http\Controllers\SiteVisits\VisitFeedbackController;
 use App\Models\Customer;
 use App\Models\Lead;
 use App\Models\SiteVisit;
@@ -39,6 +40,13 @@ final class SiteVisitPresenter
             'project' => ProjectNames::ref($v->project_id),
             'property' => $property ? ['id' => $property->id, 'name' => $property->name, 'reference' => $property->reference] : null,
             'subject' => RecordLookup::describe($v->subject()),
+            'customerRating' => $v->customer_rating,
+            'customerFeedback' => $v->customer_feedback,
+            // The link to send the visitor for their own feedback, while it still works.
+            'feedbackUrl' => $v->feedback_token !== null && $v->customer_feedback_at === null
+                && $v->completed_at?->gt(now()->subDays(VisitFeedbackController::VALID_DAYS))
+                    ? route('visit-feedback.show', $v->feedback_token)
+                    : null,
         ];
     }
 

@@ -71,7 +71,7 @@ export default function Profile(
                 <Heading
                     variant="small"
                     title="Profile"
-                    description="Update your name and email address"
+                    description="Your name, email address and mobile number"
                 />
 
                 <Form
@@ -119,6 +119,34 @@ export default function Profile(
                                 <InputError
                                     className="mt-2"
                                     message={errors.email}
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="phone">Mobile number</Label>
+
+                                <Input
+                                    id="phone"
+                                    type="tel"
+                                    inputMode="tel"
+                                    className="mt-1 block w-full"
+                                    defaultValue={
+                                        auth.user.phone?.replace(/^\+91/, '') ??
+                                        ''
+                                    }
+                                    name="phone"
+                                    autoComplete="tel-national"
+                                    placeholder="98200 41123"
+                                />
+
+                                <p className="text-sm text-muted-foreground">
+                                    The Call button rings this phone first, then
+                                    connects the customer.
+                                </p>
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.phone}
                                 />
                             </div>
 

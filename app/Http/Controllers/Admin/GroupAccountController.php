@@ -15,6 +15,7 @@ use App\Models\Payment;
 use App\Models\Plan;
 use App\Notifications\SubscriptionNotice;
 use App\Support\Audit;
+use App\Support\CurrentCompany;
 use App\Support\IndianInput;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -131,7 +132,7 @@ class GroupAccountController extends Controller
             'amount' => ['required', 'integer', 'min:1'],
             'method' => ['required', Rule::enum(PaymentMethod::class)],
             'transaction_reference' => ['nullable', 'string', 'max:60'],
-            'paid_on' => ['required', 'date', 'before_or_equal:today'],
+            'paid_on' => ['required', 'date', 'before_or_equal:'.CurrentCompany::today()],
             'notes' => ['nullable', 'string', 'max:1000'],
         ], ['amount.required' => 'Enter the amount received.']);
 

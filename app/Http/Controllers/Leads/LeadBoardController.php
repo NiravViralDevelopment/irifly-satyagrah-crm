@@ -44,7 +44,7 @@ class LeadBoardController extends Controller
 
             $leads = $count === 0 ? [] : (clone $base)
                 ->where('status', $status->value)
-                ->with('assignee')
+                ->with(['assignee', 'campaign'])
                 // Open stages: who to call next. Closed stages: most recently closed.
                 ->when(
                     $status->isClosed(),

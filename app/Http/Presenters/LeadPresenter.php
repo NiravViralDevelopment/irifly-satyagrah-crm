@@ -2,11 +2,14 @@
 
 namespace App\Http\Presenters;
 
+use App\Actions\Leads\RateLead;
 use App\Enums\ActivityType;
+use App\Enums\LeadRating;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use App\Enums\PropertyCategory;
 use App\Enums\UserRole;
+use App\Models\Campaign;
 use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\User;
@@ -36,6 +39,8 @@ final class LeadPresenter
             'category' => $lead->property_category ? ['value' => $lead->property_category->value, 'label' => $lead->property_category->label()] : null,
             'source' => ['value' => $lead->source->value, 'label' => $lead->source->label()],
             'status' => ['value' => $lead->status->value, 'label' => $lead->status->label(), 'tone' => $lead->status->tone()],
+            'rating' => $lead->rating ? ['value' => $lead->rating->value, 'label' => $lead->rating->label(), 'tone' => $lead->rating->tone()] : null,
+            'campaign' => $lead->campaign_id !== null && $lead->campaign ? ['id' => $lead->campaign->id, 'name' => $lead->campaign->name] : null,
             'assignee' => $lead->assignee ? self::agent($lead->assignee) : null,
             'nextFollowUpAt' => $lead->next_follow_up_at?->toIso8601String(),
             'createdAt' => $lead->created_at->toIso8601String(),
@@ -58,6 +63,32 @@ final class LeadPresenter
                 ? ['id' => $lead->property->id, 'reference' => $lead->property->reference, 'name' => $lead->property->name]
                 : null,
             'updatedAt' => $lead->updated_at->toIso8601String(),
+            'ratingSource' => $lead->rating_source,
+            'ratingSetAt' => $lead->rating_set_at?->toIso8601String(),
+            'ratingSuggestion' => ($s = RateLead::suggestion($lead)) ? ['value' => $s->value, 'label' => $s->label(), 'tone' => $s->tone()] : null,
+            'utm' => $lead->utm ?: null,
+        ];
+    }
+
+    /**
+     * One lead from LeadPriorities, for the dashboard.
+     *
+     * @param  array{lead: Lead, score: int, kind: string, reason: string, step: string}  $p
+     * @return array<string, mixed>
+     */
+    public static function priority(array $p): array
+    {
+        $lead = $p['lead'];
+
+        return [
+            'id' => $lead->id,
+            'name' => $lead->name,
+            'mobile' => $lead->mobile,
+            'status' => $lead->status->label(),
+            'rating' => $lead->rating ? ['value' => $lead->rating->value, 'label' => $lead->rating->label(), 'tone' => $lead->rating->tone()] : null,
+            'kind' => $p['kind'],
+            'reason' => $p['reason'],
+            'step' => $p['step'],
         ];
     }
 
@@ -99,8 +130,10 @@ final class LeadPresenter
     {
         return [
             'statuses' => LeadStatus::optionsWithTone(),
+            'ratings' => LeadRating::optionsWithTone(),
             'sources' => LeadSource::options(),
             'categories' => PropertyCategory::options(),
+            'campaigns' => Campaign::choices(),
         ];
     }
 
@@ -118,6 +151,27 @@ final class LeadPresenter
             ->all());
     }
 
+    /**
+     * "Marked hot after the site visit", "Rating cleared".
+     *
+     * @param  array<string, mixed>  $meta
+     */
+    public static function ratingTitle(array $meta): string
+    {
+        $to = LeadRating::tryFrom((string) ($meta['to'] ?? ''));
+
+        if ($to === null) {
+            return 'Rating cleared';
+        }
+
+        return 'Marked '.mb_strtolower($to->label()).match ($meta['source'] ?? 'manual') {
+            'visit' => ' after the site visit',
+            'call' => ' from the call summary',
+            'feedback' => ' after their visit feedback',
+            default => '',
+        };
+    }
+
     private static function activityTitle(LeadActivity $a): string
     {
         $meta = $a->meta ?? [];
@@ -127,9 +181,17 @@ final class LeadPresenter
             ActivityType::Imported => 'Lead imported from a spreadsheet',
             ActivityType::Updated => 'Details updated',
             ActivityType::Note => 'Note',
-            ActivityType::Call => 'Call logged',
+            ActivityType::Call => isset($meta['call_id']) ? CallPresenter::timelineTitle($meta) : 'Call logged',
+            ActivityType::CallSummary => 'Call summary',
+            ActivityType::RatingChanged => self::ratingTitle($meta),
+            ActivityType::VisitFeedback => CustomerPresenter::feedbackTitle($meta),
+            ActivityType::Merged => 'Merged with '.($meta['name'] ?? 'a duplicate lead'),
+            ActivityType::Shared => 'Sent the price list '.($meta['title'] ?? '').' on WhatsApp',
+            ActivityType::WebEnquiry => ($meta['repeat'] ?? false)
+                ? 'Enquired again through the website form'.(isset($meta['campaign']) ? ' ('.$meta['campaign'].')' : '')
+                : 'Lead created from the website form'.(isset($meta['campaign']) ? ' ('.$meta['campaign'].')' : ''),
             ActivityType::StatusChanged => 'Moved to '.(LeadStatus::tryFrom($meta['to'] ?? '')?->label() ?? 'a new status'),
-            ActivityType::Assigned => isset($meta['to']) && $meta['to'] ? 'Assigned to '.$meta['to'] : 'Unassigned',
+            ActivityType::Assigned => isset($meta['to']) && $meta['to'] ? 'Assigned to '.$meta['to'].(($meta['auto'] ?? false) ? ' automatically' : '') : 'Unassigned',
             ActivityType::FollowUpScheduled => 'Follow-up scheduled',
             ActivityType::FollowUpDone => 'Follow-up done',
             ActivityType::SiteVisitScheduled => 'Site visit scheduled'.(isset($meta['where']) ? ' at '.$meta['where'] : ''),

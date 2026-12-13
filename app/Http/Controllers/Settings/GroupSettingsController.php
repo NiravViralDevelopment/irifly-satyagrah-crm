@@ -11,8 +11,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The group's logo, for owners and admins. It shows in the menu's project
- * switcher for everyone in the group.
+ * The group's logo and emails, for owners and admins. The logo shows in the
+ * menu's project switcher for everyone in the group.
  */
 class GroupSettingsController extends Controller
 {
@@ -25,8 +25,22 @@ class GroupSettingsController extends Controller
                 'name' => $company->name,
                 'logo' => $company->logoUrl(),
                 'plan' => $company->plan?->name,
+                'dailySalesReport' => $company->daily_sales_report,
             ],
         ]);
+    }
+
+    /** The group's emails: for now, the evening report to managers. */
+    public function updateEmails(Request $request): RedirectResponse
+    {
+        $company = $this->group($request);
+        $data = $request->validate(['daily_sales_report' => ['required', 'boolean']]);
+
+        $company->forceFill(['daily_sales_report' => (bool) $data['daily_sales_report']])->save();
+
+        $this->toast($company->daily_sales_report ? 'Managers will get the evening report.' : 'The evening report is off.');
+
+        return back();
     }
 
     public function updateLogo(Request $request, StoreProfileImage $store): RedirectResponse

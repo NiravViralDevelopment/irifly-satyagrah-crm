@@ -8,15 +8,19 @@ export function Panel({
     children,
     className,
     bodyClassName,
+    id,
 }: {
     title?: ReactNode;
     actions?: ReactNode;
     children: ReactNode;
     className?: string;
     bodyClassName?: string;
+    /** For in-page links to the panel. */
+    id?: string;
 }) {
     return (
         <section
+            id={id}
             className={cn(
                 'overflow-hidden rounded-lg border border-line bg-surface',
                 className,
@@ -67,7 +71,9 @@ export function PageHeader({
                 )}
             </div>
             {actions && (
-                <div className="flex items-center gap-2">{actions}</div>
+                <div className="flex flex-wrap items-center gap-2">
+                    {actions}
+                </div>
             )}
         </div>
     );

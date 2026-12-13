@@ -3,6 +3,7 @@ import { CollectionsReport } from '@/components/reports/collections-report';
 import { ConstructionReport } from '@/components/reports/construction-report';
 import { InventoryReport } from '@/components/reports/inventory-report';
 import { LeadsReport } from '@/components/reports/leads-report';
+import { MarketingReport } from '@/components/reports/marketing-report';
 import { SalesReport } from '@/components/reports/sales-report';
 import { TeamReport } from '@/components/reports/team-report';
 import { PageHeader, SelectInput } from '@/design-system';
@@ -14,6 +15,7 @@ import type {
     ConstructionData,
     InventoryData,
     LeadsData,
+    MarketingData,
     ReportsProps,
     SalesData,
     TeamData,
@@ -104,6 +106,12 @@ export default function Reports({
 
                 {report === 'leads' && (
                     <LeadsReport data={data as LeadsData} period={period} />
+                )}
+                {report === 'marketing' && (
+                    <MarketingReport
+                        data={data as MarketingData}
+                        period={period}
+                    />
                 )}
                 {report === 'sales' && (
                     <SalesReport data={data as SalesData} period={period} />

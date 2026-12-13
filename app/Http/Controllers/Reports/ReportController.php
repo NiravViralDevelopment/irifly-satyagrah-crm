@@ -10,6 +10,7 @@ use App\Reports\ConstructionReport;
 use App\Reports\Csv;
 use App\Reports\InventoryReport;
 use App\Reports\LeadsReport;
+use App\Reports\MarketingReport;
 use App\Reports\ReportContext;
 use App\Reports\SalesReport;
 use App\Reports\TeamReport;
@@ -23,7 +24,7 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Reports: leads, sales, collections, inventory, the team and construction,
+ * Reports: leads, marketing, sales, collections, inventory, the team and construction,
  * each for the chosen period and the project in the switcher, and each
  * downloadable as a CSV. A report appears only when the plan has the module
  * it reads from.
@@ -32,6 +33,7 @@ class ReportController extends Controller
 {
     public const REPORTS = [
         'leads' => 'Leads',
+        'marketing' => 'Marketing',
         'sales' => 'Sales',
         'collections' => 'Collections',
         'inventory' => 'Inventory',
@@ -42,6 +44,8 @@ class ReportController extends Controller
     /** Download => the report it belongs to. */
     public const EXPORTS = [
         'leads' => 'leads',
+        'campaigns' => 'marketing',
+        'lead-quality' => 'marketing',
         'sales' => 'sales',
         'receipts' => 'collections',
         'dues' => 'collections',
@@ -71,6 +75,7 @@ class ReportController extends Controller
             'periods' => ReportPeriod::options(),
             'today' => $ctx->today,
             'data' => match ($report) {
+                'marketing' => MarketingReport::data($ctx),
                 'sales' => SalesReport::data($ctx),
                 'collections' => CollectionsReport::data($ctx),
                 'inventory' => InventoryReport::data($ctx),
@@ -90,6 +95,8 @@ class ReportController extends Controller
 
         $ctx = self::context($request);
         $sheet = match ($export) {
+            'campaigns' => MarketingReport::campaignsCsv($ctx),
+            'lead-quality' => MarketingReport::qualityCsv($ctx),
             'sales' => SalesReport::csv($ctx),
             'receipts' => CollectionsReport::receiptsCsv($ctx),
             'dues' => CollectionsReport::duesCsv($ctx),
@@ -121,6 +128,9 @@ class ReportController extends Controller
         if ($has(Module::Leads)) {
             $out[] = 'leads';
         }
+        if ($has(Module::Leads) && $user->canManageLeads()) {
+            $out[] = 'marketing';
+        }
         if ($has(Module::Deals)) {
             array_push($out, 'sales', 'collections');
         }
@@ -135,7 +145,7 @@ class ReportController extends Controller
         return $out;
     }
 
-    private static function context(Request $request): ReportContext
+    public static function context(Request $request): ReportContext
     {
         $tz = CurrentCompany::timezone();
         $range = $request->query('range');

@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers\Leads;
 
+use App\Actions\Leads\FindDuplicates;
 use App\Actions\Leads\SaveLead;
+use App\Enums\LeadRating;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
+use App\Enums\Module;
 use App\Enums\PropertyCategory;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\PriceLists\PriceListController;
+use App\Http\Presenters\CallPresenter;
 use App\Http\Presenters\DocumentPresenter;
 use App\Http\Presenters\InquiryPresenter;
 use App\Http\Presenters\LeadPresenter;
@@ -18,6 +23,7 @@ use App\Models\Customer;
 use App\Models\Inquiry;
 use App\Models\Lead;
 use App\Models\LeadActivity;
+use App\Models\PriceList;
 use App\Support\CurrentCompany;
 use App\Support\CurrentProject;
 use Illuminate\Http\RedirectResponse;
@@ -49,7 +55,7 @@ class LeadController extends Controller
 
         $leads = (clone $base)
             ->when($filters['status'] ?? null, fn ($q, string $s) => $q->where('status', $s))
-            ->with('assignee')
+            ->with(['assignee', 'campaign'])
             ->sorted($filters['sort'] ?? null)
             ->paginate(self::PER_PAGE)
             ->withQueryString();
@@ -82,8 +88,9 @@ class LeadController extends Controller
     public function store(LeadRequest $request, SaveLead $save): RedirectResponse
     {
         $lead = $save->create($request->leadData(), $request->user());
+        $warning = FindDuplicates::warning($lead);
 
-        $this->toast('Lead added.');
+        $this->toast($warning === null ? 'Lead added.' : "Lead added. {$warning}", $warning === null ? 'success' : 'warning');
 
         return to_route('leads.show', $lead);
     }
@@ -92,7 +99,7 @@ class LeadController extends Controller
     {
         Gate::authorize('view', $lead);
         $user = $request->user();
-        $lead->load(['assignee', 'creator', 'customer', 'property']);
+        $lead->load(['assignee', 'creator', 'customer', 'property', 'campaign']);
 
         $activities = $lead->activities()->with('user')->limit(100)->get()
             ->map(fn (LeadActivity $a): array => LeadPresenter::activity($a))
@@ -102,7 +109,32 @@ class LeadController extends Controller
             'lead' => LeadPresenter::detail($lead),
             'tasks' => TaskPresenter::forRecord($lead, $request->user()),
             'siteVisits' => SiteVisitPresenter::forSubject($lead, $request->user()),
+            'calls' => CallPresenter::forSubject($lead, $request->user()),
+            'duplicates' => [
+                'leads' => FindDuplicates::leads($lead)->map(fn (Lead $d): array => [
+                    'id' => $d->id,
+                    'name' => $d->name,
+                    'mobile' => $d->mobile,
+                    'email' => $d->email,
+                    'status' => ['value' => $d->status->value, 'label' => $d->status->label(), 'tone' => $d->status->tone()],
+                    'assignee' => $d->assignee?->name,
+                    'createdAt' => $d->created_at->toIso8601String(),
+                    'canOpen' => $user->can('view', $d),
+                    'canMerge' => $user->can('manage', Lead::class) && $user->can('update', $d),
+                ])->values()->all(),
+                'customers' => FindDuplicates::customers($lead)->map(fn (Customer $c): array => [
+                    'id' => $c->id,
+                    'name' => $c->name,
+                    'mobile' => $c->mobile,
+                    'sameMobile' => $c->mobile === $lead->mobile || $c->alternate_mobile === $lead->mobile,
+                    'canOpen' => $user->can('view', $c),
+                ])->values()->all(),
+            ],
             'documents' => DocumentPresenter::forRecord($lead, $request->user()),
+            'priceLists' => $user->company?->hasModule(Module::Properties)
+                ? PriceListController::visible($user)->where('is_active', true)->latest('id')->limit(20)->get()
+                    ->map(fn (PriceList $l): array => PriceListController::present($l))->all()
+                : [],
             'activities' => $activities,
             'inquiries' => $lead->inquiries()->visibleTo($user)->with(['assignee', 'property'])->latest('received_at')->limit(10)->get()
                 ->map(fn (Inquiry $i): array => InquiryPresenter::summary($i))->all(),
@@ -147,8 +179,11 @@ class LeadController extends Controller
             'status' => ['nullable', Rule::enum(LeadStatus::class)],
             'source' => ['nullable', Rule::enum(LeadSource::class)],
             'category' => ['nullable', Rule::enum(PropertyCategory::class)],
+            'rating' => ['nullable', Rule::in([...array_column(LeadRating::cases(), 'value'), 'none'])],
             'agent' => ['nullable', 'regex:/^(unassigned|\d+)$/'],
             'followup' => ['nullable', Rule::in(['overdue', 'today', 'upcoming', 'none'])],
+            'dup' => ['nullable', Rule::in(['1'])],
+            'campaign' => ['nullable', 'regex:/^(none|\d+)$/'],
             'sort' => ['nullable', Rule::in(['latest', 'oldest', 'followup', 'name', 'budget'])],
         ]);
 

@@ -20,6 +20,7 @@ use App\Models\Project;
 use App\Models\Property;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\CurrentCompany;
 use App\Support\IndianInput;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -90,7 +91,7 @@ class GroupController extends Controller
             'payment_amount' => ['required_if:record_payment,true', 'nullable', 'integer', 'min:1'],
             'payment_method' => ['required_if:record_payment,true', 'nullable', Rule::enum(PaymentMethod::class)],
             'payment_reference' => ['nullable', 'string', 'max:60'],
-            'paid_on' => ['nullable', 'date', 'before_or_equal:today'],
+            'paid_on' => ['nullable', 'date', 'before_or_equal:'.CurrentCompany::today()],
             'admin_notes' => ['nullable', 'string', 'max:5000'],
         ], [
             'owner_email.unique' => 'Someone already uses this email in Irifly.',

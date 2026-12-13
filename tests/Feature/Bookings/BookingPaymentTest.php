@@ -117,6 +117,26 @@ class BookingPaymentTest extends TestCase
                 ->where('ledger.balance', 38_00_000_00));
     }
 
+    public function test_a_payment_dated_today_in_india_is_accepted_before_530_am(): void
+    {
+        // 2 am in India is still the previous day in UTC, the app's own clock.
+        $this->travelTo(now()->setTimezone('Asia/Kolkata')->addDay()->setTime(2, 0));
+        $todayInIndia = now('Asia/Kolkata')->toDateString();
+        $this->assertNotSame($todayInIndia, now('UTC')->toDateString());
+
+        $this->post(route('bookings.payments.store', $this->booking), [
+            'amount' => '1,00,000',
+            'paid_on' => $todayInIndia,
+            'mode' => 'upi',
+        ])->assertSessionHasNoErrors();
+
+        $this->post(route('bookings.payments.store', $this->booking), [
+            'amount' => '1,00,000',
+            'paid_on' => now('Asia/Kolkata')->addDay()->toDateString(),
+            'mode' => 'upi',
+        ])->assertSessionHasErrors('paid_on');
+    }
+
     public function test_a_schedule_shows_what_is_overdue(): void
     {
         $this->put(route('bookings.schedule.update', $this->booking), [

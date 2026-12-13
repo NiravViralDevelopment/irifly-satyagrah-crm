@@ -23,6 +23,7 @@ final class SaveLead
         private AssignLead $assign,
         private CreateCustomerFromLead $createCustomer,
         private FollowUpService $followUps,
+        private AutoAssignLead $autoAssign,
     ) {}
 
     /**
@@ -30,10 +31,22 @@ final class SaveLead
      */
     public function create(array $data, User $by, ActivityType $how = ActivityType::Created): Lead
     {
-        return DB::transaction(function () use ($data, $by, $how): Lead {
+        return $this->createFor((int) $by->company_id, $data, $by, $how);
+    }
+
+    /**
+     * Create a lead in a group, with or without a person behind it (a web
+     * enquiry has nobody signed in).
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $meta  extra detail for the first timeline entry
+     */
+    public function createFor(int $companyId, array $data, ?User $by, ActivityType $how = ActivityType::Created, ?string $body = null, array $meta = []): Lead
+    {
+        return DB::transaction(function () use ($companyId, $data, $by, $how, $body, $meta): Lead {
             $lead = new Lead;
-            $lead->company_id = $by->company_id;
-            $lead->created_by = $by->id;
+            $lead->company_id = $companyId;
+            $lead->created_by = $by?->id;
             $lead->fill($this->attributes($data));
             $lead->status = LeadStatus::from($data['status'] ?? LeadStatus::New->value);
 
@@ -45,17 +58,22 @@ final class SaveLead
                 $lead->lost_reason = $data['lost_reason'] ?? null;
             }
 
-            $lead->assigned_to = $data['assigned_to'] ?? ($by->canManageLeads() ? null : $by->id);
+            $lead->assigned_to = $data['assigned_to'] ?? ($by === null || $by->canManageLeads() ? null : $by->id);
             $lead->save();
 
-            $lead->log($how, $by);
+            $lead->log($how, $by, $body, $meta);
 
-            if ($lead->next_follow_up_at !== null) {
+            // Nobody chosen: the group's rotation, when it has one, picks someone.
+            if ($lead->assigned_to === null) {
+                $this->autoAssign->handle($lead);
+            }
+
+            if ($lead->next_follow_up_at !== null && $by !== null) {
                 $this->followUps->setLeadNext($lead, $lead->next_follow_up_at, $by);
             }
 
             // A lead added or imported as converted is already a customer.
-            if ($lead->status === LeadStatus::Converted) {
+            if ($lead->status === LeadStatus::Converted && $by !== null) {
                 $this->createCustomer->handle($lead, $by);
             }
 
@@ -110,6 +128,7 @@ final class SaveLead
         $keys = [
             'name', 'mobile', 'email', 'interested_property', 'budget_from', 'budget_to',
             'preferred_location', 'property_category', 'source', 'next_follow_up_at', 'notes', 'property_id', 'project_id',
+            'campaign_id', 'utm',
         ];
 
         $attributes = array_intersect_key($data, array_flip($keys));

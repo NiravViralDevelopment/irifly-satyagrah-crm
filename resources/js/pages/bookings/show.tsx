@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { Ban, Building2, Pencil, Receipt, User } from 'lucide-react';
+import { Ban, Building2, FileText, Pencil, Receipt, User } from 'lucide-react';
 import { useState } from 'react';
 import { BookingSheet } from '@/components/bookings/booking-sheet';
 import { PaymentSheet } from '@/components/bookings/payment-sheet';
@@ -24,7 +24,10 @@ import {
 } from '@/design-system';
 import { BOOKING_STAGES, moneyLines, unitLabel } from '@/lib/bookings';
 import { formatDate, formatINR } from '@/lib/format';
-import { cancel as cancelBooking } from '@/routes/bookings';
+import {
+    form as bookingForm,
+    cancel as cancelBooking,
+} from '@/routes/bookings';
 import { show as customerShow } from '@/routes/customers';
 import { show as propertyShow } from '@/routes/properties';
 import type {
@@ -85,6 +88,12 @@ export default function BookingShow({
                             <StatusBadge tone={booking.status.tone}>
                                 {booking.status.label}
                             </StatusBadge>
+                            <Button variant="outline" asChild>
+                                <Link href={bookingForm(booking.id)}>
+                                    <FileText />
+                                    Booking form
+                                </Link>
+                            </Button>
                             {can.update && !cancelled && (
                                 <Button
                                     variant="outline"

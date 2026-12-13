@@ -78,7 +78,16 @@ export function StagePath({
                                 !done && !isCurrent && 'border-line-strong',
                             )}
                         />
-                        {stage.label}
+                        {/* On a phone there is room only for the current stage's name. */}
+                        <span
+                            className={cn(
+                                isCurrent || (won && i === n - 1)
+                                    ? 'max-sm:whitespace-nowrap'
+                                    : 'max-sm:sr-only',
+                            )}
+                        >
+                            {stage.label}
+                        </span>
                         <span className="min-h-4 text-xs leading-4 font-normal text-ink-muted tabular-nums">
                             {stage.meta}
                         </span>

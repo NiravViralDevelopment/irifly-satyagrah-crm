@@ -23,6 +23,7 @@ enum Module: string
     case UsersRoles = 'users_roles';
     case Branches = 'branches';
     case Construction = 'construction';
+    case Telephony = 'telephony';
 
     public function label(): string
     {
@@ -42,6 +43,7 @@ enum Module: string
             self::UsersRoles => 'User and role management',
             self::Branches => 'Branch management',
             self::Construction => 'Construction management',
+            self::Telephony => 'Cloud telephony',
         };
     }
 
@@ -63,6 +65,7 @@ enum Module: string
             self::UsersRoles => 'Custom roles and permission levels.',
             self::Branches => 'Several offices or branches under one group.',
             self::Construction => 'Site milestones, work progress, contractors, materials and site expenses.',
+            self::Telephony => 'Click-to-call, call logs, recordings, transcripts and AI call summaries.',
         };
     }
 
@@ -70,7 +73,7 @@ enum Module: string
     public function isBuilt(): bool
     {
         return in_array($this, [self::Dashboard, self::Leads, self::Customers, self::Properties, self::Inquiries, self::FollowUps, self::Tasks, self::Deals,
-            self::Construction, self::Reports, self::SiteVisits, self::Documents, self::Expenses], true);
+            self::Construction, self::Reports, self::SiteVisits, self::Documents, self::Expenses, self::Telephony], true);
     }
 
     /**

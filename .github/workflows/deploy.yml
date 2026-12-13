@@ -2,6 +2,7 @@ name: deploy
 
 # Builds the front end and ships it to the live site on every push to main.
 # Needs three repository secrets: SSH_KEY, SSH_HOST, SSH_USER.
+# The app lives in ~/satyagrah on the server, apart from the other CRMs on the same account.
 on:
   push:
     branches:
@@ -59,17 +60,23 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p 65002 -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
 
+      - name: Pull the code on the server
+        run: |
+          ssh -p 65002 -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            'cd ~/satyagrah && git pull --ff-only origin main'
+
       - name: Upload the built front end
         run: |
           rsync -az --delete \
             -e "ssh -p 65002 -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
             public/build/ \
-            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/irifly/public/build/"
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/satyagrah/public/build/"
 
-      - name: Pull the code and run migrations
+      - name: Install packages and run migrations
         run: |
           ssh -p 65002 -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
-            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" 'bash ~/deploy.sh'
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" 'bash -l ~/satyagrah/scripts/deploy.sh'
 
       - name: Remove the key
         if: always()

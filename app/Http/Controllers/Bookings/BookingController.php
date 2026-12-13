@@ -159,7 +159,7 @@ class BookingController extends Controller
         $data = $request->validate([
             'cancellation_reason' => ['required', 'string', 'max:255'],
             'refund_amount' => ['nullable', 'integer', 'min:0', 'max:999999999999'],
-            'refunded_on' => ['nullable', 'date', 'before_or_equal:today'],
+            'refunded_on' => ['nullable', 'date', 'before_or_equal:'.CurrentCompany::today()],
         ], [
             'cancellation_reason.required' => 'Say why the sale was cancelled.',
         ]);

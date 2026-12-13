@@ -20,7 +20,7 @@ class LeadCsvController extends Controller
     /** Column order for the template, imports and exports. */
     public const COLUMNS = [
         'name', 'mobile', 'email', 'interested_property', 'budget_from', 'budget_to',
-        'preferred_location', 'property_category', 'source', 'status', 'assigned_to_email',
+        'preferred_location', 'property_category', 'source', 'campaign', 'status', 'assigned_to_email',
         'next_follow_up', 'notes',
     ];
 
@@ -35,7 +35,7 @@ class LeadCsvController extends Controller
             ->visibleTo($user)
             ->inProject(CurrentProject::id())
             ->filter(Arr::except($filters, ['sort']), $timezone)
-            ->with('assignee')
+            ->with(['assignee', 'campaign'])
             ->sorted($filters['sort'] ?? null);
 
         $name = 'irifly-leads-'.now($timezone)->format('Y-m-d').'.csv';
@@ -65,6 +65,7 @@ class LeadCsvController extends Controller
                         $safe($lead->preferred_location),
                         $lead->property_category?->label(),
                         $lead->source->label(),
+                        $safe($lead->campaign?->name),
                         $lead->status->label(),
                         $lead->assignee?->email,
                         $lead->next_follow_up_at?->setTimezone($timezone)->format('d/m/Y H:i'),
@@ -93,7 +94,7 @@ class LeadCsvController extends Controller
             fputcsv($out, self::COLUMNS, escape: '');
             fputcsv($out, [
                 'Rohan Mehta', '9820041123', 'rohan@example.com', '3 BHK, Skyline Heights', '12000000', '15000000',
-                'Andheri West', 'Residential', 'Website', 'New', '', '10/12/2026 11:00', 'Wants east-facing flat',
+                'Andheri West', 'Residential', 'Website', '', 'New', '', '10/12/2026 11:00', 'Wants east-facing flat',
             ], escape: '');
             fclose($out);
         }, 'irifly-leads-template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

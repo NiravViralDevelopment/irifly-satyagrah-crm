@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Actions\Leads\FindDuplicates;
 use App\Enums\ActivityType;
+use App\Enums\LeadRating;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use App\Enums\PropertyCategory;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\BelongsToProject;
+use App\Support\CurrentCompany;
 use Carbon\CarbonInterface;
 use Database\Factories\LeadFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,6 +36,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property PropertyCategory|null $property_category
  * @property LeadSource $source
  * @property LeadStatus $status
+ * @property LeadRating|null $rating
+ * @property string|null $rating_source manual, visit, call or feedback
+ * @property CarbonInterface|null $rating_set_at
+ * @property int|null $campaign_id
+ * @property array<string, string>|null $utm utm_source, utm_medium, utm_campaign, utm_term, utm_content
  * @property int|null $assigned_to
  * @property int|null $created_by
  * @property CarbonInterface|null $next_follow_up_at
@@ -66,6 +74,8 @@ class Lead extends Model
             'assigned_to' => 'integer',
             'created_by' => 'integer',
             'status' => LeadStatus::class,
+            'rating' => LeadRating::class,
+            'rating_set_at' => 'datetime',
             'source' => LeadSource::class,
             'property_category' => PropertyCategory::class,
             'budget_from' => 'integer',
@@ -73,7 +83,17 @@ class Lead extends Model
             'next_follow_up_at' => 'datetime',
             'converted_at' => 'datetime',
             'last_contacted_at' => 'datetime',
+            'campaign_id' => 'integer',
+            'utm' => 'array',
         ];
+    }
+
+    /**
+     * @return BelongsTo<Campaign, $this>
+     */
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(Campaign::class);
     }
 
     /**
@@ -194,7 +214,13 @@ class Lead extends Model
         $query
             ->when($filters['status'] ?? null, fn (Builder $q, string $v) => $q->where('status', $v))
             ->when($filters['source'] ?? null, fn (Builder $q, string $v) => $q->where('source', $v))
-            ->when($filters['category'] ?? null, fn (Builder $q, string $v) => $q->where('property_category', $v));
+            ->when($filters['category'] ?? null, fn (Builder $q, string $v) => $q->where('property_category', $v))
+            ->when($filters['rating'] ?? null, fn (Builder $q, string $v) => $v === 'none' ? $q->whereNull('rating') : $q->where('rating', $v))
+            ->when($filters['campaign'] ?? null, fn (Builder $q, string $v) => $v === 'none' ? $q->whereNull('campaign_id') : $q->where('campaign_id', (int) $v));
+
+        if (! empty($filters['dup'])) {
+            FindDuplicates::scope($query, (int) CurrentCompany::id());
+        }
 
         $agent = $filters['agent'] ?? null;
 

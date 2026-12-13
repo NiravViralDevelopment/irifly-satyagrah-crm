@@ -2,13 +2,19 @@
 
 namespace App\Actions\SiteVisits;
 
+use App\Actions\FollowUps\FollowUpService;
 use App\Actions\Leads\ChangeLeadStatus;
+use App\Actions\Leads\RateLead;
 use App\Enums\ActivityType;
 use App\Enums\CustomerActivityType;
+use App\Enums\FollowUpStatus;
+use App\Enums\FollowUpType;
+use App\Enums\LeadRating;
 use App\Enums\LeadStatus;
 use App\Enums\SiteVisitStatus;
 use App\Enums\VisitInterest;
 use App\Models\Customer;
+use App\Models\FollowUp;
 use App\Models\Lead;
 use App\Models\Property;
 use App\Models\SiteVisit;
@@ -16,6 +22,7 @@ use App\Models\User;
 use App\Support\CurrentProject;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
@@ -28,7 +35,17 @@ final class SiteVisitService
     /** Lead stages that a completed visit moves forward. */
     private const BEFORE_VISIT = [LeadStatus::New, LeadStatus::Contacted, LeadStatus::Interested];
 
-    public function __construct(private ChangeLeadStatus $leadStatus) {}
+    /** Days until the call after a visit, by how keen they were. Not interested: no call. */
+    public const FOLLOW_UP_DAYS = ['hot' => 1, 'warm' => 3, 'cold' => 7];
+
+    /** The planned call's time of day, in the group's time zone. */
+    private const FOLLOW_UP_HOUR = 11;
+
+    public function __construct(
+        private ChangeLeadStatus $leadStatus,
+        private RateLead $rate,
+        private FollowUpService $followUps,
+    ) {}
 
     /**
      * @param  array{property_id?: int|null, assigned_to?: int|null, visitors?: int|null, pickup?: bool, notes?: string|null}  $details
@@ -105,18 +122,22 @@ final class SiteVisitService
         });
     }
 
-    /** They came. Record how keen they were and what they said. */
-    public function complete(SiteVisit $visit, User $by, ?VisitInterest $interest, ?string $feedback): SiteVisit
+    /**
+     * They came. Record how keen they were and what they said, rate the lead
+     * from it, and plan the next call unless one is already planned.
+     */
+    public function complete(SiteVisit $visit, User $by, ?VisitInterest $interest, ?string $feedback, bool $planFollowUp = true): SiteVisit
     {
         $this->ensureScheduled($visit);
 
-        return DB::transaction(function () use ($visit, $by, $interest, $feedback): SiteVisit {
+        return DB::transaction(function () use ($visit, $by, $interest, $feedback, $planFollowUp): SiteVisit {
             $visit->forceFill([
                 'status' => SiteVisitStatus::Done,
                 'interest' => $interest,
                 'feedback' => $feedback,
                 'completed_at' => now(),
                 'completed_by' => $by->id,
+                'feedback_token' => Str::random(40),
             ])->save();
 
             $this->log($visit, $by);
@@ -128,10 +149,78 @@ final class SiteVisitService
                 if (in_array($subject->status, self::BEFORE_VISIT, true)) {
                     $this->leadStatus->handle($subject, LeadStatus::SiteVisit, $by);
                 }
+
+                if ($interest !== null) {
+                    $this->rate->handle($subject, LeadRating::fromInterest($interest), $by, 'visit');
+                }
+            }
+
+            if ($planFollowUp && $subject !== null && $interest !== null) {
+                $this->planFollowUp($visit, $subject, $interest, $by);
             }
 
             return $visit;
         });
+    }
+
+    /** The customer's own word on the visit, from the feedback link. */
+    public function recordFeedback(SiteVisit $visit, int $rating, ?string $comments): SiteVisit
+    {
+        return DB::transaction(function () use ($visit, $rating, $comments): SiteVisit {
+            $visit->forceFill([
+                'customer_rating' => max(1, min(5, $rating)),
+                'customer_feedback' => $comments,
+                'customer_feedback_at' => now(),
+            ])->save();
+
+            $subject = $visit->subject();
+            $meta = ['rating' => $visit->customer_rating, 'visit_id' => $visit->id, 'where' => $visit->place()];
+
+            match (true) {
+                $subject instanceof Lead => $subject->log(ActivityType::VisitFeedback, null, $comments, $meta),
+                $subject instanceof Customer => $subject->log(CustomerActivityType::VisitFeedback, null, $comments, $meta),
+                default => null,
+            };
+
+            // Low marks from the customer are worth a manager's attention: the lead cools.
+            if ($subject instanceof Lead && $visit->customer_rating <= 2 && $subject->rating !== LeadRating::Cold) {
+                $this->rate->handle($subject, LeadRating::Cold, null, 'feedback');
+            }
+
+            return $visit;
+        });
+    }
+
+    /** A call one, three or seven days after the visit, unless a later one is already planned. */
+    private function planFollowUp(SiteVisit $visit, Lead|Customer $subject, VisitInterest $interest, User $by): void
+    {
+        $days = self::FOLLOW_UP_DAYS[$interest->value] ?? null;
+
+        if ($days === null) {
+            return;
+        }
+
+        $column = $subject instanceof Lead ? 'lead_id' : 'customer_id';
+        $planned = FollowUp::query()->where($column, $subject->id)
+            ->where('status', FollowUpStatus::Pending)
+            ->where('due_at', '>=', now())
+            ->exists();
+
+        if ($planned) {
+            return;
+        }
+
+        $timezone = $subject->company->timezone ?? 'Asia/Kolkata';
+        $at = now($timezone)->addDays($days)->setTime(self::FOLLOW_UP_HOUR, 0)->utc();
+        $where = $visit->place();
+
+        $followUp = $this->followUps->schedule($subject, $at, $by, [
+            'type' => FollowUpType::Call,
+            'notes' => 'After the site visit'.($where !== null ? " to {$where}" : '').': '.mb_strtolower($interest->label()).'.',
+            'assigned_to' => $visit->assigned_to ?? $subject->assigned_to ?? $by->id,
+        ]);
+
+        $visit->forceFill(['follow_up_id' => $followUp->id])->save();
     }
 
     /** They did not turn up, or the visit was called off. */

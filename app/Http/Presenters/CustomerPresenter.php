@@ -161,7 +161,8 @@ final class CustomerPresenter
             CustomerActivityType::ConvertedFromLead => 'Created from a converted lead',
             CustomerActivityType::Updated => 'Details updated',
             CustomerActivityType::Note => 'Note',
-            CustomerActivityType::Call => 'Call logged',
+            CustomerActivityType::Call => isset($meta['call_id']) ? CallPresenter::timelineTitle($meta) : 'Call logged',
+            CustomerActivityType::CallSummary => 'Call summary',
             CustomerActivityType::Assigned => isset($meta['to']) && $meta['to'] ? 'Assigned to '.$meta['to'] : 'Unassigned',
             CustomerActivityType::RequirementAdded => 'Requirement added: '.$summary,
             CustomerActivityType::RequirementUpdated => 'Requirement updated: '.$summary,
@@ -174,6 +175,7 @@ final class CustomerPresenter
             CustomerActivityType::PropertyDeal => trim(($meta['label'] ?? 'Property').' '.($meta['property'] ?? '')),
             CustomerActivityType::SiteVisitScheduled => 'Site visit scheduled'.(isset($meta['where']) ? ' at '.$meta['where'] : ''),
             CustomerActivityType::SiteVisitDone => self::visitTitle($meta),
+            CustomerActivityType::VisitFeedback => self::feedbackTitle($meta),
         };
     }
 
@@ -188,5 +190,15 @@ final class CustomerPresenter
         };
 
         return $title.(isset($meta['where']) ? ' at '.$meta['where'] : '').(isset($meta['interest']) ? ': '.mb_strtolower((string) $meta['interest']) : '');
+    }
+
+    /**
+     * "Rated the site visit 4 of 5".
+     *
+     * @param  array<string, mixed>  $meta
+     */
+    public static function feedbackTitle(array $meta): string
+    {
+        return 'Rated the site visit '.((int) ($meta['rating'] ?? 0)).' of 5';
     }
 }

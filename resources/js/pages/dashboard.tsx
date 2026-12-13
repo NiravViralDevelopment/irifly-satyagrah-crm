@@ -3,6 +3,7 @@ import { ActivityFeed } from '@/components/dashboard/activity-feed';
 import { InventoryPanel } from '@/components/dashboard/inventory-panel';
 import { KpiTiles } from '@/components/dashboard/kpi-tiles';
 import { LeadTrend } from '@/components/dashboard/lead-trend';
+import { PrioritiesPanel } from '@/components/dashboard/priorities-panel';
 import { TeamTable } from '@/components/dashboard/team-table';
 import { TodayPanel } from '@/components/dashboard/today-panel';
 import { PageHeader, Panel, SelectInput } from '@/design-system';
@@ -22,6 +23,7 @@ export default function Dashboard({
     scope,
     kpis,
     today,
+    priorities,
     inventory,
     trend,
     pipeline,
@@ -32,6 +34,7 @@ export default function Dashboard({
     const maxStage = Math.max(1, ...pipeline.map((s) => s.count));
     const maxSource = Math.max(1, ...sources.map((s) => s.leads));
     const hasToday = Boolean(today.followUps || today.tasks);
+    const hasMine = hasToday || priorities !== null;
 
     return (
         <>
@@ -61,16 +64,23 @@ export default function Dashboard({
 
                 <KpiTiles kpis={kpis} previousLabel={period.previousLabel} />
 
-                {(hasToday || inventory) && (
+                {(hasMine || inventory) && (
                     <div
                         className={cn(
                             'grid grid-cols-1 items-start gap-6 [&>*]:min-w-0',
-                            hasToday &&
+                            hasMine &&
                                 inventory &&
                                 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]',
                         )}
                     >
-                        {hasToday && <TodayPanel today={today} />}
+                        {hasMine && (
+                            <div className="flex flex-col gap-6 [&>*]:min-w-0">
+                                {hasToday && <TodayPanel today={today} />}
+                                {priorities && (
+                                    <PrioritiesPanel items={priorities} />
+                                )}
+                            </div>
+                        )}
                         {inventory && (
                             <InventoryPanel
                                 inventory={inventory}

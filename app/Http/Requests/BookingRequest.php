@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Enums\PaymentMode;
 use App\Models\Booking;
 use App\Models\User;
+use App\Support\CurrentCompany;
 use App\Support\IndianInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -60,7 +61,7 @@ class BookingRequest extends FormRequest
             'customer_id' => ['required', 'integer', $company],
             'lead_id' => ['nullable', 'integer', Rule::exists('leads', 'id')->where('company_id', $user->company_id)->whereNull('deleted_at')],
             'status' => ['required', Rule::enum(BookingStatus::class)],
-            'booked_on' => ['required', 'date', 'before_or_equal:today'],
+            'booked_on' => ['required', 'date', 'before_or_equal:'.CurrentCompany::today()],
 
             'agreement_value' => ['required', 'integer', 'min:1', 'max:999999999999'],
             'discount' => ['required', 'integer', 'min:0', 'lte:agreement_value'],
@@ -68,7 +69,7 @@ class BookingRequest extends FormRequest
             'other_charges' => ['required', 'integer', 'min:0', 'max:999999999999'],
 
             'token_amount' => ['nullable', 'integer', 'min:1', 'max:999999999999'],
-            'token_paid_on' => ['nullable', 'date', 'before_or_equal:today', 'required_with:token_amount'],
+            'token_paid_on' => ['nullable', 'date', 'before_or_equal:'.CurrentCompany::today(), 'required_with:token_amount'],
             'token_mode' => ['nullable', Rule::enum(PaymentMode::class), 'required_with:token_amount'],
             'token_reference' => ['nullable', 'string', 'max:80'],
 

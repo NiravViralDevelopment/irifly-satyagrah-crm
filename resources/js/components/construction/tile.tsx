@@ -13,11 +13,11 @@ export function Tile({
     tone?: 'coral' | 'amber';
 }) {
     return (
-        <div className="rounded-lg border border-line bg-surface p-4">
+        <div className="min-w-0 rounded-lg border border-line bg-surface p-3 sm:p-4">
             <p className="text-xs text-ink-muted">{label}</p>
             <p
                 className={cn(
-                    'mt-1 text-2xl font-semibold tabular-nums',
+                    'mt-1 text-xl font-semibold tabular-nums sm:text-2xl',
                     tone === 'coral' && 'text-coral-ink',
                     tone === 'amber' && 'text-amber-ink',
                     !tone && 'text-ink',
@@ -25,7 +25,9 @@ export function Tile({
             >
                 {value}
             </p>
-            <p className="mt-0.5 text-[13px] text-ink-muted">{hint}</p>
+            <p className="mt-0.5 text-xs text-ink-muted sm:text-[13px]">
+                {hint}
+            </p>
         </div>
     );
 }

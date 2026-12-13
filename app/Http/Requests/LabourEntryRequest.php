@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
+use App\Support\CurrentCompany;
 use App\Support\IndianInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -41,7 +42,7 @@ class LabourEntryRequest extends FormRequest
             'project_id' => ['required', 'integer', $inCompany('projects')->whereNull('deleted_at')],
             'contractor_id' => ['nullable', 'integer', $inCompany('construction_parties')->where('kind', 'contractor')->whereNull('deleted_at')],
             'milestone_id' => ['nullable', 'integer', $inCompany('construction_milestones')],
-            'worked_on' => ['required', 'date', 'before_or_equal:today'],
+            'worked_on' => ['required', 'date', 'before_or_equal:'.CurrentCompany::today()],
             'skilled' => ['required', 'integer', 'min:0', 'max:5000'],
             'unskilled' => ['required', 'integer', 'min:0', 'max:5000'],
             'skilled_rate' => ['required', 'integer', 'min:0', 'max:1000000'],

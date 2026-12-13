@@ -6,6 +6,7 @@ use App\Enums\ActivityType;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use App\Enums\PropertyCategory;
+use App\Models\Campaign;
 use App\Models\User;
 use App\Support\CurrentProject;
 use App\Support\IndianInput;
@@ -39,6 +40,11 @@ final class ImportLeads
         $line = 0;
         $timezone = $by->company->timezone ?? 'Asia/Kolkata';
         $team = User::query()->teammatesOf($by)->get()->keyBy(fn (User $u): string => strtolower($u->email));
+        $campaigns = [];
+        foreach (Campaign::query()->where('company_id', $by->company_id)->get(['id', 'name', 'code', 'source']) as $c) {
+            $campaigns[mb_strtolower($c->name)] = $c;
+            $campaigns[$c->code] = $c;
+        }
 
         foreach ($file as $row) {
             $line++;
@@ -82,6 +88,19 @@ final class ImportLeads
                     : null,
                 'assigned_to' => null,
             ];
+
+            $campaignName = mb_strtolower((string) ($values['campaign'] ?? ''));
+
+            if ($campaignName !== '') {
+                $campaign = $campaigns[$campaignName] ?? null;
+                $data['campaign_id'] = $campaign?->id;
+
+                if ($campaign === null) {
+                    $errors[] = "Row {$line}: no campaign called {$values['campaign']}, so the lead was added without one.";
+                } elseif (($values['source'] ?? '') === '') {
+                    $data['source'] = $campaign->source->value;
+                }
+            }
 
             $assignedEmail = strtolower((string) ($values['assigned_to_email'] ?? ''));
 

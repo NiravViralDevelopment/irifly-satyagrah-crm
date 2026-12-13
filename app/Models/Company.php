@@ -36,6 +36,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $address
  * @property string|null $status_reason
  * @property string|null $admin_notes
+ * @property bool $daily_sales_report managers get the evening email
  * @property CarbonInterface $created_at
  */
 class Company extends Model
@@ -70,6 +71,7 @@ class Company extends Model
             'current_period_ends_at' => 'datetime',
             'extra_users' => 'integer',
             'module_overrides' => 'array',
+            'daily_sales_report' => 'boolean',
         ];
     }
 

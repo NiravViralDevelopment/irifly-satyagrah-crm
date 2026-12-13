@@ -14,9 +14,11 @@ use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\PasswordCodeController;
 use App\Http\Controllers\Bookings\BookingController;
+use App\Http\Controllers\Bookings\BookingFormController;
 use App\Http\Controllers\Bookings\BookingPaymentController;
 use App\Http\Controllers\Bookings\SalesOverviewController;
 use App\Http\Controllers\Bookings\SalesTargetController;
+use App\Http\Controllers\Campaigns\CampaignController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\Construction\InspectionController;
 use App\Http\Controllers\Construction\MaterialController;
@@ -42,15 +44,23 @@ use App\Http\Controllers\Inquiries\InquiryController;
 use App\Http\Controllers\Inquiries\InquiryCsvController;
 use App\Http\Controllers\Inquiries\InquiryRequirementController;
 use App\Http\Controllers\Inquiries\InquiryStatusController;
+use App\Http\Controllers\Leads\EnquiryController;
 use App\Http\Controllers\Leads\LeadActivityController;
 use App\Http\Controllers\Leads\LeadAssignmentController;
+use App\Http\Controllers\Leads\LeadAssignmentSettingsController;
 use App\Http\Controllers\Leads\LeadBoardController;
 use App\Http\Controllers\Leads\LeadBulkController;
 use App\Http\Controllers\Leads\LeadController;
 use App\Http\Controllers\Leads\LeadConversionController;
 use App\Http\Controllers\Leads\LeadCsvController;
 use App\Http\Controllers\Leads\LeadFollowUpController;
+use App\Http\Controllers\Leads\LeadMergeController;
+use App\Http\Controllers\Leads\LeadRatingController;
+use App\Http\Controllers\Leads\LeadShareController;
 use App\Http\Controllers\Leads\LeadStatusController;
+use App\Http\Controllers\Leads\LeadSuggestionController;
+use App\Http\Controllers\PriceLists\PriceListController;
+use App\Http\Controllers\PriceLists\PublicPriceListController;
 use App\Http\Controllers\Properties\PropertyActivityController;
 use App\Http\Controllers\Properties\PropertyBulkController;
 use App\Http\Controllers\Properties\PropertyController;
@@ -60,16 +70,46 @@ use App\Http\Controllers\Properties\PropertyNameController;
 use App\Http\Controllers\Properties\PropertyNumberController;
 use App\Http\Controllers\Properties\PropertyStatusController;
 use App\Http\Controllers\Properties\UnitGridController;
+use App\Http\Controllers\Reports\LeaderboardController;
 use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\SiteVisits\SiteVisitController;
+use App\Http\Controllers\SiteVisits\VisitFeedbackController;
 use App\Http\Controllers\Tasks\TaskController;
 use App\Http\Controllers\Team\TeamController;
+use App\Http\Controllers\Telephony\CallController;
+use App\Http\Controllers\Telephony\TelephonySettingsController;
+use App\Http\Controllers\Telephony\TelephonyWebhookController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Middleware\EnsureUserHasCompany;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [WelcomeController::class, 'show'])->name('home');
 Route::post('/demo', [WelcomeController::class, 'demo'])->middleware('throttle:5,1')->name('demo.store');
+
+/*
+| Pages for the group's customers, opened from links the team sends. No sign-in:
+| the random token in each link is the key.
+*/
+Route::get('feedback/{token}', [VisitFeedbackController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:60,1')->name('visit-feedback.show');
+Route::post('feedback/{token}', [VisitFeedbackController::class, 'store'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:10,1')->name('visit-feedback.store');
+
+// Shared price lists and their brochures; the token in the link is the key.
+Route::get('prices/{token}', [PublicPriceListController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:60,1')->name('price-list.show');
+Route::get('prices/{token}/brochures/{document}', [PublicPriceListController::class, 'brochure'])->where('token', '[A-Za-z0-9]{40}')->whereNumber('document')->middleware('throttle:30,1')->name('price-list.brochure');
+
+// The public enquiry form a group links from its ads and website; no sign-in.
+Route::get('enquire/{company}', [EnquiryController::class, 'show'])->where('company', '[A-Za-z0-9-]+')->middleware('throttle:60,1')->name('enquiry.show');
+Route::post('enquire/{company}', [EnquiryController::class, 'store'])->where('company', '[A-Za-z0-9-]+')->middleware('throttle:6,1')->name('enquiry.store');
+
+/*
+| Cloud telephony webhooks. No sign-in: the secret token in the URL identifies the group.
+| Exempt from CSRF in bootstrap/app.php.
+*/
+Route::prefix('webhooks/telephony/{token}')->where(['token' => '[A-Za-z0-9]{48}'])->middleware('throttle:240,1')->group(function (): void {
+    Route::post('status', [TelephonyWebhookController::class, 'status'])->name('telephony.webhooks.status');
+    Route::match(['get', 'post'], 'incoming', [TelephonyWebhookController::class, 'incoming'])->name('telephony.webhooks.incoming');
+    Route::get('route', [TelephonyWebhookController::class, 'route'])->name('telephony.webhooks.route');
+});
 
 /*
 | Forgotten password, by a six-digit code sent to the person's email.
@@ -111,6 +151,14 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::patch('leads/{lead}/status', LeadStatusController::class)->whereNumber('lead')->name('leads.status');
             Route::patch('leads/{lead}/assign', LeadAssignmentController::class)->whereNumber('lead')->name('leads.assign');
             Route::patch('leads/{lead}/followup', LeadFollowUpController::class)->whereNumber('lead')->name('leads.followup');
+            Route::patch('leads/{lead}/rating', LeadRatingController::class)->whereNumber('lead')->name('leads.rating');
+            Route::post('leads/{lead}/merge', LeadMergeController::class)->whereNumber('lead')->name('leads.merge');
+            Route::post('leads/{lead}/shared', LeadShareController::class)->whereNumber('lead')->name('leads.shared');
+            Route::post('leads/{lead}/suggestion', LeadSuggestionController::class)->whereNumber('lead')->middleware('throttle:20,1')->name('leads.suggestion');
+            Route::get('leaderboard', LeaderboardController::class)->name('leaderboard');
+            Route::resource('campaigns', CampaignController::class)->only(['index', 'store', 'update', 'destroy'])->where(['campaign' => '[0-9]+']);
+            Route::get('settings/lead-assignment', [LeadAssignmentSettingsController::class, 'edit'])->name('lead-assignment.edit');
+            Route::put('settings/lead-assignment', [LeadAssignmentSettingsController::class, 'update'])->name('lead-assignment.update');
             Route::post('leads/{lead}/activities', LeadActivityController::class)->whereNumber('lead')->name('leads.activities.store');
             Route::post('leads/{lead}/convert', LeadConversionController::class)->whereNumber('lead')->name('leads.convert');
         });
@@ -137,6 +185,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::middleware('module:properties')->group(function () {
             // Property management (module 4).
             Route::get('units', UnitGridController::class)->name('units.grid');
+            Route::resource('price-lists', PriceListController::class)->only(['index', 'store', 'update', 'destroy'])
+                ->parameters(['price-lists' => 'priceList'])->where(['priceList' => '[0-9]+']);
             Route::get('properties/csv/template', [PropertyCsvController::class, 'template'])->name('properties.csv.template');
             Route::get('properties/csv', [PropertyCsvController::class, 'download'])->name('properties.csv.download');
             Route::post('properties/csv', [PropertyCsvController::class, 'upload'])->name('properties.csv.upload');
@@ -229,6 +279,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
             Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
             Route::get('bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking')->name('bookings.show');
+            Route::get('bookings/{booking}/form', BookingFormController::class)->whereNumber('booking')->name('bookings.form');
             Route::patch('bookings/{booking}', [BookingController::class, 'update'])->whereNumber('booking')->name('bookings.update');
             Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->whereNumber('booking')->name('bookings.cancel');
             Route::post('bookings/{booking}/payments', [BookingPaymentController::class, 'store'])->whereNumber('booking')->name('bookings.payments.store');
@@ -300,6 +351,20 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::post('expenses/{expense}/review', [ExpenseController::class, 'review'])->whereNumber('expense')->name('expenses.review');
             Route::get('expenses/{expense}/receipt', [ExpenseController::class, 'receipt'])->whereNumber('expense')->name('expenses.receipt');
             Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->whereNumber('expense')->name('expenses.destroy');
+        });
+
+        Route::middleware('module:telephony')->group(function () {
+            // Cloud telephony: click-to-call, the call log, recordings, transcripts and summaries.
+            Route::get('calls', [CallController::class, 'index'])->name('calls.index');
+            Route::get('calls/live', [CallController::class, 'live'])->name('calls.live');
+            Route::post('calls', [CallController::class, 'store'])->middleware('throttle:20,1')->name('calls.store');
+            Route::patch('calls/{call}', [CallController::class, 'update'])->whereNumber('call')->name('calls.update');
+            Route::post('calls/{call}/retry', [CallController::class, 'retry'])->whereNumber('call')->name('calls.retry');
+            Route::get('calls/{call}/recording', [CallController::class, 'recording'])->whereNumber('call')->name('calls.recording');
+
+            Route::get('settings/telephony', [TelephonySettingsController::class, 'edit'])->name('telephony.edit');
+            Route::put('settings/telephony', [TelephonySettingsController::class, 'update'])->name('telephony.update');
+            Route::post('settings/telephony/test', [TelephonySettingsController::class, 'test'])->middleware('throttle:10,1')->name('telephony.test');
         });
 
         // Modules from the product plan whose screens are not built yet.

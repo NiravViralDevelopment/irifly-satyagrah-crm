@@ -1,4 +1,4 @@
-import { Search, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -49,7 +49,19 @@ export function LeadFilterBar({
     children?: ReactNode;
 }) {
     const [query, setQuery] = useState(filters.q ?? '');
+    const [open, setOpen] = useState(false);
     const firstRender = useRef(true);
+    const active = (
+        [
+            'source',
+            'category',
+            'rating',
+            'agent',
+            'followup',
+            'campaign',
+            'dup',
+        ] as LeadFilterKey[]
+    ).filter((k) => filters[k]).length;
 
     useEffect(() => {
         if (firstRender.current) {
@@ -96,7 +108,7 @@ export function LeadFilterBar({
 
     return (
         <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-            <label className="flex h-control-sm w-full items-center gap-2 rounded-md border border-line-strong bg-surface px-2.5 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-focus sm:w-64">
+            <label className="flex h-control-sm min-w-0 flex-1 items-center gap-2 rounded-md border border-line-strong bg-surface px-2.5 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-focus sm:w-64 sm:flex-none">
                 <Search className="size-4 text-ink-muted" aria-hidden="true" />
                 <input
                     value={query}
@@ -106,25 +118,60 @@ export function LeadFilterBar({
                     className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-muted"
                 />
             </label>
-            {filterSelect('source', 'Any source', options.sources)}
-            {filterSelect('category', 'Any category', options.categories)}
-            {canManage && filterSelect('agent', 'Any agent', teamOptions)}
-            {filterSelect('followup', 'Any follow-up', followUpOptions)}
-            {hasFilters && (
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-tide-ink"
-                    onClick={() => {
-                        setQuery('');
-                        onClear();
-                    }}
-                >
-                    <X />
-                    Clear filters
-                </Button>
-            )}
-            {children}
+            {/* On a phone the filters fold away behind one button, so the list starts higher. */}
+            <Button
+                variant="outline"
+                size="sm"
+                className={cn(
+                    'sm:hidden',
+                    active > 0 && 'border-tide bg-tide-soft text-tide-ink',
+                )}
+                onClick={() => setOpen((o) => !o)}
+                aria-expanded={open}
+                aria-controls="lead-filters"
+            >
+                <SlidersHorizontal />
+                Filters{active > 0 ? ` (${active})` : ''}
+            </Button>
+            <div
+                id="lead-filters"
+                className={cn(
+                    'w-full flex-wrap items-center gap-2 sm:contents',
+                    open ? 'flex' : 'hidden',
+                )}
+            >
+                {filterSelect('source', 'Any source', options.sources)}
+                {filterSelect('category', 'Any category', options.categories)}
+                {filterSelect('rating', 'Any rating', [
+                    ...options.ratings,
+                    { value: 'none', label: 'Not rated' },
+                ])}
+                {canManage && filterSelect('agent', 'Any agent', teamOptions)}
+                {filterSelect('followup', 'Any follow-up', followUpOptions)}
+                {options.campaigns.length > 0 &&
+                    filterSelect('campaign', 'Any campaign', [
+                        ...options.campaigns,
+                        { value: 'none', label: 'No campaign' },
+                    ])}
+                {filterSelect('dup', 'All leads', [
+                    { value: '1', label: 'Possible duplicates' },
+                ])}
+                {hasFilters && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-tide-ink"
+                        onClick={() => {
+                            setQuery('');
+                            onClear();
+                        }}
+                    >
+                        <X />
+                        Clear filters
+                    </Button>
+                )}
+                {children}
+            </div>
         </div>
     );
 }

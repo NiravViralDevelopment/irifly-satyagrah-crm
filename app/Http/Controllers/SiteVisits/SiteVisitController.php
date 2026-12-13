@@ -150,10 +150,17 @@ class SiteVisitController extends Controller
         $data = $request->validate([
             'interest' => ['required', Rule::enum(VisitInterest::class)],
             'feedback' => ['nullable', 'string', 'max:2000'],
+            'plan_follow_up' => ['nullable', 'boolean'],
         ], ['interest.required' => 'Choose how interested they were.']);
 
         try {
-            $visits->complete($siteVisit, $request->user(), VisitInterest::from($data['interest']), $data['feedback'] ?? null);
+            $visits->complete(
+                $siteVisit,
+                $request->user(),
+                VisitInterest::from($data['interest']),
+                $data['feedback'] ?? null,
+                (bool) ($data['plan_follow_up'] ?? true),
+            );
         } catch (InvalidArgumentException $e) {
             throw ValidationException::withMessages(['interest' => $e->getMessage()]);
         }

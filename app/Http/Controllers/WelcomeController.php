@@ -50,6 +50,7 @@ class WelcomeController extends Controller
             'users_roles' => 'custom roles',
             'branches' => 'branches',
             'construction' => 'Construction',
+            'telephony' => 'Cloud calling and call recordings',
         ];
     }
 

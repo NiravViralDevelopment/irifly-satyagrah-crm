@@ -15,28 +15,35 @@ import {
     House,
     ListTodo,
     MapPin,
+    Megaphone,
+    Tags,
     MessageSquareText,
     Network,
     HardHat,
     Milestone,
     PackageSearch,
+    PhoneCall,
     ShieldCheck,
     ShoppingCart,
     TrendingUp,
+    Trophy,
     Truck,
     Users,
     Wallet,
 } from 'lucide-react';
-import { dashboard } from '@/routes';
+import { dashboard, leaderboard } from '@/routes';
 import { index as projectsIndex } from '@/routes/projects';
 import { index as subscriptionIndex } from '@/routes/subscription';
 import { index as bookingsIndex } from '@/routes/bookings';
+import { index as callsIndex } from '@/routes/calls';
+import { index as campaignsIndex } from '@/routes/campaigns';
 import { index as constructionIndex } from '@/routes/construction';
 import { index as siteLogIndex } from '@/routes/construction/log';
 import { index as materialsIndex } from '@/routes/construction/materials';
 import { index as milestonesIndex } from '@/routes/construction/milestones';
 import { index as partiesIndex } from '@/routes/construction/parties';
 import { index as purchasesIndex } from '@/routes/construction/purchases';
+import { index as priceListsIndex } from '@/routes/price-lists';
 import { index as reportsIndex } from '@/routes/reports';
 import { index as stockIndex } from '@/routes/construction/stock';
 import { index as salesIndex } from '@/routes/sales';
@@ -101,11 +108,24 @@ export const appNavigation: AppNavGroup[] = [
                 module: 'inquiries',
             },
             {
+                title: 'Campaigns',
+                href: campaignsIndex().url,
+                icon: Megaphone,
+                module: 'leads',
+                managersOnly: true,
+            },
+            {
                 title: 'Follow-ups',
                 href: followUpsIndex().url,
                 icon: CalendarClock,
                 module: 'follow_ups',
                 badge: 'followUpsDue',
+            },
+            {
+                title: 'Calls',
+                href: callsIndex().url,
+                icon: PhoneCall,
+                module: 'telephony',
             },
             {
                 title: 'Site visits',
@@ -151,6 +171,12 @@ export const appNavigation: AppNavGroup[] = [
                 module: 'properties',
             },
             {
+                title: 'Price lists',
+                href: priceListsIndex().url,
+                icon: Tags,
+                module: 'properties',
+            },
+            {
                 title: 'Documents',
                 href: '/documents',
                 icon: FileText,
@@ -172,6 +198,12 @@ export const appNavigation: AppNavGroup[] = [
                 icon: ListTodo,
                 module: 'tasks',
                 badge: 'tasksDue',
+            },
+            {
+                title: 'Leaderboard',
+                href: leaderboard().url,
+                icon: Trophy,
+                module: 'leads',
             },
         ],
     },

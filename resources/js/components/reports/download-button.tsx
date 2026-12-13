@@ -13,6 +13,8 @@ export function DownloadButton({
 }: {
     file:
         | 'leads'
+        | 'campaigns'
+        | 'lead-quality'
         | 'sales'
         | 'receipts'
         | 'dues'

@@ -8,6 +8,7 @@ use App\Enums\ReceiptStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\BookingPayment;
+use App\Support\CurrentCompany;
 use App\Support\IndianInput;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class BookingPaymentController extends Controller
 
         $data = $request->validate([
             'amount' => ['required', 'integer', 'min:1', 'max:999999999999'],
-            'paid_on' => ['required', 'date', 'before_or_equal:today'],
+            'paid_on' => ['required', 'date', 'before_or_equal:'.CurrentCompany::today()],
             'mode' => ['required', Rule::enum(PaymentMode::class)],
             'instrument' => ['nullable', 'string', 'max:80'],
             'bank' => ['nullable', 'string', 'max:80'],

@@ -36,4 +36,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('settings/group', [GroupSettingsController::class, 'edit'])->name('group.edit');
     Route::post('settings/group/logo', [GroupSettingsController::class, 'updateLogo'])->middleware('throttle:20,1')->name('group.logo.update');
     Route::delete('settings/group/logo', [GroupSettingsController::class, 'destroyLogo'])->name('group.logo.destroy');
+    Route::patch('settings/group/emails', [GroupSettingsController::class, 'updateEmails'])->name('group.emails.update');
 });

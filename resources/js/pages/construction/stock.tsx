@@ -242,7 +242,7 @@ export default function Stock({
                     }
                 />
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                     <Tile
                         label="Stock on site"
                         value={formatINRShort(summary.stockValue)}

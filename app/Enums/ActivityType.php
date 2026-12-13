@@ -18,4 +18,10 @@ enum ActivityType: string
     case AddedFromCustomer = 'added_from_customer';
     case SiteVisitScheduled = 'site_visit_scheduled';
     case SiteVisitDone = 'site_visit_done';
+    case CallSummary = 'call_summary';
+    case RatingChanged = 'rating_changed';
+    case VisitFeedback = 'visit_feedback';
+    case Merged = 'merged';
+    case WebEnquiry = 'web_enquiry';
+    case Shared = 'shared';
 }

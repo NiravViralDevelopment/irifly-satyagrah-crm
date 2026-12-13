@@ -13,6 +13,7 @@ use App\Models\Document;
 use App\Models\Lead;
 use App\Models\Property;
 use App\Models\User;
+use App\Support\CurrentCompany;
 use App\Support\CurrentProject;
 use App\Support\RecordLookup;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,7 +70,7 @@ class DocumentController extends Controller
             'totals' => [
                 'count' => (clone $all)->count(),
                 'bytes' => (int) (clone $all)->sum('size'),
-                'expired' => (clone $all)->whereNotNull('expires_on')->whereDate('expires_on', '<', now()->toDateString())->count(),
+                'expired' => (clone $all)->whereNotNull('expires_on')->whereDate('expires_on', '<', CurrentCompany::today())->count(),
             ],
             'filters' => [
                 'q' => $filters['q'] ?? '',
@@ -190,7 +191,7 @@ class DocumentController extends Controller
                     default => $q->whereNotNull($kind.'_id'),
                 };
             })
-            ->when((bool) ($filters['expired'] ?? false), fn (Builder $q) => $q->whereNotNull('expires_on')->whereDate('expires_on', '<', now()->toDateString()))
+            ->when((bool) ($filters['expired'] ?? false), fn (Builder $q) => $q->whereNotNull('expires_on')->whereDate('expires_on', '<', CurrentCompany::today()))
             ->when($filters['q'] ?? null, function (Builder $q, string $term): void {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $term).'%';
                 $q->where(fn (Builder $w) => $w->where('name', 'like', $like)->orWhere('original_name', 'like', $like)

@@ -32,4 +32,14 @@ final class CurrentCompany
     {
         return Auth::user()?->company->timezone ?? 'Asia/Kolkata';
     }
+
+    /**
+     * Today's date where the company is, as Y-m-d. The app runs in UTC, so
+     * Laravel's own "today" is still yesterday in India until 5:30 am: date
+     * rules such as before_or_equal must use this instead.
+     */
+    public static function today(): string
+    {
+        return now(self::timezone())->toDateString();
+    }
 }

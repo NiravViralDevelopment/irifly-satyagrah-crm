@@ -162,8 +162,54 @@ export type ConstructionData = {
     }[];
 };
 
+/** app/Reports/MarketingReport.php. Money in paise. */
+export type MarketingData = {
+    summary: {
+        leads: number;
+        hotShare: number;
+        rated: number;
+        visitRate: number;
+        conversion: number;
+        campaigns: number;
+        spend: number;
+        bookedValue: number;
+    };
+    sources: {
+        value: string;
+        label: string;
+        leads: number;
+        hot: number;
+        warm: number;
+        cold: number;
+        unrated: number;
+        visited: number;
+        converted: number;
+        hotShare: number;
+        visitRate: number;
+        conversion: number;
+    }[];
+    campaigns: {
+        id: number;
+        name: string;
+        code: string;
+        source: string;
+        isActive: boolean;
+        spend: number;
+        leads: number;
+        hot: number;
+        visits: number;
+        converted: number;
+        bookings: number;
+        bookedValue: number;
+        costPerLead: number | null;
+        costPerBooking: number | null;
+        roi: number | null;
+    }[];
+};
+
 export type ReportKey =
     | 'leads'
+    | 'marketing'
     | 'sales'
     | 'collections'
     | 'inventory'
@@ -186,6 +232,7 @@ export type ReportsProps = {
     today: string;
     data:
         | LeadsData
+        | MarketingData
         | SalesData
         | CollectionsData
         | InventoryData

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\InspectionResult;
 use App\Models\User;
+use App\Support\CurrentCompany;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -35,7 +36,7 @@ class QualityInspectionRequest extends FormRequest
             'project_id' => ['required', 'integer', $inCompany('projects')->whereNull('deleted_at')],
             'milestone_id' => ['nullable', 'integer', $inCompany('construction_milestones')],
             'title' => ['required', 'string', 'max:160'],
-            'inspected_on' => ['required', 'date', 'before_or_equal:today'],
+            'inspected_on' => ['required', 'date', 'before_or_equal:'.CurrentCompany::today()],
             'result' => ['required', Rule::enum(InspectionResult::class)],
             'inspector' => ['nullable', 'string', 'max:120'],
             'findings' => ['nullable', 'string', 'max:2000'],

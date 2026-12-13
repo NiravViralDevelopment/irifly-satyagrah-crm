@@ -7,12 +7,13 @@ import {
     MessageCircle,
     MoreHorizontal,
     Pencil,
-    Phone,
+    Star,
     UserRoundX,
     Users,
     X,
 } from 'lucide-react';
 import { subjectHref } from '@/components/follow-ups/follow-up-row';
+import { CallButton, callSubjectOf } from '@/components/calls/call-button';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -24,6 +25,7 @@ import { OwnerAvatar, StatusBadge } from '@/design-system';
 import { formatDate, formatTime } from '@/lib/format';
 import { visitWhen } from '@/lib/site-visits';
 import { cn } from '@/lib/utils';
+import { feedbackMessage, whatsappLink } from '@/lib/whatsapp';
 import { show as propertyShow } from '@/routes/properties';
 import type { SiteVisit } from '@/types/crm';
 
@@ -149,6 +151,30 @@ export function VisitRow({
                             {visit.notes}
                         </p>
                     )}
+                    {visit.customerRating !== null && (
+                        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-ink">
+                            <span
+                                className="inline-flex text-amber"
+                                aria-label={`They rated the visit ${visit.customerRating} of 5`}
+                            >
+                                {[1, 2, 3, 4, 5].map((n) => (
+                                    <Star
+                                        key={n}
+                                        className={cn(
+                                            'size-3.5',
+                                            n <= (visit.customerRating ?? 0)
+                                                ? 'fill-current'
+                                                : 'text-line-strong',
+                                        )}
+                                        aria-hidden="true"
+                                    />
+                                ))}
+                            </span>
+                            {visit.customerFeedback && (
+                                <span>“{visit.customerFeedback}”</span>
+                            )}
+                        </p>
+                    )}
                     {(visit.feedback || visit.cancelReason) && (
                         <p className="mt-0.5 text-sm text-ink">
                             {visit.feedback ?? visit.cancelReason}
@@ -172,19 +198,11 @@ export function VisitRow({
                     )}
                     {scheduled && mobile && (
                         <>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="size-8 text-ink-muted"
-                                asChild
-                            >
-                                <a
-                                    href={`tel:${mobile}`}
-                                    aria-label={`Call ${visit.subject?.name}`}
-                                >
-                                    <Phone />
-                                </a>
-                            </Button>
+                            <CallButton
+                                subject={callSubjectOf(visit.subject)}
+                                mobile={mobile}
+                                variant="icon"
+                            />
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -201,6 +219,26 @@ export function VisitRow({
                                 </a>
                             </Button>
                         </>
+                    )}
+                    {visit.feedbackUrl && mobile && (
+                        <Button size="sm" variant="outline" asChild>
+                            <a
+                                href={whatsappLink(
+                                    mobile,
+                                    feedbackMessage(
+                                        visit.subject?.name ?? null,
+                                        place,
+                                        visit.feedbackUrl,
+                                    ),
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Opens WhatsApp with a message asking them to rate the visit"
+                            >
+                                <Star />
+                                Ask for feedback
+                            </a>
+                        </Button>
                     )}
                     {scheduled && onDone && (
                         <Button size="sm" variant="outline" onClick={onDone}>

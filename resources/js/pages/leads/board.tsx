@@ -7,6 +7,7 @@ import {
     cleanFilters,
     LeadFilterBar,
 } from '@/components/leads/lead-filter-bar';
+import { RatingPill } from '@/components/leads/lead-rating';
 import { LeadFormSheet } from '@/components/leads/lead-form-sheet';
 import { LeadViewSwitch } from '@/components/leads/lead-view-switch';
 import { Button } from '@/components/ui/button';
@@ -388,12 +389,15 @@ function BoardCard({
             )}
         >
             <div className="flex items-start justify-between gap-2">
-                <Link
-                    href={leadShow(lead.id).url}
-                    className="min-w-0 truncate text-sm font-medium text-ink hover:underline"
-                >
-                    {lead.name}
-                </Link>
+                <span className="flex min-w-0 items-center gap-1.5">
+                    <Link
+                        href={leadShow(lead.id).url}
+                        className="min-w-0 truncate text-sm font-medium text-ink hover:underline"
+                    >
+                        {lead.name}
+                    </Link>
+                    <RatingPill rating={lead.rating} />
+                </span>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <button

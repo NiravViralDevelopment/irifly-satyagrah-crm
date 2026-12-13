@@ -35,4 +35,19 @@ return [
         ],
     ],
 
+    // Call transcripts (cloud telephony). Batch speech-to-text, for recordings longer than 30 seconds.
+    'sarvam' => [
+        'key' => env('SARVAM_API_KEY'),
+        'url' => env('SARVAM_API_URL', 'https://api.sarvam.ai'),
+        'model' => env('SARVAM_STT_MODEL', 'saaras:v4'),
+        // transcribe keeps the call's own language; codemix suits Hindi-English calls; translate gives English.
+        'mode' => env('SARVAM_STT_MODE', 'transcribe'),
+    ],
+
+    // Call summaries (cloud telephony).
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+    ],
+
 ];

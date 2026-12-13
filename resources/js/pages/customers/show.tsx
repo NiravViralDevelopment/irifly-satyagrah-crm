@@ -16,10 +16,10 @@ import {
     MessageCircle,
     MoreHorizontal,
     Pencil,
-    Phone,
     PhoneCall,
     Plus,
     Sparkles,
+    Star,
     StickyNote,
     Trash2,
     UserRoundCheck,
@@ -79,6 +79,9 @@ import { SubjectFollowUpsPanel } from '@/components/follow-ups/subject-follow-up
 import { RecordTasksPanel } from '@/components/tasks/record-tasks';
 import { RecordDocumentsPanel } from '@/components/documents/record-documents';
 import { SubjectVisitsPanel } from '@/components/site-visits/subject-visits';
+import { CallButton } from '@/components/calls/call-button';
+import { SubjectCallsPanel } from '@/components/calls/subject-calls';
+import type { SubjectCalls } from '@/types/calls';
 
 type Props = {
     inquiries: Inquiry[];
@@ -95,6 +98,7 @@ type Props = {
     followUps: SubjectFollowUps;
     tasks: RecordTasks;
     siteVisits: SubjectSiteVisits;
+    calls: SubjectCalls;
     documents: RecordDocuments;
     team: Agent[];
     options: CustomerOptions;
@@ -120,6 +124,8 @@ const activityIcons: Record<CustomerActivityType, LucideIcon> = {
     property_deal: Building2,
     site_visit_scheduled: MapPin,
     site_visit_done: MapPinCheck,
+    call_summary: Sparkles,
+    visit_feedback: Star,
 };
 
 export default function CustomerShow({
@@ -134,6 +140,7 @@ export default function CustomerShow({
     followUps,
     tasks,
     siteVisits,
+    calls,
     documents,
     team,
     options,
@@ -170,6 +177,11 @@ export default function CustomerShow({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    const callSubject = {
+        kind: 'customer' as const,
+        id: customer.id,
+        name: customer.name,
+    };
     const whatsapp = `https://wa.me/${customer.mobile.replace(/\D/g, '')}`;
     const open = requirements.filter((r) => r.status.value === 'active');
     const closed = requirements.filter((r) => r.status.value !== 'active');
@@ -178,23 +190,26 @@ export default function CustomerShow({
         {
             label: 'Mobile',
             value: (
-                <a
-                    href={`tel:${customer.mobile}`}
-                    className="text-tide-ink tabular-nums hover:underline"
+                <CallButton
+                    subject={callSubject}
+                    mobile={customer.mobile}
+                    variant="link"
                 >
                     {formatPhoneIN(customer.mobile)}
-                </a>
+                </CallButton>
             ),
         },
         {
             label: 'Alternate',
             value: customer.alternateMobile && (
-                <a
-                    href={`tel:${customer.alternateMobile}`}
-                    className="text-tide-ink tabular-nums hover:underline"
+                <CallButton
+                    subject={callSubject}
+                    mobile={customer.alternateMobile}
+                    number="alternate"
+                    variant="link"
                 >
                     {formatPhoneIN(customer.alternateMobile)}
-                </a>
+                </CallButton>
             ),
         },
         {
@@ -425,12 +440,10 @@ export default function CustomerShow({
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <Button variant="outline" asChild>
-                                <a href={`tel:${customer.mobile}`}>
-                                    <Phone />
-                                    Call
-                                </a>
-                            </Button>
+                            <CallButton
+                                subject={callSubject}
+                                mobile={customer.mobile}
+                            />
                             <Button variant="outline" asChild>
                                 <a
                                     href={whatsapp}
@@ -513,6 +526,8 @@ export default function CustomerShow({
                                 </ul>
                             )}
                         </Panel>
+
+                        <SubjectCallsPanel calls={calls} />
 
                         <Panel title="Activity">
                             {can.update && (

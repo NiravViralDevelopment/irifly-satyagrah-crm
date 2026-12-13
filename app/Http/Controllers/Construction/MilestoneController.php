@@ -99,7 +99,7 @@ class MilestoneController extends Controller
 
         $data = $request->validate([
             'progress' => ['required', 'integer', 'min:0', 'max:100'],
-            'reported_on' => ['required', 'date', 'before_or_equal:today'],
+            'reported_on' => ['required', 'date', 'before_or_equal:'.CurrentCompany::today()],
             'note' => ['nullable', 'string', 'max:1000'],
         ], [
             'reported_on.before_or_equal' => 'Progress cannot be reported for a day that has not come yet.',

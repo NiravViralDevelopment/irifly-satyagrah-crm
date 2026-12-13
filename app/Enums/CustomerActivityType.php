@@ -22,4 +22,6 @@ enum CustomerActivityType: string
     case PropertyDeal = 'property_deal';
     case SiteVisitScheduled = 'site_visit_scheduled';
     case SiteVisitDone = 'site_visit_done';
+    case CallSummary = 'call_summary';
+    case VisitFeedback = 'visit_feedback';
 }

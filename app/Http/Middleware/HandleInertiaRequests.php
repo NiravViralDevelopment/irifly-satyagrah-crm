@@ -6,6 +6,7 @@ use App\Enums\Module;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\FollowUps\FollowUpController;
 use App\Http\Controllers\Tasks\TaskController;
+use App\Http\Presenters\CallPresenter;
 use App\Models\DemoRequest;
 use App\Models\Payment;
 use App\Models\Project;
@@ -65,6 +66,10 @@ class HandleInertiaRequests extends Middleware
             'tasksDue' => fn (): int => $request->user()?->company?->hasModule(Module::Tasks)
                 ? TaskController::dueCount($request->user())
                 : 0,
+            // Whether Call buttons place calls through the group's telephony account.
+            'telephony' => fn (): ?array => $request->user() !== null && $request->user()->company_id !== null
+                ? CallPresenter::shared($request->user())
+                : null,
             'signupsOpen' => fn (): bool => Platform::signupsOpen(),
             // Drop a licensed photo at public/images/login-hero.jpg to show it beside the sign-in form.
             'loginImage' => fn (): ?string => $request->user() === null && is_file(public_path('images/login-hero.jpg')) ? '/images/login-hero.jpg' : null,

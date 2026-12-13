@@ -10,9 +10,10 @@ use InvalidArgumentException;
 final class AssignLead
 {
     /**
-     * Assign a lead to a teammate, or unassign it with null.
+     * Assign a lead to a teammate, or unassign it with null. $by is null when
+     * the group's rotation hands the lead out.
      */
-    public function handle(Lead $lead, ?User $assignee, User $by): Lead
+    public function handle(Lead $lead, ?User $assignee, ?User $by, bool $auto = false): Lead
     {
         if ($assignee !== null && $assignee->company_id !== $lead->company_id) {
             throw new InvalidArgumentException('A lead can only be assigned within its own company.');
@@ -25,10 +26,11 @@ final class AssignLead
         $lead->assigned_to = $assignee?->id;
         $lead->save();
 
-        $lead->log(ActivityType::Assigned, $by, null, [
+        $lead->log(ActivityType::Assigned, $by, null, array_filter([
             'to' => $assignee?->name,
             'to_id' => $assignee?->id,
-        ]);
+            'auto' => $auto ?: null,
+        ], fn ($v): bool => $v !== null));
 
         return $lead;
     }

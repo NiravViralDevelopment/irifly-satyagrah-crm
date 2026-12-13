@@ -1,9 +1,16 @@
 import { useState } from 'react';
 import { FormDialog } from '@/components/platform/form-sheet';
+import { ToggleField } from '@/components/platform/toggle-field';
 import { Field, TextArea } from '@/design-system';
 import { cn } from '@/lib/utils';
 import { close, complete } from '@/routes/sitevisits';
 import type { SiteVisit, SiteVisitOptions } from '@/types/crm';
+
+const followUpHint: Record<string, string> = {
+    hot: 'Tomorrow at 11 am, unless a call is already planned.',
+    warm: 'In 3 days at 11 am, unless a call is already planned.',
+    cold: 'In a week at 11 am, unless a call is already planned.',
+};
 
 /** They came: how keen were they, and what did they say. */
 export function VisitedDialog({
@@ -81,6 +88,17 @@ export function VisitedDialog({
                             placeholder="Liked the 12th floor; wants a better price on parking"
                         />
                     </Field>
+                    {interest !== 'not_interested' && (
+                        <ToggleField
+                            name="plan_follow_up"
+                            label="Plan a follow-up call"
+                            hint={
+                                followUpHint[interest] ??
+                                'Planned from how interested they were, unless a call is already planned.'
+                            }
+                            defaultChecked
+                        />
+                    )}
                 </>
             )}
         </FormDialog>

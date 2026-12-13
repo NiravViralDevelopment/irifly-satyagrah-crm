@@ -81,14 +81,14 @@ class ReportsTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('reports/index')
                 ->where('report', 'leads')
-                ->where('reports', fn ($reports): bool => collect($reports)->pluck('value')->all() === ['leads', 'sales', 'collections', 'inventory', 'team']));
+                ->where('reports', fn ($reports): bool => collect($reports)->pluck('value')->all() === ['leads', 'marketing', 'sales', 'collections', 'inventory', 'team']));
 
         $enterprise = Company::factory()->onPlan('enterprise')->create();
 
         $this->actingAs(User::factory()->inCompany($enterprise, UserRole::Owner)->create())
             ->get(route('reports.index'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('reports', fn ($reports): bool => collect($reports)->pluck('value')->all() === ['leads', 'sales', 'collections', 'inventory', 'team', 'construction']));
+                ->where('reports', fn ($reports): bool => collect($reports)->pluck('value')->all() === ['leads', 'marketing', 'sales', 'collections', 'inventory', 'team', 'construction']));
 
         // Construction is for the people who run the site, not sales agents.
         $this->actingAs(User::factory()->inCompany($enterprise, UserRole::Agent)->create())

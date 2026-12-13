@@ -32,13 +32,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $created_by
  * @property int|null $completed_by
  * @property CarbonInterface|null $completed_at
+ * @property int|null $follow_up_id the call planned after the visit
+ * @property string|null $feedback_token for the customer's own feedback page
+ * @property int|null $customer_rating 1 to 5, from the customer
+ * @property string|null $customer_feedback
+ * @property CarbonInterface|null $customer_feedback_at
  */
 class SiteVisit extends Model
 {
     use BelongsToCompany;
     use BelongsToProject;
 
-    protected $guarded = ['id', 'company_id'];
+    protected $guarded = ['id', 'company_id', 'feedback_token'];
+
+    protected $hidden = ['feedback_token'];
 
     protected function casts(): array
     {
@@ -57,6 +64,9 @@ class SiteVisit extends Model
             'interest' => VisitInterest::class,
             'scheduled_at' => 'datetime',
             'completed_at' => 'datetime',
+            'follow_up_id' => 'integer',
+            'customer_rating' => 'integer',
+            'customer_feedback_at' => 'datetime',
         ];
     }
 

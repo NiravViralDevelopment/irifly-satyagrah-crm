@@ -1,7 +1,9 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { DictateButton } from '@/components/calls/dictate-button';
 import { Button } from '@/components/ui/button';
 import { TextArea } from '@/design-system';
+import { appendDictation } from '@/hooks/use-dictation';
 import { cn } from '@/lib/utils';
 
 /** Add a note or log a call on a record's timeline. Posts { type, body } to `url`. */
@@ -81,9 +83,13 @@ export function ActivityComposer({
             {errors.body && (
                 <p className="mt-1 text-xs text-coral-ink">{errors.body}</p>
             )}
-            <div className="mt-2 flex justify-end">
+            <div className="mt-2 flex flex-wrap items-start justify-between gap-2">
+                <DictateButton
+                    onText={(text) => setBody((b) => appendDictation(b, text))}
+                />
                 <Button
                     size="sm"
+                    className="ml-auto"
                     disabled={busy || !body.trim()}
                     onClick={save}
                 >

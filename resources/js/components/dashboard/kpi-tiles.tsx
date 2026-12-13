@@ -15,7 +15,7 @@ export function KpiTiles({
     return (
         <dl
             className={cn(
-                'grid divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface sm:grid-cols-2 sm:divide-y-0',
+                'grid grid-cols-2 overflow-hidden rounded-lg border border-line bg-surface',
                 kpis.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
                 'lg:divide-x',
             )}
@@ -41,12 +41,12 @@ export function KpiTiles({
                 return (
                     <div
                         key={k.key}
-                        className="flex flex-col px-5 py-4 sm:[&:nth-child(2n)]:border-l sm:[&:nth-child(2n)]:border-line lg:[&:nth-child(2n)]:border-l-0 sm:[&:nth-child(n+3)]:border-t sm:[&:nth-child(n+3)]:border-line lg:[&:nth-child(n+3)]:border-t-0"
+                        className="flex min-w-0 flex-col px-4 py-3 sm:px-5 sm:py-4 [&:nth-child(2n)]:border-l [&:nth-child(2n)]:border-line lg:[&:nth-child(2n)]:border-l-0 [&:nth-child(n+3)]:border-t [&:nth-child(n+3)]:border-line lg:[&:nth-child(n+3)]:border-t-0"
                     >
                         <dt className="text-xs font-medium text-ink-muted">
                             {k.label}
                         </dt>
-                        <dd className="mt-1 text-[28px] leading-8 font-medium tracking-[-0.01em] text-ink tabular-nums">
+                        <dd className="mt-1 text-2xl leading-8 font-medium tracking-[-0.01em] text-ink tabular-nums sm:text-[28px]">
                             {k.format === 'money'
                                 ? formatINRShort(k.value)
                                 : k.value.toLocaleString('en-IN')}

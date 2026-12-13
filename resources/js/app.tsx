@@ -18,6 +18,9 @@ void createInertiaApp({
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.endsWith('/receipt'):
+            case name.endsWith('/print'):
+                return null;
+            case name.startsWith('public/'):
                 return null;
             case name.startsWith('admin/'):
                 return AdminLayout;

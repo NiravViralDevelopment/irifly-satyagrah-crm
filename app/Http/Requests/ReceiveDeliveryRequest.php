@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CurrentCompany;
 use App\Support\Quantity;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -37,7 +38,7 @@ class ReceiveDeliveryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'happened_on' => ['required', 'date', 'before_or_equal:today'],
+            'happened_on' => ['required', 'date', 'before_or_equal:'.CurrentCompany::today()],
             'challan' => ['nullable', 'string', 'max:80'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'lines' => ['required', 'array', 'min:1', 'max:60'],

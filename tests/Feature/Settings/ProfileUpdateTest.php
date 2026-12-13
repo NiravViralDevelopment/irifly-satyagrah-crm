@@ -139,4 +139,36 @@ class ProfileUpdateTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_own_mobile_number_can_be_set_and_cleared()
+    {
+        $user = User::factory()->create(['phone' => null]);
+
+        $this->actingAs($user)->patch(route('profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => '098200 41123',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('+919820041123', $user->refresh()->phone);
+
+        // Leaving the field out keeps the number.
+        $this->actingAs($user)->patch(route('profile.update'), ['name' => 'Renamed', 'email' => $user->email]);
+        $this->assertSame('+919820041123', $user->refresh()->phone);
+
+        $this->actingAs($user)->patch(route('profile.update'), [
+            'name' => $user->name, 'email' => $user->email, 'phone' => '',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertNull($user->refresh()->phone);
+    }
+
+    public function test_mobile_number_must_be_an_indian_mobile()
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch(route('profile.update'), [
+            'name' => $user->name, 'email' => $user->email, 'phone' => '12345',
+        ])->assertSessionHasErrors('phone');
+    }
 }

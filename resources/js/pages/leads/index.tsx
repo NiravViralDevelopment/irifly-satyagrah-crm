@@ -6,6 +6,7 @@ import {
     cleanFilters,
     LeadFilterBar,
 } from '@/components/leads/lead-filter-bar';
+import { RatingPill } from '@/components/leads/lead-rating';
 import {
     ImportResultDialog,
     LeadImportDialog,
@@ -66,7 +67,10 @@ const columns: Column<Lead>[] = [
         className: 'min-w-44 whitespace-nowrap',
         cell: (l) => (
             <>
-                <span className="font-medium text-ink">{l.name}</span>
+                <span className="flex items-center gap-1.5">
+                    <span className="font-medium text-ink">{l.name}</span>
+                    <RatingPill rating={l.rating} />
+                </span>
                 <span className="block text-[13px] text-ink-muted tabular-nums">
                     {formatPhoneIN(l.mobile)}
                 </span>

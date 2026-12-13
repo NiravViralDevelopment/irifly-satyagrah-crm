@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\PlatformPresenter;
 use App\Models\Payment;
+use App\Support\CurrentCompany;
 use App\Support\Platform;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -64,7 +65,7 @@ class PaymentController extends Controller
 
     public function verify(Request $request, Payment $payment, ReviewPayment $review): RedirectResponse
     {
-        $data = $request->validate(['paid_on' => ['nullable', 'date', 'before_or_equal:today']]);
+        $data = $request->validate(['paid_on' => ['nullable', 'date', 'before_or_equal:'.CurrentCompany::today()]]);
 
         try {
             $review->verify($payment, $request->user(), $data['paid_on'] ?? null);

@@ -46,6 +46,9 @@ export function LeadFormSheet({
 }) {
     const [status, setStatus] = useState<string>('new');
     const editing = lead !== null;
+    const campaignOptions = options.campaigns.filter(
+        (c) => c.active || c.value === String(lead?.campaign?.id),
+    );
     const teamOptions = team.map((a) => ({
         value: String(a.id),
         label: a.role ? `${a.name} (${a.role})` : a.name,
@@ -230,6 +233,49 @@ export function LeadFormSheet({
                                         invalid={Boolean(errors.source)}
                                     />
                                 </Field>
+
+                                {campaignOptions.length > 0 && (
+                                    <Field
+                                        label="Campaign"
+                                        htmlFor="lead-campaign"
+                                        error={errors.campaign_id}
+                                        hint="Picking one sets the source to the campaign's."
+                                        optional
+                                    >
+                                        <SelectInput
+                                            id="lead-campaign"
+                                            name="campaign_id"
+                                            options={campaignOptions}
+                                            placeholder="Not from a campaign"
+                                            defaultValue={
+                                                lead?.campaign
+                                                    ? String(lead.campaign.id)
+                                                    : ''
+                                            }
+                                            onChange={(e) => {
+                                                const chosen =
+                                                    options.campaigns.find(
+                                                        (c) =>
+                                                            c.value ===
+                                                            e.target.value,
+                                                    );
+                                                const source =
+                                                    e.target.form?.elements.namedItem(
+                                                        'source',
+                                                    );
+
+                                                if (
+                                                    chosen &&
+                                                    source instanceof
+                                                        HTMLSelectElement
+                                                ) {
+                                                    source.value =
+                                                        chosen.source;
+                                                }
+                                            }}
+                                        />
+                                    </Field>
+                                )}
 
                                 {canAssign ? (
                                     <Field

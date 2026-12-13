@@ -10,6 +10,7 @@ import {
     Users,
     X,
 } from 'lucide-react';
+import { CallButton, callSubjectOf } from '@/components/calls/call-button';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -159,19 +160,11 @@ export function FollowUpRow({
                 )}
                 {pending && mobile && (
                     <>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 text-ink-muted"
-                            asChild
-                        >
-                            <a
-                                href={`tel:${mobile}`}
-                                aria-label={`Call ${followUp.subject?.name}`}
-                            >
-                                <Phone />
-                            </a>
-                        </Button>
+                        <CallButton
+                            subject={callSubjectOf(followUp.subject)}
+                            mobile={mobile}
+                            variant="icon"
+                        />
                         <Button
                             variant="ghost"
                             size="icon"

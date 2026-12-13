@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\PaymentMode;
 use App\Enums\SiteExpenseCategory;
 use App\Models\User;
+use App\Support\CurrentCompany;
 use App\Support\IndianInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -43,7 +44,7 @@ class SiteExpenseRequest extends FormRequest
             'category' => ['required', Rule::enum(SiteExpenseCategory::class)],
             'title' => ['required', 'string', 'max:160'],
             'amount' => ['required', 'integer', 'min:1', 'max:999999999999'],
-            'spent_on' => ['required', 'date', 'before_or_equal:today'],
+            'spent_on' => ['required', 'date', 'before_or_equal:'.CurrentCompany::today()],
             'paid_mode' => ['nullable', Rule::enum(PaymentMode::class)],
             'bill_number' => ['nullable', 'string', 'max:80'],
             'notes' => ['nullable', 'string', 'max:2000'],

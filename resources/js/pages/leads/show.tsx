@@ -7,12 +7,17 @@ import {
     CalendarClock,
     Contact,
     FileUp,
+    Flame,
+    GitMerge,
+    Globe,
+    Send,
+    Star,
     MapPin,
     MapPinCheck,
     UserRoundPlus,
     MessageCircle,
+    NotebookPen,
     Pencil,
-    Phone,
     PhoneCall,
     Sparkles,
     StickyNote,
@@ -27,7 +32,11 @@ import { ActivityTimeline } from '@/components/activity/activity-timeline';
 import { DetailList } from '@/components/activity/detail-list';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { InquiryList } from '@/components/inquiries/inquiry-list';
+import { DuplicatesPanel } from '@/components/leads/duplicates-panel';
+import { NextStepPanel } from '@/components/leads/next-step-panel';
+import { SendPriceList } from '@/components/leads/send-price-list';
 import { LeadFormSheet } from '@/components/leads/lead-form-sheet';
+import { LeadRatingPicker, RatingPill } from '@/components/leads/lead-rating';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -63,6 +72,8 @@ import type {
     ActivityType,
     Agent,
     LeadDetail,
+    LeadDuplicates,
+    PriceListRef,
     Inquiry,
     LeadOptions,
     Option,
@@ -70,6 +81,9 @@ import type {
     RecordTasks,
     SubjectSiteVisits,
 } from '@/types/crm';
+import type { SubjectCalls } from '@/types/calls';
+import { CallButton } from '@/components/calls/call-button';
+import { SubjectCallsPanel } from '@/components/calls/subject-calls';
 import { RecordDocumentsPanel } from '@/components/documents/record-documents';
 import { SubjectVisitsPanel } from '@/components/site-visits/subject-visits';
 import { RecordTasksPanel } from '@/components/tasks/record-tasks';
@@ -81,6 +95,9 @@ type Props = {
     activities: Activity[];
     tasks: RecordTasks;
     siteVisits: SubjectSiteVisits;
+    calls: SubjectCalls;
+    duplicates: LeadDuplicates;
+    priceLists: PriceListRef[];
     documents: RecordDocuments;
     team: Agent[];
     options: LeadOptions;
@@ -109,6 +126,12 @@ const activityIcons: Record<ActivityType, LucideIcon> = {
     customer_linked: Contact,
     inquiry_received: MessageSquareText,
     added_from_customer: Contact,
+    call_summary: Sparkles,
+    rating_changed: Flame,
+    visit_feedback: Star,
+    merged: GitMerge,
+    web_enquiry: Globe,
+    shared: Send,
 };
 
 const visit = { preserveScroll: true } as const;
@@ -119,6 +142,9 @@ export default function LeadShow({
     activities,
     tasks,
     siteVisits,
+    calls,
+    duplicates,
+    priceLists,
     documents,
     team,
     options,
@@ -135,6 +161,11 @@ export default function LeadShow({
         name: lead.name,
         mobile: lead.mobile,
         label: `Lead, ${lead.status.label.toLowerCase()}`,
+    };
+    const callSubject = {
+        kind: 'lead' as const,
+        id: lead.id,
+        name: lead.name,
     };
 
     const convertToCustomer = () => {
@@ -154,12 +185,13 @@ export default function LeadShow({
         {
             label: 'Mobile',
             value: (
-                <a
-                    href={`tel:${lead.mobile}`}
-                    className="text-tide-ink tabular-nums hover:underline"
+                <CallButton
+                    subject={callSubject}
+                    mobile={lead.mobile}
+                    variant="link"
                 >
                     {formatPhoneIN(lead.mobile)}
-                </a>
+                </CallButton>
             ),
         },
         {
@@ -206,6 +238,35 @@ export default function LeadShow({
             ),
         },
         { label: 'Source', value: lead.source.label },
+        ...(lead.campaign || options.campaigns.length > 0
+            ? [
+                  {
+                      label: 'Campaign',
+                      value: lead.campaign ? (
+                          <Link
+                              href={leadsIndex({
+                                  query: {
+                                      campaign: String(lead.campaign.id),
+                                  },
+                              })}
+                              className="text-tide-ink hover:underline"
+                          >
+                              {lead.campaign.name}
+                          </Link>
+                      ) : null,
+                  },
+              ]
+            : []),
+        ...(lead.utm
+            ? [
+                  {
+                      label: 'Link tags',
+                      value: Object.entries(lead.utm)
+                          .map(([k, v]) => `${k.replace('utm_', '')}: ${v}`)
+                          .join(', '),
+                  },
+              ]
+            : []),
         {
             label: 'Added',
             value: `${formatDate(lead.createdAt)}${lead.creator ? ` by ${lead.creator.name}` : ''}`,
@@ -221,7 +282,7 @@ export default function LeadShow({
     return (
         <>
             <Head title={lead.name} />
-            <div className="mx-auto flex w-full max-w-content flex-col gap-6 p-6">
+            <div className="mx-auto flex w-full max-w-content flex-col gap-6 p-6 pb-24 lg:pb-6">
                 <div className="flex flex-col gap-3">
                     <Link
                         href={leadsIndex()}
@@ -239,6 +300,7 @@ export default function LeadShow({
                                 <StatusBadge tone={lead.status.tone}>
                                     {lead.status.label}
                                 </StatusBadge>
+                                <RatingPill rating={lead.rating} />
                             </div>
                             <p className="mt-1 text-sm text-ink-muted">
                                 <span className="tabular-nums">
@@ -253,12 +315,10 @@ export default function LeadShow({
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <Button variant="outline" asChild>
-                                <a href={`tel:${lead.mobile}`}>
-                                    <Phone />
-                                    Call
-                                </a>
-                            </Button>
+                            <CallButton
+                                subject={callSubject}
+                                mobile={lead.mobile}
+                            />
                             <Button variant="outline" asChild>
                                 <a
                                     href={whatsapp}
@@ -269,6 +329,9 @@ export default function LeadShow({
                                     WhatsApp
                                 </a>
                             </Button>
+                            {can.update && (
+                                <SendPriceList lead={lead} lists={priceLists} />
+                            )}
                             {lead.customer && (
                                 <Button variant="outline" asChild>
                                     <Link href={customerShow(lead.customer.id)}>
@@ -344,27 +407,48 @@ export default function LeadShow({
                 </Panel>
 
                 <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-                    <Panel title="Activity">
-                        {can.update && (
-                            <ActivityComposer
-                                url={storeActivity(lead.id).url}
+                    <div className="flex min-w-0 flex-col gap-6">
+                        <SubjectCallsPanel calls={calls} />
+                        <Panel
+                            title="Activity"
+                            className="scroll-mt-4"
+                            id="lead-activity"
+                        >
+                            {can.update && (
+                                <ActivityComposer
+                                    url={storeActivity(lead.id).url}
+                                />
+                            )}
+                            <ActivityTimeline
+                                items={activities}
+                                icons={activityIcons}
+                                highlight={(a, i) =>
+                                    a.type === 'status_changed' &&
+                                    lead.status.value === 'converted' &&
+                                    i === 0
+                                }
                             />
-                        )}
-                        <ActivityTimeline
-                            items={activities}
-                            icons={activityIcons}
-                            highlight={(a, i) =>
-                                a.type === 'status_changed' &&
-                                lead.status.value === 'converted' &&
-                                i === 0
-                            }
-                        />
-                    </Panel>
+                        </Panel>
+                    </div>
 
                     <div className="flex flex-col gap-6">
+                        <DuplicatesPanel
+                            leadId={lead.id}
+                            leadName={lead.name}
+                            duplicates={duplicates}
+                        />
                         {can.update && (
                             <StatusPanel lead={lead} options={options} />
                         )}
+                        {can.update &&
+                            !['converted', 'lost'].includes(
+                                lead.status.value,
+                            ) && (
+                                <NextStepPanel
+                                    leadId={lead.id}
+                                    mobile={lead.mobile}
+                                />
+                            )}
                         {can.update && <FollowUpPanel lead={lead} />}
                         <RecordTasksPanel
                             related={{
@@ -411,6 +495,36 @@ export default function LeadShow({
                     </div>
                 </div>
             </div>
+
+            {/* On a phone the page is long: keep the everyday actions at the thumb. */}
+            <nav
+                aria-label="Quick actions"
+                className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[1fr_3rem_1fr_1.25fr] gap-1.5 border-t border-line bg-surface px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:grid-cols-4 lg:hidden [&_a]:gap-1 [&_a]:px-1 [&_a]:text-[13px] [&_button]:gap-1 [&_button]:px-1 [&_button]:text-[13px]"
+            >
+                <CallButton subject={callSubject} mobile={lead.mobile} />
+                <Button variant="outline" asChild>
+                    <a href={whatsapp} target="_blank" rel="noreferrer">
+                        <MessageCircle />
+                        <span className="sr-only sm:not-sr-only">WhatsApp</span>
+                    </a>
+                </Button>
+                <Button variant="outline" asChild>
+                    <a href="#lead-activity">
+                        <NotebookPen />
+                        Note
+                    </a>
+                </Button>
+                {can.update ? (
+                    <Button variant="outline" asChild>
+                        <a href="#lead-follow-up">
+                            <CalendarClock />
+                            Follow-up
+                        </a>
+                    </Button>
+                ) : (
+                    <span />
+                )}
+            </nav>
 
             {can.update && (
                 <LeadFormSheet
@@ -466,6 +580,7 @@ function StatusPanel({
 
     return (
         <Panel title="Status" bodyClassName="flex flex-col gap-3 px-4 py-3">
+            <LeadRatingPicker lead={lead} ratings={options.ratings} canEdit />
             <SelectInput
                 aria-label="Lead status"
                 options={options.statuses}
@@ -525,7 +640,12 @@ function FollowUpPanel({ lead }: { lead: LeadDetail }) {
     };
 
     return (
-        <Panel title="Follow-up" bodyClassName="flex flex-col gap-3 px-4 py-3">
+        <Panel
+            title="Follow-up"
+            id="lead-follow-up"
+            className="scroll-mt-4"
+            bodyClassName="flex flex-col gap-3 px-4 py-3"
+        >
             {due ? (
                 <div className="flex items-center justify-between gap-2">
                     <p

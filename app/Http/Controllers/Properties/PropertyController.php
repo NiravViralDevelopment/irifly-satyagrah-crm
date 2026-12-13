@@ -114,7 +114,7 @@ class PropertyController extends Controller
             'activities' => $property->activities()->with('user')->limit(100)->get()
                 ->map(fn (PropertyActivity $a): array => PropertyPresenter::activity($a))->all(),
             'matches' => $matcher->forProperty($property, $user)->map(PropertyPresenter::customerMatch(...))->all(),
-            'leads' => $property->leads()->visibleTo($user)->with('assignee')->latest()->limit(20)->get()
+            'leads' => $property->leads()->visibleTo($user)->with(['assignee', 'campaign'])->latest()->limit(20)->get()
                 ->map(fn (Lead $l): array => LeadPresenter::summary($l))->all(),
             'inquiries' => $property->inquiries()->visibleTo($user)->with(['assignee', 'property'])->latest('received_at')->limit(10)->get()
                 ->map(fn (Inquiry $i): array => InquiryPresenter::summary($i))->all(),

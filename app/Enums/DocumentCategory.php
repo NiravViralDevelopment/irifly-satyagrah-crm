@@ -16,6 +16,7 @@ enum DocumentCategory: string
     case Approval = 'approval';
     case Plan = 'plan';
     case Photo = 'photo';
+    case Brochure = 'brochure';
     case Other = 'other';
 
     public function label(): string
@@ -30,6 +31,7 @@ enum DocumentCategory: string
             self::Approval => 'Approval or licence (RERA, NOC)',
             self::Plan => 'Plan or drawing',
             self::Photo => 'Photo',
+            self::Brochure => 'Brochure, shared on price lists',
             self::Other => 'Other',
         };
     }
@@ -47,6 +49,7 @@ enum DocumentCategory: string
             self::Approval => 'Approval',
             self::Plan => 'Plan',
             self::Photo => 'Photo',
+            self::Brochure => 'Brochure',
             self::Other => 'Other',
         };
     }

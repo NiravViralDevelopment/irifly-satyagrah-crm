@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { SharedTelephony } from '@/types/calls';
 import type { SharedGroup, SharedProjects } from '@/types/platform';
 
 declare module 'react' {
@@ -21,6 +22,8 @@ declare module '@inertiajs/core' {
             loginImage: string | null;
             followUpsDue: number;
             tasksDue: number;
+            /** Cloud telephony: whether Call buttons dial through the CRM. */
+            telephony: SharedTelephony;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

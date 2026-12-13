@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Leads\LeadPriorities;
 use App\Enums\ActivityType;
 use App\Enums\FollowUpStatus;
 use App\Enums\LeadSource;
@@ -58,6 +59,7 @@ class DashboardController extends Controller
         $hasFollowUps = (bool) $company?->hasModule(Module::FollowUps);
         $hasTasks = (bool) $company?->hasModule(Module::Tasks);
         $hasProperties = (bool) $company?->hasModule(Module::Properties);
+        $hasLeads = (bool) $company?->hasModule(Module::Leads);
 
         $current = [$period->from, $period->to];
         $previous = [$period->previousFrom, $period->previousTo];
@@ -144,6 +146,10 @@ class DashboardController extends Controller
                 'followUps' => $hasFollowUps ? $this->myFollowUps($user, $projectId, $startOfToday, $endOfToday) : null,
                 'tasks' => $hasTasks ? $this->myTasks($user, $projectId, $startOfToday, $endOfToday) : null,
             ],
+            // Leads that need this person today, with what to do about each.
+            'priorities' => $hasLeads && $user->company_id !== null
+                ? array_map(LeadPresenter::priority(...), LeadPriorities::forUser((int) $user->company_id, $user->id, $projectId, CarbonImmutable::now(), $tz))
+                : null,
             'inventory' => $hasProperties ? $this->inventory($properties, $projectId) : null,
             'trend' => $this->trend($leads, $now),
             'pipeline' => $this->pipeline($leads),
