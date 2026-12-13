@@ -27,7 +27,7 @@ export default function Register({ passwordRules }: Props) {
                     </p>
                     <div className="text-sm text-muted-foreground">
                         Already have an account?{' '}
-                        <TextLink href={login()}>Log in</TextLink>
+                        <TextLink href={login()}>Sign in</TextLink>
                     </div>
                 </div>
             </>
@@ -88,7 +88,7 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={2}
                                     autoComplete="email"
                                     name="email"
-                                    placeholder="email@example.com"
+                                    placeholder="you@company.com"
                                 />
                                 <InputError message={errors.email} />
                             </div>
@@ -127,7 +127,7 @@ export default function Register({ passwordRules }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-2 w-full"
+                                className="ir-cta mt-2 w-full"
                                 tabIndex={5}
                                 data-test="register-user-button"
                             >
@@ -139,7 +139,7 @@ export default function Register({ passwordRules }: Props) {
                         <div className="text-center text-sm text-muted-foreground">
                             Already have an account?{' '}
                             <TextLink href={login()} tabIndex={6}>
-                                Log in
+                                Sign in
                             </TextLink>
                         </div>
                     </>

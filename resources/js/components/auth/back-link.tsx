@@ -3,7 +3,7 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-/** "Back to log in" and the like, above a sign-in form. */
+/** "Back to sign in" and the like, above a sign-in form. */
 export function BackLink({
     href,
     children,

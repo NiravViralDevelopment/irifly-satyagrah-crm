@@ -20,11 +20,6 @@ export default function ForgotPassword({ status }: { status?: string }) {
             )}
 
             <div className="space-y-6">
-                <p className="text-sm text-muted-foreground">
-                    Type the email you sign in with. We will send you a
-                    six-digit code to set a new password.
-                </p>
-
                 <Form {...send.form()}>
                     {({ processing, errors }) => (
                         <>
@@ -36,7 +31,8 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     name="email"
                                     autoComplete="username"
                                     autoFocus
-                                    placeholder="email@example.com"
+                                    placeholder="you@company.com"
+                                    className="h-11 bg-surface"
                                 />
 
                                 <InputError message={errors.email} />
@@ -44,7 +40,8 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
                             <div className="my-6 flex items-center justify-start">
                                 <Button
-                                    className="w-full"
+                                    size="lg"
+                                    className="ir-cta w-full"
                                     disabled={processing}
                                     data-test="email-password-reset-link-button"
                                 >
@@ -64,5 +61,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
 ForgotPassword.layout = {
     title: 'Forgot your password?',
-    back: { href: login().url, label: 'Back to log in' },
+    description:
+        'Type the email you sign in with. We will send you a six-digit code to set a new password.',
+    back: { href: login().url, label: 'Back to sign in' },
 };

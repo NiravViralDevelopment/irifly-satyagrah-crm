@@ -71,7 +71,10 @@ export default function ResetPasswordCode({ email }: { email: string }) {
                                 />
                             </div>
 
-                            <Button className="w-full" disabled={processing}>
+                            <Button
+                                className="ir-cta w-full"
+                                disabled={processing}
+                            >
                                 {processing && (
                                     <LoaderCircle className="h-4 w-4 animate-spin" />
                                 )}

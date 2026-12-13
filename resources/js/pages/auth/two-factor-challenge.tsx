@@ -106,7 +106,7 @@ export default function TwoFactorChallenge() {
 
                             <Button
                                 type="submit"
-                                className="w-full"
+                                className="ir-cta w-full"
                                 disabled={processing}
                             >
                                 Continue
