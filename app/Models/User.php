@@ -153,11 +153,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->role?->canManageTeam() ?? false;
     }
 
-    public function canManageConstruction(): bool
-    {
-        return $this->role?->canManageConstruction() ?? false;
-    }
-
     /** "Arjun Kapoor" -> "AK" */
     public function initials(): string
     {

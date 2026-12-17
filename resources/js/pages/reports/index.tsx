@@ -1,6 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { CollectionsReport } from '@/components/reports/collections-report';
-import { ConstructionReport } from '@/components/reports/construction-report';
 import { InventoryReport } from '@/components/reports/inventory-report';
 import { LeadsReport } from '@/components/reports/leads-report';
 import { MarketingReport } from '@/components/reports/marketing-report';
@@ -12,7 +11,6 @@ import { cn } from '@/lib/utils';
 import { index as reportsIndex } from '@/routes/reports';
 import type {
     CollectionsData,
-    ConstructionData,
     InventoryData,
     LeadsData,
     MarketingData,
@@ -131,12 +129,6 @@ export default function Reports({
                 )}
                 {report === 'team' && (
                     <TeamReport data={data as TeamData} period={period} />
-                )}
-                {report === 'construction' && (
-                    <ConstructionReport
-                        data={data as ConstructionData}
-                        period={period}
-                    />
                 )}
             </div>
         </>

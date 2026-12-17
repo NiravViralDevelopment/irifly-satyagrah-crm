@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { FolderOpen, Search, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { Tile } from '@/components/construction/tile';
+import { Tile } from '@/components/tile';
 import { DocumentRow } from '@/components/documents/document-row';
 import { DocumentSheet } from '@/components/documents/document-sheet';
 import { Button } from '@/components/ui/button';

@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** What a business expense was for. Site costs live in Construction. */
+/** What a business expense was for. */
 enum ExpenseCategory: string
 {
     use HasOptions;

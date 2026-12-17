@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { CampaignSheet } from '@/components/campaigns/campaign-sheet';
 import { CopyButton } from '@/components/campaigns/copy-button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { Tile } from '@/components/construction/tile';
+import { Tile } from '@/components/tile';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,

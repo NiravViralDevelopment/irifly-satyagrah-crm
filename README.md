@@ -379,7 +379,7 @@ cancel form rejected "1,50,000", and three platform tests still expected
 `/deals` to be a placeholder.
 
 Plan placement for the modules still to come: Loan and payments on Business
-and up; Construction and materials on Enterprise only.
+and up.
 
 ## m23 — Sales overview, targets and team performance (38, 48, 49)
 
@@ -429,109 +429,10 @@ every plan. The bank-loan module is set aside for now.
 Fixed: the comparison under money figures on Sales overview showed raw paise
 ("2700000000 fewer than last month"). It now reads "₹2.70 Cr less than last month".
 
-## m25 — Construction, part one: site progress (88, 89, 90, 91, 92, 97, 99, 100)
+## m25 and m26 — Construction (removed in m31)
 
-Everything that happens on site: the stages of work, how far each has got, who is
-doing it, what the labour and the site costs come to, and the checks on finished
-work. **Enterprise plan.** Materials, stock and purchasing follow in part two.
-
-Only owners, admins and managers can open Construction; agents cannot. Everything
-on these pages follows the project switcher: pick a project and you see that
-project's site, pick **All projects** and you see the whole group's.
-
-- **Site overview** (`/construction`) — progress per project, stages running,
-  stages late, labour cost and site spend this month and overall, what is due in
-  the next 30 days, and the checks that need action. Spend is broken down by
-  category.
-- **Site progress** (`/construction/milestones`) — the stages of a project
-  (excavation, plinth, slabs, finishing) each with a planned start and end, a
-  contractor, a weight and a percentage done. Progress is reported against a
-  stage with a date and a note, and every report is kept, so a stage carries its
-  own history. Reporting 100% marks the stage done and dates it; reporting
-  anything above 0 on a stage that had not begun marks it running and dates its
-  start.
-  A project's overall progress is weighted: a stage with weight 9 counts nine
-  times a stage with weight 1.
-- **Quality checks** sit on the same page: a check has a date, a result (passed,
-  needs rework, failed or still open), who inspected, the findings and an
-  optional recheck date. Anything not passed shows on the overview until it is.
-- **Contractors and vendors** (`/construction/parties`) — trade, contact person,
-  mobile, email, GSTIN, city and notes. A contractor can be put against a stage
-  and against a day's labour; a vendor against a site expense. Names are unique
-  within a group. Removing one keeps the work already recorded against it.
-- **Site log** (`/construction/log`) — two tabs.
-    - **Labour:** a day's hands on site — skilled and unskilled counts with their
-      day rates. The day's cost is worked out for you (4 skilled at ₹850 plus 10
-      unskilled at ₹600 is ₹9,400) and can be tied to a stage and a contractor.
-    - **Site expenses:** equipment, transport, utilities, permits, professional
-      fees and the rest, each with a reference (SEX-0001), a bill number, how it
-      was paid and the vendor it went to.
-      Both can be filtered by date, and the totals at the top cover everything in
-      view of the current project.
-
-New tables only — `construction_parties`, `construction_milestones`,
-`milestone_updates`, `quality_inspections`, `labour_entries` and `site_expenses`
-(migration `2026_12_08_150000`). Nothing already in your database is touched.
-
-Money is stored in paise, as everywhere else: enter whole rupees and `50,000` or
-`50000` both work.
-
-## m26 — Construction, part two: materials and purchasing (93, 94, 95, 96, 98)
-
-What the site buys, what it holds and what it uses. **Enterprise plan**, like the
-rest of Construction, and the same rule applies: pick a project in the switcher
-and you see that site's stock, pick **All projects** and you see the group's.
-
-- **Materials** (`/construction/materials`) — the catalogue: name, code, HSN,
-  what it is sold in (bags, tonnes, brass, nos and the rest), its usual rate and
-  the level it should be reordered at. The catalogue is the group's and is
-  shared across projects; the stock figures beside it are the project's.
-  A material at or below its reorder level reads **Low**, on this page, on the
-  stock page and on the site overview.
-- **Stock on site** (`/construction/stock`) — what the site holds now, and every
-  entry behind it: deliveries taken in, material issued to the work, material
-  returned to store, and adjustments after a count. Nothing is ever recalculated
-  in place: the balance of any material is the entries added up, so it can
-  always be explained.
-- **Material issue and return** are two of those entries. Issuing to the work can
-  be tied to a stage and to whoever took it. The site cannot issue more than it
-  holds; the form says what is left.
-- **Costing** follows the usual site practice, the weighted average: 100 bags at
-  ₹400 and 100 at ₹420 means every bag issued costs ₹410, and the cost is worked
-  out and stored when the entry is made, so later entries never change it.
-  Issuing the lot takes the whole value with it, leaving no rounding behind.
-- **Purchase orders** (`/construction/purchases`) — an order has a vendor, a
-  date, a wanted-by date, its materials with quantities and rates, tax and
-  freight. It starts as a **draft**, goes to **sent**, and moves itself to
-  **part received** and then **received** as deliveries arrive.
-- **Deliveries** are taken against an order line by line. What arrives goes onto
-  the site's stock at the order's rate, with the challan number on it, and never
-  more than the line still has outstanding. An order with deliveries against it
-  cannot be removed, only cancelled, and what had already arrived stays on site.
-- Each material has its own page: what is on site, what it is worth, the average
-  rate, what has been taken in and issued, and its whole history.
-
-Quantities are kept as whole thousandths of a unit, the way money is kept in
-paise, so 12.5 bags is exact. Enter them as you would say them: `250`, `12.5`
-and `1,250` all work.
-
-New tables only — `materials`, `purchase_orders`, `purchase_order_items` and
-`stock_movements` (migration `2026_12_08_170000`). Nothing already in your
-database is touched.
-
-### m25b and m25c, folded in
-
-The public landing page returned a 500 once Construction was added to the
-Enterprise plan: the pricing table's short-name list had no entry for it. Added,
-and the list now falls back to the module's own name, so a module put on a plan
-without a short name can never break the page again. "Sales and bookings" also
-reads properly there now instead of "deals".
-
-### m26b — fix
-
-Placing a purchase order failed on the server: a new order did not carry its
-status when its lines were totalled. It now starts as a draft in code rather than
-relying on the database default.
+These versions added site progress, contractors, the site log, materials, stock
+and purchase orders. The whole module was taken out in m31; see there.
 
 ## m27 — Reports
 
@@ -543,14 +444,13 @@ CSV that opens cleanly in Excel: UTF-8, money in rupees with two decimals, and
 any cell starting with `=`, `+`, `-` or `@` made safe so it cannot run as a
 formula.
 
-| Report       | What it shows                                                                                                                                                                                                                                 | Download                                     |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Leads        | New leads, conversions, losses and win rate against the period before; leads by source with how many converted; where the period's leads stand now; why leads were lost                                                                       | Leads by source                              |
-| Sales        | Sales booked and their value against the period before, the average sale, discounts, cancellations and refunds; by project; by sales person; the list of sales                                                                                | Every sale in the period                     |
-| Collections  | Money received, cheques awaiting clearance and bounced payments; received by mode; money owed today and how much falls due in 30 days; overdue money aged 1 to 30, 31 to 60, 61 to 90 and over 90 days; the overdue sales, longest late first | Receipts in the period; all dues today, aged |
-| Inventory    | Units per project by status, with unsold stock and booked or sold units at listed prices. Always as of today                                                                                                                                  | Units by project                             |
-| Team         | Per person: new leads, conversions, open leads, follow-ups done and overdue, tasks done, sales and their value. Agents see only their own row                                                                                                 | The team table                               |
-| Construction | Enterprise, for everyone but agents. Cost of work per project (labour, site expenses and material issued at its average cost), purchase orders placed, progress today, and site expenses by kind                                              | Cost by project                              |
+| Report      | What it shows                                                                                                                                                                                                                                 | Download                                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Leads       | New leads, conversions, losses and win rate against the period before; leads by source with how many converted; where the period's leads stand now; why leads were lost                                                                       | Leads by source                              |
+| Sales       | Sales booked and their value against the period before, the average sale, discounts, cancellations and refunds; by project; by sales person; the list of sales                                                                                | Every sale in the period                     |
+| Collections | Money received, cheques awaiting clearance and bounced payments; received by mode; money owed today and how much falls due in 30 days; overdue money aged 1 to 30, 31 to 60, 61 to 90 and over 90 days; the overdue sales, longest late first | Receipts in the period; all dues today, aged |
+| Inventory   | Units per project by status, with unsold stock and booked or sold units at listed prices. Always as of today                                                                                                                                  | Units by project                             |
+| Team        | Per person: new leads, conversions, open leads, follow-ups done and overdue, tasks done, sales and their value. Agents see only their own row                                                                                                 | The team table                               |
 
 Each report appears only when the plan has the module it reads from: no Sales
 or Collections without sales and bookings, no Inventory without properties.
@@ -587,22 +487,21 @@ It shows what the group has now, asks before changing anything, then fills
 each section that is empty and leaves alone any section that already has data.
 Running it twice adds nothing twice.
 
-| Section                                                | What it adds                                                                                                                                                                                                                                                               |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Team                                                   | A sales manager and three agents. Each has a long random password, so none of them can be signed in to                                                                                                                                                                     |
-| Leads                                                  | 60 leads over the last six weeks, every stage from new to converted and lost, with their call and status history                                                                                                                                                           |
-| Customers, properties, inquiries, projects, follow-ups | The same sample sets as the local seeders, with three projects and their units                                                                                                                                                                                             |
-| Tasks                                                  | 14 tasks: some late, several due today, the rest this week, a few done                                                                                                                                                                                                     |
-| Sales and payments                                     | 11 sales across the three projects: on-time buyers, buyers behind by weeks or months, a cheque waiting to clear, a bounced cheque, a sale paid by a home loan and registered, a sale with no schedule yet, and a cancellation with a refund                                |
-| Sales targets                                          | Monthly targets for each person, this month and the two before                                                                                                                                                                                                             |
-| Construction                                           | Contractors and vendors, 16 stages over two sites with progress reports (one running late), six weeks of labour, site expenses, quality checks, a materials catalogue, purchase orders in every state, deliveries, material issued to the work, a return and a stock count |
+| Section                                                | What it adds                                                                                                                                                                                                                                |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Team                                                   | A sales manager and three agents. Each has a long random password, so none of them can be signed in to                                                                                                                                      |
+| Leads                                                  | 60 leads over the last six weeks, every stage from new to converted and lost, with their call and status history                                                                                                                            |
+| Customers, properties, inquiries, projects, follow-ups | The same sample sets as the local seeders, with three projects and their units                                                                                                                                                              |
+| Tasks                                                  | 14 tasks: some late, several due today, the rest this week, a few done                                                                                                                                                                      |
+| Sales and payments                                     | 11 sales across the three projects: on-time buyers, buyers behind by weeks or months, a cheque waiting to clear, a bounced cheque, a sale paid by a home loan and registered, a sale with no schedule yet, and a cancellation with a refund |
+| Sales targets                                          | Monthly targets for each person, this month and the two before                                                                                                                                                                              |
 
 Every date is relative to the day it runs, so the dashboard, reports and
 overdue lists all look current.
 
 It refuses a group whose name and owner email do not contain "demo", so sample
 records never mix with a real customer's data; `--any-group` overrides that.
-Construction, tasks and reports only show if the group's plan includes them:
+Tasks, expenses and reports only show if the group's plan includes them:
 put the demo group on Enterprise in the super admin to show everything.
 
 The lead seeder no longer uses the model factory, because production installs
@@ -650,7 +549,7 @@ optional "valid till" date; expired documents are flagged.
 ### Expenses (Enterprise)
 
 `/expenses`: office, marketing, brokerage, rent, travel and other spending,
-month by month, with the bill attached. Site costs stay in Construction.
+month by month, with the bill attached.
 
 - A manager's or owner's expense is approved as it is saved. A sales agent's
   claim waits for a manager, who approves it or rejects it with a reason; the
@@ -700,3 +599,22 @@ booked (amber), sold (green), rented, withdrawn (grey).
   "Record a sale for this unit", which opens the sale form with the unit
   already chosen.
 - Choosing a project on the grid also switches the project in the switcher.
+
+## m31 — Construction module removed
+
+Construction management is no longer part of the CRM. Gone: site overview,
+site progress and quality checks, contractors and vendors, the site log
+(labour and site expenses), materials, stock on site, purchase orders, the
+Construction report, its demo data and its menu section. `/construction` pages
+now return 404.
+
+Migration `2026_12_17_100000_remove_construction_module` drops its ten tables
+(`construction_parties`, `construction_milestones`, `milestone_updates`,
+`quality_inspections`, `labour_entries`, `site_expenses`, `materials`,
+`purchase_orders`, `purchase_order_items`, `stock_movements`) and removes
+"construction" from every plan and every group's module switches. **It cannot be
+undone: back up those tables first if anything in them is needed.** The
+migrations that created them were deleted, so a fresh install never makes them.
+
+"Under construction" as a project or listing status, and the construction-linked
+payment plan on bookings, are sales terms and stay.

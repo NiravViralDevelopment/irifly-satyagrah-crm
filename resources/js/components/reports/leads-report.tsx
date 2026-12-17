@@ -1,5 +1,5 @@
 import { UserPlus } from 'lucide-react';
-import { Tile } from '@/components/construction/tile';
+import { Tile } from '@/components/tile';
 import { type Column, DataTable, EmptyState, Panel } from '@/design-system';
 import { describeChange } from '@/lib/dashboard';
 import type { LeadsData, ReportPeriod } from '@/types/reports';

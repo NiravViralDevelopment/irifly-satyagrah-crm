@@ -1,4 +1,4 @@
-import { Tile } from '@/components/construction/tile';
+import { Tile } from '@/components/tile';
 import { Panel } from '@/design-system';
 import { formatINRShort } from '@/lib/format';
 import { cn } from '@/lib/utils';

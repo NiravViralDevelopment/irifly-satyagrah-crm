@@ -1,7 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { MapPin, MapPinPlus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Tile } from '@/components/construction/tile';
+import { Tile } from '@/components/tile';
 import { TabBar } from '@/components/platform/tab-bar';
 import {
     CloseVisitDialog,

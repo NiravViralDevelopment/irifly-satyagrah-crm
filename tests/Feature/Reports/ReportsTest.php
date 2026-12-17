@@ -10,7 +10,6 @@ use App\Models\Booking;
 use App\Models\Company;
 use App\Models\Customer;
 use App\Models\Lead;
-use App\Models\Material;
 use App\Models\Project;
 use App\Models\Property;
 use App\Models\User;
@@ -88,16 +87,16 @@ class ReportsTest extends TestCase
         $this->actingAs(User::factory()->inCompany($enterprise, UserRole::Owner)->create())
             ->get(route('reports.index'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('reports', fn ($reports): bool => collect($reports)->pluck('value')->all() === ['leads', 'marketing', 'sales', 'collections', 'inventory', 'team', 'construction']));
+                ->where('reports', fn ($reports): bool => collect($reports)->pluck('value')->all() === ['leads', 'marketing', 'sales', 'collections', 'inventory', 'team']));
 
-        // Construction is for the people who run the site, not sales agents.
+        // Marketing is for the people who run the campaigns, not sales agents.
         $this->actingAs(User::factory()->inCompany($enterprise, UserRole::Agent)->create())
-            ->get(route('reports.index', ['report' => 'construction']))
+            ->get(route('reports.index', ['report' => 'marketing']))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('report', 'leads')
                 ->where('reports', fn ($reports): bool => collect($reports)->pluck('value')->all() === ['leads', 'sales', 'collections', 'inventory', 'team']));
 
-        $this->get(route('reports.download', 'construction'))->assertNotFound();
+        $this->get(route('reports.download', 'campaigns'))->assertNotFound();
     }
 
     public function test_leads_are_counted_by_source_with_the_win_rate(): void
@@ -212,45 +211,6 @@ class ReportsTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->has('data.people', 1)
                 ->where('data.people.0.id', $agent->id));
-    }
-
-    public function test_construction_cost_adds_labour_expenses_and_material_used(): void
-    {
-        $company = Company::factory()->onPlan('enterprise')->create(['timezone' => 'Asia/Kolkata']);
-        $this->actingAs(User::factory()->inCompany($company, UserRole::Owner)->create());
-        $project = Project::factory()->create(['company_id' => $company->id, 'name' => 'Lakeview Towers']);
-        $day = $this->daysAgo(1);
-
-        $this->post(route('construction.labour.store'), [
-            'project_id' => $project->id, 'worked_on' => $day,
-            'skilled' => 4, 'unskilled' => 10, 'skilled_rate' => '850', 'unskilled_rate' => '600',
-        ])->assertSessionHasNoErrors();
-
-        $this->post(route('construction.expenses.store'), [
-            'project_id' => $project->id, 'category' => 'equipment', 'title' => 'JCB hire', 'amount' => '45,000', 'spent_on' => $day,
-        ])->assertSessionHasNoErrors();
-
-        $this->post(route('construction.materials.store'), [
-            'name' => 'OPC 53 cement', 'unit' => 'bag', 'category' => 'cement', 'rate' => '400', 'reorder_level' => '0',
-        ])->assertSessionHasNoErrors();
-        $cement = Material::query()->sole();
-
-        foreach ([['receipt', '100', '400'], ['issue', '10', null]] as [$kind, $quantity, $rate]) {
-            $this->post(route('construction.stock.store'), array_filter([
-                'project_id' => $project->id, 'material_id' => $cement->id, 'kind' => $kind,
-                'quantity' => $quantity, 'rate' => $rate, 'happened_on' => $day,
-            ], fn ($v) => $v !== null))->assertSessionHasNoErrors();
-        }
-
-        // 9,400 labour + 45,000 expenses + 10 bags at 400 = 58,400. The 100
-        // bags bought are stock, not cost, until they are issued.
-        $this->get(route('reports.index', ['report' => 'construction', 'range' => '30d']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('data.projects.0.name', 'Lakeview Towers')
-                ->where('data.totals.labour', 9_400_00)
-                ->where('data.totals.expenses', 45_000_00)
-                ->where('data.totals.materials', 4_000_00)
-                ->where('data.totals.cost', 58_400_00));
     }
 
     public function test_csv_cells_cannot_run_as_formulas(): void

@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Megaphone, UserPlus } from 'lucide-react';
-import { Tile } from '@/components/construction/tile';
+import { Tile } from '@/components/tile';
 import { type Column, DataTable, EmptyState, Panel } from '@/design-system';
 import { formatINR, formatINRShort } from '@/lib/format';
 import { index as campaignsIndex } from '@/routes/campaigns';

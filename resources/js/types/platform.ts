@@ -20,7 +20,6 @@ export type ModuleValue =
     | 'reports'
     | 'users_roles'
     | 'branches'
-    | 'construction'
     | 'telephony'
     | 'whatsapp';
 

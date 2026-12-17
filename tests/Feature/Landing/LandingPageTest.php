@@ -61,7 +61,7 @@ class LandingPageTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('welcome')
                 ->where('plans.2.code', 'enterprise')
-                ->where('plans.2.modules', fn (mixed $names): bool => Collection::wrap($names)->contains('Construction') && $collect($names))
+                ->where('plans.2.modules', fn (mixed $names): bool => Collection::wrap($names)->contains('Reports') && $collect($names))
                 ->where('plans.2.upcoming', $collect));
 
         $this->assertCount(count(Module::cases()), $named);

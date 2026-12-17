@@ -6,7 +6,6 @@ use App\Enums\Module;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Reports\CollectionsReport;
-use App\Reports\ConstructionReport;
 use App\Reports\Csv;
 use App\Reports\InventoryReport;
 use App\Reports\LeadsReport;
@@ -24,7 +23,7 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Reports: leads, marketing, sales, collections, inventory, the team and construction,
+ * Reports: leads, marketing, sales, collections, inventory and the team,
  * each for the chosen period and the project in the switcher, and each
  * downloadable as a CSV. A report appears only when the plan has the module
  * it reads from.
@@ -38,7 +37,6 @@ class ReportController extends Controller
         'collections' => 'Collections',
         'inventory' => 'Inventory',
         'team' => 'Team',
-        'construction' => 'Construction',
     ];
 
     /** Download => the report it belongs to. */
@@ -51,7 +49,6 @@ class ReportController extends Controller
         'dues' => 'collections',
         'inventory' => 'inventory',
         'team' => 'team',
-        'construction' => 'construction',
     ];
 
     public function index(Request $request): Response
@@ -80,7 +77,6 @@ class ReportController extends Controller
                 'collections' => CollectionsReport::data($ctx),
                 'inventory' => InventoryReport::data($ctx),
                 'team' => TeamReport::data($ctx),
-                'construction' => ConstructionReport::data($ctx),
                 default => LeadsReport::data($ctx),
             },
         ]);
@@ -102,11 +98,10 @@ class ReportController extends Controller
             'dues' => CollectionsReport::duesCsv($ctx),
             'inventory' => InventoryReport::csv($ctx),
             'team' => TeamReport::csv($ctx),
-            'construction' => ConstructionReport::csv($ctx),
             default => LeadsReport::csv($ctx),
         };
 
-        // Receivables and stock are as of today; the rest cover the period.
+        // Receivables and inventory are as of today; the rest cover the period.
         $when = in_array($export, ['dues', 'inventory'], true) ? 'as-of-'.$ctx->today : $ctx->slug();
         $project = CurrentProject::get()?->name;
         $scope = $project === null ? '' : '-'.trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($project)), '-');
@@ -138,9 +133,6 @@ class ReportController extends Controller
             $out[] = 'inventory';
         }
         $out[] = 'team';
-        if ($has(Module::Construction) && $user->canManageConstruction()) {
-            $out[] = 'construction';
-        }
 
         return $out;
     }

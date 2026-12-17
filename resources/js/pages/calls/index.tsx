@@ -2,7 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { PhoneCall, Search, Settings2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CallRow } from '@/components/calls/call-row';
-import { Tile } from '@/components/construction/tile';
+import { Tile } from '@/components/tile';
 import { TabBar } from '@/components/platform/tab-bar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Building2, LayoutGrid, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Tile } from '@/components/construction/tile';
+import { Tile } from '@/components/tile';
 import { STATUS_STYLES, UnitTile } from '@/components/units/unit-tile';
 import { UnitSheet } from '@/components/units/unit-sheet';
 import { Button } from '@/components/ui/button';

@@ -19,8 +19,7 @@ export function DownloadButton({
         | 'receipts'
         | 'dues'
         | 'inventory'
-        | 'team'
-        | 'construction';
+        | 'team';
     range: string;
     label?: string;
 }) {

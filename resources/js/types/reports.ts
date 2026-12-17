@@ -137,32 +137,6 @@ export type TeamData = {
     people: TeamRow[];
 };
 
-export type ConstructionData = {
-    projects: {
-        name: string;
-        progress: number | null;
-        labour: number;
-        expenses: number;
-        materials: number;
-        cost: number;
-        ordered: number;
-    }[];
-    totals: {
-        labour: number;
-        expenses: number;
-        materials: number;
-        cost: number;
-        ordered: number;
-    };
-    categories: {
-        label: string;
-        amount: number;
-        count: number;
-        share: number;
-    }[];
-};
-
-/** app/Reports/MarketingReport.php. Money in paise. */
 export type MarketingData = {
     summary: {
         leads: number;
@@ -213,8 +187,7 @@ export type ReportKey =
     | 'sales'
     | 'collections'
     | 'inventory'
-    | 'team'
-    | 'construction';
+    | 'team';
 
 export type ReportPeriod = {
     value: string;
@@ -236,6 +209,5 @@ export type ReportsProps = {
         | SalesData
         | CollectionsData
         | InventoryData
-        | TeamData
-        | ConstructionData;
+        | TeamData;
 };

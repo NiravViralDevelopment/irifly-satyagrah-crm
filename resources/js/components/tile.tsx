@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-/** One headline figure on a construction page. */
+/** One headline figure at the top of a page or report. */
 export function Tile({
     label,
     value,

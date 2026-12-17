@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { Tile } from '@/components/construction/tile';
+import { Tile } from '@/components/tile';
 import { ExpenseSheet } from '@/components/expenses/expense-sheet';
 import { ReviewDialog } from '@/components/expenses/review-dialog';
 import { BarList } from '@/components/reports/bar-list';
@@ -263,7 +263,7 @@ export default function ExpensesIndex({
             <div className="mx-auto flex w-full max-w-content flex-col gap-6 p-6">
                 <PageHeader
                     title="Expenses"
-                    description="Office, marketing and sales spending. Site costs are kept in Construction."
+                    description="Office, marketing and sales spending."
                     actions={
                         <>
                             <Button variant="outline" asChild>

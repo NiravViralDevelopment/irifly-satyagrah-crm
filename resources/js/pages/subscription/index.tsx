@@ -53,7 +53,6 @@ const moduleLabels: Record<ModuleValue, string> = {
     reports: 'Reports',
     users_roles: 'Roles and permissions',
     branches: 'Branches',
-    construction: 'Construction',
     telephony: 'Cloud calling',
     whatsapp: 'WhatsApp Business',
 };

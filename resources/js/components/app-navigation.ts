@@ -1,14 +1,12 @@
 import type { LucideIcon } from 'lucide-react';
 import {
     BarChart3,
-    Boxes,
     Building2,
     CreditCard,
     FolderKanban,
     KeyRound,
     LayoutGrid,
     CalendarClock,
-    ClipboardList,
     Contact,
     FileText,
     Handshake,
@@ -20,15 +18,10 @@ import {
     Tags,
     MessageSquareText,
     Network,
-    HardHat,
-    Milestone,
-    PackageSearch,
     PhoneCall,
     ShieldCheck,
-    ShoppingCart,
     TrendingUp,
     Trophy,
-    Truck,
     Users,
     Wallet,
 } from 'lucide-react';
@@ -39,15 +32,8 @@ import { index as bookingsIndex } from '@/routes/bookings';
 import { index as callsIndex } from '@/routes/calls';
 import { index as whatsappIndex } from '@/routes/whatsapp';
 import { index as campaignsIndex } from '@/routes/campaigns';
-import { index as constructionIndex } from '@/routes/construction';
-import { index as siteLogIndex } from '@/routes/construction/log';
-import { index as materialsIndex } from '@/routes/construction/materials';
-import { index as milestonesIndex } from '@/routes/construction/milestones';
-import { index as partiesIndex } from '@/routes/construction/parties';
-import { index as purchasesIndex } from '@/routes/construction/purchases';
 import { index as priceListsIndex } from '@/routes/price-lists';
 import { index as reportsIndex } from '@/routes/reports';
-import { index as stockIndex } from '@/routes/construction/stock';
 import { index as salesIndex } from '@/routes/sales';
 import { index as tasksIndex } from '@/routes/tasks';
 import { index as customersIndex } from '@/routes/customers';
@@ -212,53 +198,6 @@ export const appNavigation: AppNavGroup[] = [
                 href: leaderboard().url,
                 icon: Trophy,
                 module: 'leads',
-            },
-        ],
-    },
-    {
-        label: 'Construction',
-        items: [
-            {
-                title: 'Site overview',
-                href: constructionIndex().url,
-                icon: HardHat,
-                module: 'construction',
-            },
-            {
-                title: 'Site progress',
-                href: milestonesIndex().url,
-                icon: Milestone,
-                module: 'construction',
-            },
-            {
-                title: 'Site log',
-                href: siteLogIndex().url,
-                icon: ClipboardList,
-                module: 'construction',
-            },
-            {
-                title: 'Materials',
-                href: materialsIndex().url,
-                icon: Boxes,
-                module: 'construction',
-            },
-            {
-                title: 'Stock on site',
-                href: stockIndex().url,
-                icon: PackageSearch,
-                module: 'construction',
-            },
-            {
-                title: 'Purchase orders',
-                href: purchasesIndex().url,
-                icon: ShoppingCart,
-                module: 'construction',
-            },
-            {
-                title: 'Contractors',
-                href: partiesIndex().url,
-                icon: Truck,
-                module: 'construction',
             },
         ],
     },

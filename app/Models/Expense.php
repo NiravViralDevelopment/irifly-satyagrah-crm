@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Money the business spent outside the construction site. Amount in paise.
+ * Money the business spent. Amount in paise.
  *
  * @property int $id
  * @property int $company_id

@@ -9,15 +9,11 @@ use App\Models\BookingPayment;
 use App\Models\Call;
 use App\Models\CampaignSpend;
 use App\Models\Company;
-use App\Models\ConstructionMilestone;
 use App\Models\Document;
 use App\Models\Expense;
 use App\Models\Lead;
-use App\Models\Material;
-use App\Models\PurchaseOrder;
 use App\Models\SalesTarget;
 use App\Models\SiteVisit;
-use App\Models\StockMovement;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\WhatsAppMessage;
@@ -62,10 +58,6 @@ class DemoDataTest extends TestCase
             'sales' => Booking::query()->count(),
             'receipts' => BookingPayment::query()->count(),
             'targets' => SalesTarget::query()->count(),
-            'stages' => ConstructionMilestone::query()->count(),
-            'materials' => Material::query()->count(),
-            'orders' => PurchaseOrder::query()->count(),
-            'stock' => StockMovement::query()->count(),
             'visits' => SiteVisit::query()->count(),
             'documents' => Document::query()->count(),
             'expenses' => Expense::query()->count(),
@@ -87,10 +79,6 @@ class DemoDataTest extends TestCase
         $this->assertSame(11, $first['sales']);
         $this->assertGreaterThan(11, $first['receipts']);
         $this->assertSame(12, $first['targets']);
-        $this->assertSame(16, $first['stages']);
-        $this->assertSame(10, $first['materials']);
-        $this->assertGreaterThanOrEqual(11, $first['orders']);
-        $this->assertGreaterThan(20, $first['stock']);
         $this->assertSame(15, $first['visits']);
         $this->assertGreaterThanOrEqual(10, $first['documents']);
         $this->assertSame(18, $first['expenses']);
@@ -124,13 +112,12 @@ class DemoDataTest extends TestCase
         foreach ([
             'dashboard', 'leads.index', 'customers.index', 'properties.index', 'inquiries.index', 'projects.index',
             'followups.index', 'tasks.index', 'bookings.index', 'sales.index',
-            'construction.index', 'construction.milestones.index', 'construction.log.index', 'construction.parties.index',
-            'construction.materials.index', 'construction.stock.index', 'construction.purchases.index', 'whatsapp.index', 'whatsapp.settings.edit', 'ad-leads.edit', 'campaigns.index', 'calls.index',
+            'whatsapp.index', 'whatsapp.settings.edit', 'ad-leads.edit', 'campaigns.index', 'calls.index',
         ] as $route) {
             $this->get(route($route))->assertOk();
         }
 
-        foreach (['leads', 'sales', 'collections', 'inventory', 'team', 'construction'] as $report) {
+        foreach (['leads', 'sales', 'collections', 'inventory', 'team'] as $report) {
             $this->get(route('reports.index', ['report' => $report]))->assertOk();
         }
 
@@ -142,9 +129,6 @@ class DemoDataTest extends TestCase
                 ->where('data.summary.overdue', fn ($v): bool => $v > 0)
                 ->where('data.summary.pending', fn ($v): bool => $v > 0)
                 ->where('data.ageing', fn ($rows): bool => collect($rows)->where('amount', '>', 0)->count() >= 3));
-
-        $this->get(route('construction.index'))
-            ->assertInertia(fn (Assert $page) => $page->where('summary.late', fn ($v): bool => $v >= 1));
     }
 
     public function test_no_sample_person_can_sign_in(): void
