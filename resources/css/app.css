@@ -60,6 +60,14 @@
     --color-shoal-soft: var(--shoal-soft);
     --color-shoal-ink: var(--shoal-ink);
     --color-lagoon: var(--lagoon);
+    --color-lagoon-soft: var(--lagoon-soft);
+    --color-lagoon-ink: var(--lagoon-ink);
+    --color-iris: var(--iris);
+    --color-iris-soft: var(--iris-soft);
+    --color-iris-ink: var(--iris-ink);
+    --color-rose: var(--rose);
+    --color-rose-soft: var(--rose-soft);
+    --color-rose-ink: var(--rose-ink);
     --color-abyss: var(--abyss);
     --color-amber: var(--amber);
     --color-amber-soft: var(--amber-soft);
@@ -128,6 +136,15 @@
     --shoal-soft: #dcf6ef;
     --shoal-ink: #05705d;
     --lagoon: #0a93b4;
+    --lagoon-soft: #dcf1f6;
+    --lagoon-ink: #06677f;
+    /* Iris and rose: quiet accents for dashboard cards, never for status. */
+    --iris: #6a5fd0;
+    --iris-soft: #ecebfb;
+    --iris-ink: #4a3fae;
+    --rose: #c25680;
+    --rose-soft: #fbe9f0;
+    --rose-ink: #9c3a61;
     --abyss: #062a5e;
     --amber: #e09a1c;
     --amber-soft: #fff0d4;
@@ -196,6 +213,14 @@
     --shoal-soft: #0d3a35;
     --shoal-ink: #5ae6c7;
     --lagoon: #38b6d6;
+    --lagoon-soft: #0c3341;
+    --lagoon-ink: #74d2ea;
+    --iris: #a99df4;
+    --iris-soft: #25204d;
+    --iris-ink: #c4bbff;
+    --rose: #ee8db2;
+    --rose-soft: #3b1a29;
+    --rose-ink: #f5aac7;
     --abyss: #9cc4f2;
     --amber: #f2b85a;
     --amber-soft: #3a2a0c;

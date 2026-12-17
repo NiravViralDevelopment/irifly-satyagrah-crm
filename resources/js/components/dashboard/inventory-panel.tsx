@@ -1,22 +1,33 @@
-import { Link } from '@inertiajs/react';
 import { Building2 } from 'lucide-react';
-import { EmptyState, Panel } from '@/design-system';
+import { CardLink, DashCard } from '@/components/dashboard/card';
+import { EmptyState } from '@/design-system';
 import { formatINRShort } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { index as propertiesIndex } from '@/routes/properties';
 import type { DashboardInventory } from '@/types/crm';
 
-/** The same colours as the status badges and card washes on Properties. */
+/**
+ * Sold, booked, available and rented. Checked for colour-blind and dark-mode
+ * separation as a set (rose rather than cyan for rented, which sat too close
+ * to the blue of available).
+ */
 const fill: Record<string, string> = {
     sold: 'bg-shoal',
     booked: 'bg-amber',
     available: 'bg-tide',
-    rented: 'bg-lagoon',
+    rented: 'bg-rose',
+};
+
+const wash: Record<string, string> = {
+    sold: 'bg-shoal-soft/70',
+    booked: 'bg-amber-soft/70',
+    available: 'bg-tide-soft/70',
+    rented: 'bg-rose-soft/70',
 };
 
 const order = ['sold', 'booked', 'available', 'rented'];
 
-/** One horizontal bar split by status, with 2px gaps between the parts. */
+/** One horizontal bar split by status, with 2px surface gaps between the parts. */
 function StatusBar({
     counts,
     total,
@@ -30,8 +41,9 @@ function StatusBar({
         <span
             className={cn(
                 'flex w-full gap-0.5 overflow-hidden rounded-full bg-surface-sunken',
-                tall ? 'h-3' : 'h-2',
+                tall ? 'h-2.5' : 'h-1.5',
             )}
+            aria-hidden="true"
         >
             {order
                 .filter((s) => (counts[s] ?? 0) > 0)
@@ -63,19 +75,17 @@ export function InventoryPanel({
         inventory.statuses.map((s) => [s.value, s.label]),
     );
     const value: Record<string, number | undefined> = inventory.values;
+    const shown = order.filter(
+        (s) => s !== 'rented' || (inventory.totals.rented ?? 0) > 0,
+    );
 
     return (
-        <Panel
+        <DashCard
+            icon={Building2}
+            accent="shoal"
             title="Units"
-            actions={
-                <Link
-                    href={propertiesIndex()}
-                    className="text-sm font-medium text-tide-ink hover:underline"
-                >
-                    Open properties
-                </Link>
-            }
-            bodyClassName="px-5 py-4"
+            caption="What is sold, booked and still for sale."
+            action={<CardLink href={propertiesIndex()}>Properties</CardLink>}
         >
             {inventory.total === 0 ? (
                 <EmptyState
@@ -84,13 +94,23 @@ export function InventoryPanel({
                     description="Add a project with its number of units, or add listings in Properties."
                 />
             ) : (
-                <div className="flex flex-col gap-5">
+                <div
+                    className={cn(
+                        'grid grid-cols-1 gap-6',
+                        inventory.projects.length > 1 &&
+                            'lg:grid-cols-2 lg:gap-10',
+                    )}
+                >
                     <div>
-                        <p className="text-sm text-ink-muted">
-                            <span className="text-[22px] font-medium text-ink tabular-nums">
+                        <p className="flex items-baseline gap-2">
+                            <span className="text-[28px] leading-8 font-semibold tracking-[-0.02em] text-ink">
                                 {inventory.total.toLocaleString('en-IN')}
-                            </span>{' '}
-                            {scope ? `units in ${scope}` : 'units and listings'}
+                            </span>
+                            <span className="text-sm text-ink-muted">
+                                {scope
+                                    ? `units in ${scope}`
+                                    : 'units and listings'}
+                            </span>
                         </p>
                         <div className="mt-3">
                             <StatusBar
@@ -99,82 +119,108 @@ export function InventoryPanel({
                                 tall
                             />
                         </div>
-                        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                            {order
-                                .filter(
-                                    (s) =>
-                                        s !== 'rented' ||
-                                        (inventory.totals.rented ?? 0) > 0,
-                                )
-                                .map((s) => (
-                                    <li
-                                        key={s}
-                                        className="flex items-start gap-2"
-                                    >
+                        <ul
+                            className={cn(
+                                'mt-4 grid grid-cols-2 gap-2',
+                                shown.length === 4 && 'sm:grid-cols-4',
+                                shown.length === 3 && 'sm:grid-cols-3',
+                            )}
+                        >
+                            {shown.map((s) => (
+                                <li
+                                    key={s}
+                                    className={cn(
+                                        'rounded-lg px-3 py-2.5',
+                                        wash[s],
+                                    )}
+                                >
+                                    <span className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                                         <span
                                             className={cn(
-                                                'mt-1.5 size-2.5 shrink-0 rounded-sm',
+                                                'size-2 rounded-full',
                                                 fill[s],
                                             )}
                                             aria-hidden="true"
                                         />
-                                        <span>
-                                            <span className="font-medium text-ink tabular-nums">
-                                                {(
-                                                    inventory.totals[s] ?? 0
-                                                ).toLocaleString('en-IN')}
-                                            </span>{' '}
-                                            <span className="text-ink-muted">
-                                                {(label[s] ?? s).toLowerCase()}
-                                            </span>
-                                            {(value[s] ?? 0) > 0 && (
-                                                <span className="block text-xs text-ink-muted tabular-nums">
-                                                    {formatINRShort(
-                                                        value[s] ?? 0,
-                                                    )}
-                                                </span>
-                                            )}
-                                        </span>
-                                    </li>
-                                ))}
+                                        {label[s] ?? s}
+                                    </span>
+                                    <span className="mt-0.5 block text-lg leading-6 font-semibold text-ink">
+                                        {(
+                                            inventory.totals[s] ?? 0
+                                        ).toLocaleString('en-IN')}
+                                    </span>
+                                    <span className="block text-xs text-ink-muted tabular-nums">
+                                        {(value[s] ?? 0) > 0
+                                            ? formatINRShort(value[s] ?? 0)
+                                            : ' '}
+                                    </span>
+                                </li>
+                            ))}
                         </ul>
+                        {(inventory.values.sold > 0 ||
+                            inventory.values.booked > 0 ||
+                            inventory.values.available > 0) && (
+                            <p className="mt-4 rounded-lg bg-surface-sunken/60 px-3 py-2.5 text-[13px] text-ink-muted">
+                                <span className="font-semibold text-ink">
+                                    {formatINRShort(
+                                        inventory.values.sold +
+                                            inventory.values.booked,
+                                    )}
+                                </span>{' '}
+                                sold and booked so far, and{' '}
+                                <span className="font-semibold text-ink">
+                                    {formatINRShort(inventory.values.available)}
+                                </span>{' '}
+                                still for sale.
+                            </p>
+                        )}
                     </div>
 
                     {inventory.projects.length > 1 && (
-                        <ul className="flex flex-col gap-3 border-t border-line pt-4">
-                            {inventory.projects.map((p) => (
-                                <li key={p.id ?? 'none'} className="text-sm">
-                                    <div className="flex items-baseline justify-between gap-3">
-                                        <span className="truncate text-ink">
-                                            {p.name}
-                                        </span>
-                                        <span className="shrink-0 text-xs text-ink-muted tabular-nums">
-                                            {p.counts.available ?? 0} of{' '}
-                                            {p.total} available
-                                        </span>
-                                    </div>
-                                    <div className="mt-1.5">
-                                        <StatusBar
-                                            counts={p.counts}
-                                            total={p.total}
-                                        />
-                                    </div>
-                                </li>
-                            ))}
-                            {inventory.moreProjects > 0 && (
-                                <li className="text-xs text-ink-muted">
-                                    And {inventory.moreProjects} more{' '}
-                                    {inventory.moreProjects === 1
-                                        ? 'project'
-                                        : 'projects'}
-                                    . Choose one in the switcher to see it
-                                    alone.
-                                </li>
-                            )}
-                        </ul>
+                        <div className="border-t border-line/70 pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+                            <h3 className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                                By project
+                            </h3>
+                            <ul className="mt-3 flex flex-col gap-3">
+                                {inventory.projects.map((p) => (
+                                    <li
+                                        key={p.id ?? 'none'}
+                                        className="text-sm"
+                                    >
+                                        <div className="flex items-baseline justify-between gap-3">
+                                            <span className="truncate font-medium text-ink">
+                                                {p.name}
+                                            </span>
+                                            <span className="shrink-0 text-xs text-ink-muted tabular-nums">
+                                                <span className="font-semibold text-ink">
+                                                    {p.counts.available ?? 0}
+                                                </span>{' '}
+                                                of {p.total} available
+                                            </span>
+                                        </div>
+                                        <div className="mt-1.5">
+                                            <StatusBar
+                                                counts={p.counts}
+                                                total={p.total}
+                                            />
+                                        </div>
+                                    </li>
+                                ))}
+                                {inventory.moreProjects > 0 && (
+                                    <li className="text-xs text-ink-muted">
+                                        And {inventory.moreProjects} more{' '}
+                                        {inventory.moreProjects === 1
+                                            ? 'project'
+                                            : 'projects'}
+                                        . Choose one in the switcher to see it
+                                        alone.
+                                    </li>
+                                )}
+                            </ul>
+                        </div>
                     )}
                 </div>
             )}
-        </Panel>
+        </DashCard>
     );
 }
