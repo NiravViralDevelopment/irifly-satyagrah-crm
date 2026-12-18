@@ -3,7 +3,6 @@ import { Lock } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { navigationFor } from '@/components/app-navigation';
 import { NavUser } from '@/components/nav-user';
-import { ProjectSwitcher } from '@/components/platform/project-switcher';
 import {
     Sidebar,
     SidebarContent,
@@ -40,7 +39,6 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
-                <ProjectSwitcher />
             </SidebarHeader>
 
             <SidebarContent className="gap-0">

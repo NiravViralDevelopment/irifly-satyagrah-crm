@@ -11,8 +11,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The group's logo and emails, for owners and admins. The logo shows in the
- * menu's project switcher for everyone in the group.
+ * The group's logo and emails, for owners and admins. The logo shows at the
+ * top right of every page for everyone in the group.
  */
 class GroupSettingsController extends Controller
 {

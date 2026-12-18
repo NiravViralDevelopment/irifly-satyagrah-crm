@@ -30,7 +30,7 @@ export default function GroupSettings({
                 <Heading
                     variant="small"
                     title="Group logo"
-                    description={`Shown at the top of the menu for everyone in ${group.name}.`}
+                    description={`Shown at the top right of every page for everyone in ${group.name}.`}
                 />
                 <ImageUpload
                     current={group.logo}

@@ -212,8 +212,8 @@ export function InventoryPanel({
                                         {inventory.moreProjects === 1
                                             ? 'project'
                                             : 'projects'}
-                                        . Choose one in the switcher to see it
-                                        alone.
+                                        . Choose one on the Projects page to see
+                                        it alone.
                                     </li>
                                 )}
                             </ul>

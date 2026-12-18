@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
 /**
- * The project chosen in the switcher at the top of the sidebar, kept in the session.
+ * The project chosen on the Projects page, kept in the session and named at the top right.
  * Lists and the dashboard show only that project's records; null means all projects.
  */
 final class CurrentProject

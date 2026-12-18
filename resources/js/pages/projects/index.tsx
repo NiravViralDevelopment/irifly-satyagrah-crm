@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     Building2,
     FolderKanban,
+    Layers,
     LayoutGrid,
     MoreHorizontal,
     Pencil,
@@ -184,17 +185,34 @@ export default function ProjectsIndex({
                 <PageHeader
                     title="Projects"
                     count={projects.length}
-                    description={`Your group's projects and sites. Leads, listings and inquiries can belong to one, and the switcher at the top of the menu shows one project at a time. ${planName ? `${planName} plan: ${usage(projects.length, limit)} projects.` : ''}`}
+                    description={`Your group's projects and sites. Leads, listings and inquiries can belong to one. Choose "Work in this project" to see only that project's records; its name shows at the top right. ${planName ? `${planName} plan: ${usage(projects.length, limit)} projects.` : ''}`}
                     actions={
-                        can.manage && (
-                            <Button
-                                onClick={() => setEditing('new')}
-                                disabled={full}
-                            >
-                                <Plus />
-                                Add project
-                            </Button>
-                        )
+                        <>
+                            {current && (
+                                <Button
+                                    variant="outline"
+                                    onClick={() =>
+                                        router.post(
+                                            choose().url,
+                                            { project_id: null },
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    <Layers />
+                                    Show all projects
+                                </Button>
+                            )}
+                            {can.manage && (
+                                <Button
+                                    onClick={() => setEditing('new')}
+                                    disabled={full}
+                                >
+                                    <Plus />
+                                    Add project
+                                </Button>
+                            )}
+                        </>
                     }
                 />
 
